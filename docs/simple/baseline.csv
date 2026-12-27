@@ -1,0 +1,71 @@
+station,tier,share,area lots,eligible,changed,net homes
+Georgia Ave-Petworth,small,Very few,4141,2006,100,107
+Georgia Ave-Petworth,small,A few,4141,2006,301,325
+Georgia Ave-Petworth,small,Some,4141,2006,702,748
+Georgia Ave-Petworth,small,Most,4141,2006,1404,1493
+Georgia Ave-Petworth,small,All,4141,2006,2006,2114
+Georgia Ave-Petworth,moderate,Very few,4141,2800,140,377
+Georgia Ave-Petworth,moderate,A few,4141,2800,420,1153
+Georgia Ave-Petworth,moderate,Some,4141,2800,980,2694
+Georgia Ave-Petworth,moderate,Most,4141,2800,1960,5500
+Georgia Ave-Petworth,moderate,All,4141,2800,2800,7794
+Georgia Ave-Petworth,medium,Very few,4141,2137,107,603
+Georgia Ave-Petworth,medium,A few,4141,2137,321,1608
+Georgia Ave-Petworth,medium,Some,4141,2137,748,3806
+Georgia Ave-Petworth,medium,Most,4141,2137,1496,7666
+Georgia Ave-Petworth,medium,All,4141,2137,2137,10567
+Georgia Ave-Petworth,large,Very few,4141,121,6,430
+Georgia Ave-Petworth,large,A few,4141,121,18,967
+Georgia Ave-Petworth,large,Some,4141,121,42,1991
+Georgia Ave-Petworth,large,Most,4141,121,85,4629
+Georgia Ave-Petworth,large,All,4141,121,121,6354
+Georgia Ave-Petworth,neighborhood,Very few,4141,2185,109,450
+Georgia Ave-Petworth,neighborhood,A few,4141,2185,328,1378
+Georgia Ave-Petworth,neighborhood,Some,4141,2185,765,3168
+Georgia Ave-Petworth,neighborhood,Most,4141,2185,1530,6230
+Georgia Ave-Petworth,neighborhood,All,4141,2185,2185,8857
+Georgia Ave-Petworth,urban,Very few,4141,275,14,423
+Georgia Ave-Petworth,urban,A few,4141,275,41,992
+Georgia Ave-Petworth,urban,Some,4141,275,96,2251
+Georgia Ave-Petworth,urban,Most,4141,275,193,4969
+Georgia Ave-Petworth,urban,All,4141,275,275,6741
+Georgia Ave-Petworth,regional,Very few,4141,108,5,472
+Georgia Ave-Petworth,regional,A few,4141,108,16,1282
+Georgia Ave-Petworth,regional,Some,4141,108,38,2460
+Georgia Ave-Petworth,regional,Most,4141,108,76,5998
+Georgia Ave-Petworth,regional,All,4141,108,108,8294
+Dupont Circle,small,Very few,2282,14,1,1
+Dupont Circle,small,A few,2282,14,2,2
+Dupont Circle,small,Some,2282,14,5,5
+Dupont Circle,small,Most,2282,14,10,10
+Dupont Circle,small,All,2282,14,14,14
+Dupont Circle,moderate,Very few,2282,16,1,4
+Dupont Circle,moderate,A few,2282,16,2,5
+Dupont Circle,moderate,Some,2282,16,6,23
+Dupont Circle,moderate,Most,2282,16,11,44
+Dupont Circle,moderate,All,2282,16,16,59
+Dupont Circle,medium,Very few,2282,42,2,13
+Dupont Circle,medium,A few,2282,42,6,25
+Dupont Circle,medium,Some,2282,42,15,294
+Dupont Circle,medium,Most,2282,42,29,422
+Dupont Circle,medium,All,2282,42,42,642
+Dupont Circle,large,Very few,2282,30,2,34
+Dupont Circle,large,A few,2282,30,5,573
+Dupont Circle,large,Some,2282,30,11,1063
+Dupont Circle,large,Most,2282,30,21,1622
+Dupont Circle,large,All,2282,30,30,2680
+Dupont Circle,neighborhood,Very few,2282,48,2,8
+Dupont Circle,neighborhood,A few,2282,48,7,148
+Dupont Circle,neighborhood,Some,2282,48,17,198
+Dupont Circle,neighborhood,Most,2282,48,34,301
+Dupont Circle,neighborhood,All,2282,48,48,403
+Dupont Circle,urban,Very few,2282,35,2,55
+Dupont Circle,urban,A few,2282,35,5,341
+Dupont Circle,urban,Some,2282,35,12,532
+Dupont Circle,urban,Most,2282,35,25,968
+Dupont Circle,urban,All,2282,35,35,1204
+Dupont Circle,regional,Very few,2282,34,2,88
+Dupont Circle,regional,A few,2282,34,5,624
+Dupont Circle,regional,Some,2282,34,12,1430
+Dupont Circle,regional,Most,2282,34,24,2237
+Dupont Circle,regional,All,2282,34,34,3301

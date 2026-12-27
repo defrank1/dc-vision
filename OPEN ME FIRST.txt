@@ -1,4 +1,4 @@
-REZONE DC, SIMPLE MODE PROTOTYPE
+REZONE DC, SIMPLE 2 PROTOTYPE
 
 This runs on your computer only. The live map has not been changed.
 
@@ -11,15 +11,18 @@ OPEN IT
    (If the Terminal window shows a different number after the colon, use that number.)
 
 THE 15-SECOND DEMO
-1. Click "Georgia Ave-Petworth" in the station list. (Dupont Circle also works, but 1,755 of its 2,282 lots are protected historic buildings, so few change.)
-2. Click "Show changes".
-3. Click "Most", then "All". Hold "Hold for before". Click "Undo".
-4. Scroll in to see the buildings up close. The red tint fades as you get near.
+1. Click "Georgia Ave-Petworth" in the station list, then "Show changes".
+2. Click "Medium", then "Large". Every lot that changed at Medium still changes at Large.
+3. Click "Edit", clear the station and choose "Dupont Circle".
+4. Turn "Respect historic preservation" off, then on again.
+5. Turn "Highlight changes" off to see natural colors. "Hold for before" shows today.
 
 TO STOP
 Click the Terminal window and press Control-C.
 
 MORE
-SIMPLE-MODE.md               how it works, the table to edit, the form audit
+SIMPLE-2.md                  the rules now, tradeoffs, known failures (read this one)
+SIMPLE-MODE.md               the first prototype's notes, still right about the files
+Comparisons                  four matched pictures and the before/after CSV
 TEST-RESULTS-SIMPLE.md       what passed
 site/simple/table.js         the editable table

@@ -1,4 +1,20 @@
-# Simple mode: test results, December 26, 2026
+# Simple 2: test results, December 27, 2026
+
+Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.
+
+| Check | Result |
+|---|---|
+| Before-edit counts match the ones supplied (Petworth Medium and Large, Dupont Medium) | PASS |
+| `tests/simple/rules.test.js`: thresholds, four landmark/contributing combinations, ceiling, ties, shares, nesting, size balance, one narrow and one large lot, and the matrix (2 stations, 7 scales, 5 shares, preservation on and off: 140 cases) | PASS |
+| `tests/simple/simple.py`: real clicks. Preservation on, off, on; Undo; Reset; rapid switching; Medium to Large; Highlight; one lot; keyboard; 390 px screen | PASS |
+| `tests/simple/center.py`: the area lands in the open part of the map, 390 and 1,280 px wide | PASS |
+| Same totals with the background worker switched off (Dupont, Medium, Some, off) | PASS |
+| Advanced: zoning, modules, frontages, scenarios, settings, smoke, planning, idle, swap, leaks, toggles, proposals | PASS |
+| `zoning.js` and `plans.js` | Not edited |
+
+# First prototype: test results, December 26, 2026
+
+The counts below are from before Simple 2.
 
 Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.
 

@@ -33,26 +33,48 @@
   }
   function boxes(r) { const f = r.frame, o = []; for (const P of r.fps) { const U = P[0].map(p => [(p[0] - f.o[0]) * f.t[0] + (p[1] - f.o[1]) * f.t[1], (p[0] - f.o[0]) * f.n[0] + (p[1] - f.o[1]) * f.n[1]]), b = bbox(U), w = b[2] - b[0], d = b[3] - b[1], k = Math.sqrt(Math.min(1, Q.parea(P) / Math.max(1, w * d))), u = (b[0] + b[2]) / 2, v = (b[1] + b[3]) / 2; o.push(f.o[0] + f.t[0] * u + f.n[0] * v, f.o[1] + f.t[1] * u + f.n[1] * v, w * k, d * k, Math.atan2(f.t[1], f.t[0]), r.height / FT); } return o; }
 
-  // A building for this lot, or the reason it stays: { z, shops, front, homes, was, gfa, floors, h, b } or { why }.
-  function assess(l, type) {
-    const t = S.types[type];
-    if (l.fl & 3) return { why: 'historic' };
-    if (l.fl & 4 || STAY.test(l.use) || !l.use && l.zone === 'UNZONED') return { why: 'public' };
-    if (l.shared) return { why: 'shared' };
-    const home = /^Residential/i.test(l.use) && !/Garage|Parking/i.test(l.use); if (!l.homes && (home && l.gfa > 0 || !l.use && l.b.length)) return { why: 'unknown' };
-    const f = Q.frame(l.ring, l.codes); if (!f) return { why: 'street' };
-    const from = Q.lookup(l.zone); if (ratio(from) > t.cap) return { why: 'zoned' };
+  // The two tests every replacement must pass: at least one more home, and no less floor area. Returns the reason it fails, or null.
+  const fails = (was, next, keep = 1) => next.homes <= was.homes ? 'homes' : was.gfa > keep * next.gfa ? 'built' : null;
+  const family = type => { const g = S.types[type].group, L = Object.keys(S.types).filter(k => S.types[k].group === g); return L.slice(0, L.indexOf(type) + 1); };
+  const further = (a, b) => S.far.indexOf(b) > S.far.indexOf(a) ? b : a;
+
+  // Things about the lot itself that keep it as it is at every scale. Landmarks stay whatever the preservation setting is.
+  function stays(l, respect) {
+    if (l.fl & 1) return 'landmark';
+    if (l.fl & 2 && respect) return 'contributing';
+    if (l.fl & 4 || STAY.test(l.use) || !l.use && l.zone === 'UNZONED') return 'public';
+    if (l.shared) return 'shared';
+    const home = /^Residential/i.test(l.use) && !/Garage|Parking/i.test(l.use); return !l.homes && (home && l.gfa > 0 || !l.use && l.b.length) ? 'unknown' : null;
+  }
+  // One scale's candidate: the first form in its list that fits and passes. { z, homes, ... } or { why }.
+  function candidate(l, type, f) {
+    const t = S.types[type], from = Q.lookup(l.zone); if (ratio(from) > t.cap) return { why: 'zoned' };
     const w = (f.u1 - f.u0) * FT, kind = form(l) || (w < 26 ? 'row' : w < 40 ? 'semi' : 'detached'), front = setback(l, f);
     const shops = t.group === 'mix' && !!(f.W >= S.shops.street || S.shops.zone && from && from.nr && !from.pdr || S.shops.use.test(l.use));
     let why = 'small';
     for (const q of t.steps) {
       if (l.sf < q.sf || w < q.w || q.maxW && w > q.maxW || q.maxSf && l.sf > q.maxSf || q.form && q.form !== kind) continue;
-      const r = design(l, q.zone, shops, front).res; if (r.error || !(r.gfa > 0) || !r.fps.length || !(r.homes > 0)) { why = 'shape'; continue; }
-      const b = boxes(r); let thin = false; for (let i = 0; i < b.length; i += 6) if (Math.min(b[i + 2], b[i + 3]) * FT < S.narrowest) thin = true; if (thin) { why = 'shape'; continue; }
-      if (r.homes <= l.homes) { why = 'homes'; continue; } if (l.gfa > t.keep * r.gfa) { why = 'built'; continue; }
-      return { z: q.zone, shops, front, homes: r.homes, was: l.homes, gfa: Math.round(r.gfa), floors: r.floors, h: Math.round(r.height), b, pud: l.pud, est: !(l.fl & 8) && l.gfa > 0 };
+      const r = design(l, q.zone, shops, front).res; if (r.error || !(r.gfa > 0) || !r.fps.length || !(r.homes > 0)) { why = further(why, 'shape'); continue; }
+      const b = boxes(r); let thin = false; for (let i = 0; i < b.length; i += 6) if (Math.min(b[i + 2], b[i + 3]) * FT < S.narrowest) thin = true; if (thin) { why = further(why, 'shape'); continue; }
+      const no = fails(l, r, t.keep); if (no) { why = further(why, no); continue; }
+      return { z: q.zone, type, shops, front, homes: r.homes, was: l.homes, gfa: Math.round(r.gfa), floors: r.floors, h: Math.round(r.height), b, pud: l.pud, est: !(l.fl & 8) && l.gfa > 0 };
     }
     return { why };
+  }
+  // The building for this lot when anything up to `type` is allowed, or the reason it stays. `first` is the smallest scale that works here (0 = smallest).
+  function assess(l, type, respect = true) {
+    const no = stays(l, respect); if (no) return { why: no }; const f = Q.frame(l.ring, l.codes); if (!f) return { why: 'street' };
+    let best = null, first = -1, why = 'zoned'; family(type).forEach((t, i) => { const c = candidate(l, t, f); if (c.why) { why = further(why, c.why); return; } if (first < 0) first = i; if (!best || c.homes > best.homes) best = c; });
+    return best ? { ...best, first } : { why };
+  }
+
+  // Which eligible lots change. lots: [[key, first], ...]. Lots are grouped by the smallest scale that works on them, and each group gives its share in the
+  // supplied fixed order. So a larger share only adds lots, a larger scale only adds lots, and lots that need a big form are not left until last.
+  // Counts are rounded on the running total, so the sum is the plain percentage. Where that would drop a lot already shown, the lot stays (one extra at most per group).
+  function allocate(lots, share, levels, rank) {
+    const G = []; for (const [k, f] of lots) (G[f] = G[f] || []).push(k); const shares = Object.values(levels).filter(v => v <= levels[share]).sort((a, b) => a - b), n = Array.from(G, g => 0);
+    for (const s of shares) { let all = 0, got = 0; for (let j = 0; j < G.length; j++) { const size = G[j] ? G[j].length : 0; all += size; n[j] = Math.min(size, Math.max(n[j], Math.round(all * s + 1e-9) - got)); got += n[j]; } }
+    return n.flatMap((c, j) => c ? rank(G[j]).slice(0, c) : []);
   }
 
   // Ear clipping, for the wash of color over a chosen area. Lots are small, so the simple method is enough.
@@ -72,7 +94,7 @@
       for (const [ti, keys, want] of m.tiles) {
         const t = await tile(ti); if (id !== job) return; const out = [], tri = []; let s = performance.now();
         if (keys) for (const k of keys) { const l = t.lots[k % 100000]; if (l) fill(l.ring, tri, t.gx, t.gy); }
-        for (const k of want || []) { const l = t.lots[k % 100000]; let r; try { r = l ? assess(l, m.type) : { why: 'shape' }; } catch (e) { r = { why: 'shape' }; } out.push([k, r]); if (performance.now() - s > (inWorker ? 40 : 7)) { await pause(); if (id !== job) return; s = performance.now(); } }
+        for (const k of want || []) { const l = t.lots[k % 100000]; let r; try { r = l ? assess(l, m.type, m.respect !== false) : { why: 'shape' }; } catch (e) { r = { why: 'shape' }; } out.push([k, r]); if (performance.now() - s > (inWorker ? 40 : 7)) { await pause(); if (id !== job) return; s = performance.now(); } }
         const F = keys ? new Float32Array(tri) : null; say({ id, ti, out, fill: F }, F ? [F.buffer] : []); if (!inWorker) await pause(); if (id !== job) return;
       }
       say({ id, done: true }, []);
@@ -88,5 +110,5 @@
     try { w = new Worker('simple/engine.js'); w.onmessage = e => { if (e.data.hello) { live = true; wait.forEach(m => w.postMessage(m)); wait = []; } else onmessage(e.data); }; w.onerror = () => { if (!live) local(); else onmessage({ id: job, error: 'worker' }); }; w.postMessage({ city: info, base: '../' }); setTimeout(() => { if (!live) local(); }, 15000); } catch (e) { local(); }
     return { send(m) { if (m.id) job = m.id; if (!live) wait = [m]; else if (w) w.postMessage(m); else take(m, onmessage); }, get where() { return where; } };
   }
-  const api = { parse, assess, design, start, bbox, STAY }; root.SimpleEngine = api; if (typeof module !== 'undefined') module.exports = api;
+  const api = { parse, assess, candidate, stays, fails, family, allocate, design, start, bbox, STAY }; root.SimpleEngine = api; if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

@@ -7,9 +7,10 @@
   const ART = { small: [[5, 9, 8, 1], [18, 9, 8, 1], [31, 9, 8, 1]], moderate: [[6, 14, 12], [24, 14, 12]], medium: [[5, 15, 16], [23, 16, 18]], large: [[5, 14, 24], [22, 17, 22]], neighborhood: [[4, 17, 14, 2], [24, 16, 12, 2]], urban: [[4, 16, 19, 2], [23, 17, 17, 2]], regional: [[3, 12, 23, 2], [17, 11, 26, 2], [30, 11, 21, 2]] };
   const art = k => `<svg viewBox="0 0 44 27" aria-hidden="true">${ART[k].map(([x, w, h, m]) => m === 1 ? `<path d="M${x} 27v-${h - 3}l${w / 2}-5 ${w / 2} 5v${h - 3}z"/>` : `<rect x="${x}" y="${27 - h}" width="${w}" height="${h}"/>${m === 2 ? `<rect class="shop" x="${x}" y="23" width="${w}" height="4"/>` : ''}`).join('')}</svg>`;
   let map, data = null, engine = null, on = false, card = null, look = null;
-  const fresh = () => ({ stations: new Set(), allMetro: false, miles: S.miles, corridors: new Set(), lots: new Set(), drawn: new Set(), type: S.type, share: S.share, shown: false });
-  let st = fresh(), tab = 'metro', group = 'res', hist = [], keys = new Set(), sig = '', job = 0, need = null, progress = null, pending = false, result = null, cache = new Map(), washSig = '', message = '', last = null, drawnSig = '';
-  const cached = t => { let c = cache.get(t); if (!c) { cache.set(t, c = new Map()); while (cache.size > 4) cache.delete(cache.keys().next().value); } else { cache.delete(t); cache.set(t, c); } return c; };
+  const fresh = () => ({ stations: new Set(), allMetro: false, miles: S.miles, corridors: new Set(), lots: new Set(), drawn: new Set(), type: S.type, share: S.share, respect: true, shown: false });
+  let st = fresh(), tab = 'metro', group = 'res', hist = [], keys = new Set(), sig = '', job = 0, need = null, progress = null, pending = false, result = null, cache = new Map(), washSig = '', message = '', last = null, drawnSig = '', liveEdit = false, editing = false, bright = true;
+  const ckey = () => st.type + (st.respect ? '|on' : '|off');   // answers are kept per scale and preservation setting
+  const cached = t => { let c = cache.get(t); if (!c) { cache.set(t, c = new Map()); while (cache.size > 8) cache.delete(cache.keys().next().value); } else { cache.delete(t); cache.set(t, c); } return c; };
   const copy = s => ({ ...s, stations: new Set(s.stations), corridors: new Set(s.corridors), lots: new Set(s.lots), drawn: new Set(s.drawn) });
 
   // ---------- area ----------
@@ -21,9 +22,15 @@
     keys = k; sig = [activeStations().sort().join(), st.miles, [...st.corridors].sort().join(), [...st.lots].sort().join(), st.drawn.size, [...st.drawn].slice(0, 40).join()].join('|');
   }
   function moved() { area(); result = null; message = ''; map.showWash(true); paint(); work(); }     // the area changed: preview it, keep what is on the map until "Show changes"
+  let middle = null;
+  function aim(x, y, o) { // where to point the camera so that (x, y) lands in the middle of the part of the map the card leaves open
+    const m = document.getElementById('map').getBoundingClientRect(), c = document.getElementById('scard').getBoundingClientRect(), low = c.width > m.width * .8, W = m.width, H = m.height, w = low ? W : W - (c.right - m.left), h = low ? c.top - m.top : H, k = Math.tan(21 * Math.PI / 180), f = Math.max(.42, Math.min(1, w / H, h / H * 1.4));
+    const u = low ? 0 : (W - w) / H * k, v = low ? (1 - h / H) * k : 0, p = o.pitch, q = Math.sin(p) - v * Math.cos(p), D = d => { const t = d * Math.sin(p) / q, a = t * (Math.cos(p) + v * Math.sin(p)) - d * Math.cos(p), b = t * u, C = Math.cos(o.yaw), S = Math.sin(o.yaw); return { x: x - a * S - b * C, y: y - a * C + b * S }; };
+    const d = Math.min(15000, o.d / f); return { ...D(d), d, pitch: p, yaw: o.yaw, f };
+  }
   function frame(ks) { // bring the area into view, unless it already is
     if (!map.far || !ks.size) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9, n = 0; for (const k of ks) { const p = map.far.center(k); if (!p) continue; n++; a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } if (!n) return;
-    const x = (a + c) / 2, y = (b + d) / 2, r = Math.max(130, Math.hypot(c - a, d - b) / 2), V = map.V; if (!V.st && Math.hypot(V.x - x, V.y - y) < V.d * .35 && V.d > r * 1.3 && V.d < r * 5) return; map.go({ x, y, d: Math.min(15000, r * 2.3), pitch: r > 4000 ? .95 : .72, yaw: V.st ? 0 : V.yaw });
+    const x = (a + c) / 2, y = (b + d) / 2, r = Math.max(130, Math.hypot(c - a, d - b) / 2), V = map.V, to = aim(...(middle = [x, y]), { d: r * 2.3, pitch: r > 4000 ? .95 : .72, yaw: V.st ? 0 : V.yaw }); if (!V.st && Math.hypot(V.x - to.x, V.y - to.y) < V.d * .35 && V.d * to.f > r * 1.3 && V.d * to.f < r * 5) return; map.go({ x: to.x, y: to.y, d: to.d, pitch: to.pitch, yaw: to.yaw });
   }
 
   // ---------- work ----------
@@ -32,51 +39,53 @@
   }
   const stop = () => { if (engine) engine.send({ stop: 1 }); job++; need = null; progress = null; };
   function start() {
-    const c = cached(st.type), by = new Map(), wash = washSig !== sig; let miss = 0; for (const k of keys) { const t = Math.floor(k / 100000); let q = by.get(t); if (!q) by.set(t, q = [[], []]); q[0].push(k); if (!c.has(k)) { q[1].push(k); miss++; } }
+    const c = cached(ckey()), by = new Map(), wash = washSig !== sig; let miss = 0; for (const k of keys) { const t = Math.floor(k / 100000); let q = by.get(t); if (!q) by.set(t, q = [[], []]); q[0].push(k); if (!c.has(k)) { q[1].push(k); miss++; } }
     if (wash) for (let i = 0; i < map.city.tiles.length; i++) if (!by.has(i)) map.wash(i, null);
     if (!miss && !wash) { ready(); return; }
     const f = map.focus(), [X0, Y0] = map.origin(), TS = map.city.ts, L = [...by].filter(([, q]) => wash || q[1].length).map(([t, q]) => [t, wash ? q[0] : null, q[1]]).sort((a, b) => far(a[0]) - far(b[0]));
     function far(t) { const q = map.city.tiles[t]; return Math.hypot(q[0] * TS - X0 + TS / 2 - f[0], q[1] * TS - Y0 + TS / 2 - f[1]); }
-    need = { id: ++job, sig, type: st.type, wash }; progress = [0, L.length]; engine.send({ id: job, type: st.type, tiles: L }); paint();
+    need = { id: ++job, sig, key: ckey(), wash }; progress = [0, L.length]; engine.send({ id: job, type: st.type, respect: st.respect, tiles: L }); paint();
   }
   function heard(m) {
     if (!on || !need || m.id !== need.id) return;
-    if (m.error) { need = null; progress = null; pending = false; message = 'Part of the map did not load, so nothing was changed. Try again.'; paint(); return; }   // never a partial answer
+    if (m.error) { need = null; progress = null; pending = false; message = 'Part of the map did not load, so nothing was changed. Try again.'; liveEdit = false; paint(); return; }   // never a partial answer
     if (m.done) { if (need.wash) washSig = need.sig; need = null; progress = null; ready(); return; }
-    const c = cached(need.type); for (const [k, r] of m.out) c.set(k, r); if (need.wash) map.wash(m.ti, m.fill); progress[0]++; paint();
+    const c = cached(need.key); for (const [k, r] of m.out) c.set(k, r); if (need.wash) map.wash(m.ti, m.fill); progress[0]++; paint();
   }
-  function ready() { progress = null; tally(); if (pending) { pending = false; commit(); } paint(); }
+  function ready() { progress = null; tally(); if (pending) { pending = liveEdit = false; commit(); } paint(); }
 
   // Everything the card and the appendix say is counted here, from the buildings themselves.
   function tally() {
-    const c = cached(st.type), ok = [], why = {}; for (const k of keys) { const r = c.get(k); if (!r) return null; if (r.why) why[r.why] = (why[r.why] || 0) + 1; else ok.push(k); }
-    const ranked = TR.rank(ok), sel = TR.take(ranked, st.share); let homes = 0, was = 0, gfa = 0, tall = 0, shops = 0, pud = 0, est = 0; const forms = {};
-    for (const k of sel) { const r = c.get(k); homes += r.homes; was += r.was; gfa += r.gfa; tall = Math.max(tall, r.floors); if (r.shops) shops++; if (r.pud) pud++; if (r.est) est++; const f = forms[r.z] || (forms[r.z] = { n: 0, homes: 0, lo: 99, hi: 0 }); f.n++; f.homes += r.homes; f.lo = Math.min(f.lo, r.floors); f.hi = Math.max(f.hi, r.floors); }
-    return { ok: ok.length, sel, why, homes, was, gfa, tall, shops, pud, est, forms, lots: keys.size, type: st.type, share: st.share };
+    const c = cached(ckey()), ok = [], why = {}; for (const k of keys) { const r = c.get(k); if (!r) return null; if (r.why) why[r.why] = (why[r.why] || 0) + 1; else ok.push([k, r.first]); }
+    const sel = E.allocate(ok, st.share, TR.levels, TR.rank); let homes = 0, was = 0, gfa = 0, tall = 0, shops = 0, pud = 0, est = 0; const forms = {}, tiers = {};
+    for (const k of sel) { const r = c.get(k); homes += r.homes; was += r.was; gfa += r.gfa; tall = Math.max(tall, r.floors); if (r.shops) shops++; if (r.pud) pud++; if (r.est) est++; tiers[r.type] = (tiers[r.type] || 0) + 1; const f = forms[r.z] || (forms[r.z] = { n: 0, homes: 0, lo: 99, hi: 0 }); f.n++; f.homes += r.homes; f.lo = Math.min(f.lo, r.floors); f.hi = Math.max(f.hi, r.floors); }
+    return { ok: ok.length, sel, why, homes, was, gfa, tall, shops, pud, est, forms, tiers, lots: keys.size, type: st.type, share: st.share, respect: st.respect };
   }
   function commit() {
-    const t = tally(); if (!t) { pending = true; work(); return; } const c = cached(st.type), next = new Map(); for (const k of t.sel) next.set(k, c.get(k)); result = t; st.shown = true; drawnSig = sig; map.showWash(false); map.show(next, !commit.quiet); commit.quiet = false; last = copy(st); paint(); if (look) appendix();
+    const t = tally(); if (!t) { pending = true; work(); return; } const c = cached(ckey()), next = new Map(); for (const k of t.sel) next.set(k, c.get(k)); result = t; st.shown = true; drawnSig = sig; editing = false; if (map.drawing) map.draw(false); map.showWash(true, true); map.show(next, !commit.quiet); commit.quiet = false; last = copy(st); paint(); if (look) appendix();
   }
   function remember() { hist.push(last ? copy(last) : { ...copy(st), shown: false }); if (hist.length > 40) hist.shift(); }
-  function apply() { if (!keys.size || pending) return; message = ''; remember(); pending = true; if (need || !tally()) { if (!need) work(); paint(); } else ready(); }
-  // Changing the share or the type once something is showing redraws from today's city, in place. The camera and the area stay.
-  function change(p) { if (Object.keys(p).every(k => st[k] === p[k])) return; const live = st.shown && result && sig === drawnSig; if (live) remember(); Object.assign(st, p); message = ''; if (live) { if (tally()) commit(); else { pending = true; result = null; map.showWash(false); } } paint(); if (!live || pending) work(); }
+  function apply() { if (!keys.size || pending) return; message = ''; liveEdit = false; remember(); if (keys.size === 1) st.share = 'All'; pending = true; if (need || !tally()) { if (!need) work(); paint(); } else ready(); }
+  function cancel() { if (liveEdit) { undo(); return; } pending = false; hist.pop(); paint(); }
+  // Changing the share, the scale or the preservation setting once something is showing redraws from today's city, in place. The camera and the area stay.
+  function change(p) { if (Object.keys(p).every(k => st[k] === p[k])) return; const live = st.shown && result && sig === drawnSig; if (live) remember(); Object.assign(st, p); message = ''; if (live) { if (tally()) commit(); else { pending = liveEdit = true; result = null; } } paint(); if (!live || pending) work(); }
   function undo() {
-    const h = hist.pop(); if (!h) return; stop(); pending = false; st = copy(h); last = h.shown ? copy(h) : null; group = S.types[st.type].group; area(); result = null; message = '';
+    const h = hist.pop(); if (!h) return; stop(); pending = liveEdit = false; st = copy(h); last = h.shown ? copy(h) : null; group = S.types[st.type].group; area(); result = null; message = '';
     if (!st.shown) { map.show(new Map(), false); drawnSig = ''; map.showWash(true); paint(); work(); } else { commit.quiet = true; pending = true; if (tally()) ready(); else work(); if (washSig !== sig) work(); } paint();
   }
-  function reset() { stop(); pending = false; const t = st.type, s = st.share, m = st.miles; st = fresh(); Object.assign(st, { miles: m, type: t, share: s }); hist = []; last = null; result = null; message = ''; drawnSig = ''; area(); map.show(new Map(), false); map.clearWash(); washSig = ''; if (map.drawing) map.draw(false); paint(); }
+  function reset() { stop(); pending = liveEdit = editing = false; const t = st.type, s = st.share, m = st.miles; st = fresh(); Object.assign(st, { miles: m, type: t, share: s }); hist = []; last = null; result = null; message = ''; drawnSig = ''; area(); map.show(new Map(), false); map.clearWash(); washSig = ''; if (map.drawing) map.draw(false); paint(); }
 
   // ---------- card ----------
   const seg = (name, list, cur, cls = '') => `<div class="sseg ${cls}" role="radiogroup" aria-label="${name}">${list.map(([v, t, x]) => `<button type="button" role="radio" data-${x || 'v'}="${esc(String(v))}" aria-checked="${v === cur}" tabindex="${v === cur ? 0 : -1}">${t}</button>`).join('')}</div>`;
   function build() {
     card = el(`<section id="scard" aria-label="Rezone DC, Simple">
       <header><h1>Rezone DC</h1><button type="button" id="sadv">Advanced</button></header>
-      <div id="sbody"><h2 id="sq1">Where?</h2><div id="stabs"></div><div id="swhere"></div>
-      <h2>What fits here?</h2><div id="sgroup"></div><div id="stypes" role="radiogroup" aria-label="Building scale"></div>
-      <h2>How much changes?</h2><div id="sshare"></div></div>
-      <div id="sgo"><button type="button" id="sshow">Show changes</button><p id="sres" role="status" aria-live="polite"></p>
-      <div id="sback" hidden><button type="button" id="sbefore">Hold for before</button><button type="button" id="sundo">Undo</button><button type="button" id="sreset">Reset</button></div></div>
+      <div id="sbody"><div id="ssum" hidden><span></span><button type="button" class="lnk" id="sedit">Edit</button></div><div id="sarea"><h2 id="sq1">Where?</h2><div id="stabs"></div><div id="swhere"></div></div>
+      <h2>Allow up to what scale?</h2><div id="sgroup"></div><div id="stypes" role="radiogroup" aria-label="Building scale"></div>
+      <h2>How much changes?</h2><div id="sshare"></div><p class="sm" id="spct"></p></div>
+      <div id="sgo"><div class="srow"><span id="shl">Respect historic preservation</span><button type="button" id="shist" class="sw" role="switch" aria-labelledby="shl" aria-describedby="shd"></button></div><p class="sm" id="shd">Individual landmarks always stay. Turn off to consider other buildings that contribute to a historic district.</p>
+      <button type="button" id="sshow">Show changes</button><p id="sres" role="status" aria-live="polite"></p>
+      <div class="srow" id="sbright" hidden><span id="sbl">Highlight changes</span><button type="button" id="smark" class="sw" role="switch" aria-labelledby="sbl"></button></div><div id="sback" hidden><button type="button" id="sbefore">Hold for before</button><button type="button" id="sundo">Undo</button><button type="button" id="sreset">Reset</button></div></div>
       <footer><span>Illustrative scenario</span><button type="button" id="sapp">Appendix</button></footer></section>`);
     $('map').append(card);
     card.addEventListener('click', e => {
@@ -90,7 +99,8 @@
       else if (d.all) { if (d.all === 'metro') { st.allMetro = true; st.stations = new Set(stationList()); } else st.corridors = new Set(Object.keys(data.corridors)); moved(); frame(keys); }
       else if (d.clear) { if (d.clear === 'metro') { st.stations.clear(); st.allMetro = false; } else if (d.clear === 'corridors') st.corridors.clear(); else if (d.clear === 'draw') st.drawn.clear(); else st.lots.clear(); moved(); }
       else if (b.id === 'sdraw') map.draw(!map.drawing);
-      else if (b.id === 'sshow') { if (pending) { pending = false; hist.pop(); paint(); } else apply(); } else if (b.id === 'sundo') undo(); else if (b.id === 'sreset') reset(); else if (b.id === 'sadv') map.toAdvanced(); else if (b.id === 'sapp' || d.why) { openAppendix(); if (d.why) { const h = look.querySelector('#swhy'); if (h) h.scrollIntoView({ block: 'start' }); } }
+      else if (b.id === 'shist') change({ respect: !st.respect }); else if (b.id === 'smark') { bright = !bright; map.highlight(bright); paint(); } else if (b.id === 'sedit') { editing = true; whereKey = ''; paint(); const f = $('sfind') || card.querySelector('#stabs [aria-checked=true]'); if (f) f.focus(); }
+      else if (b.id === 'sshow') { if (pending) cancel(); else apply(); } else if (b.id === 'sundo') undo(); else if (b.id === 'sreset') reset(); else if (b.id === 'sadv') map.toAdvanced(); else if (b.id === 'sapp' || d.why) { openAppendix(); if (d.why) { const h = look.querySelector('#swhy'); if (h) h.scrollIntoView({ block: 'start' }); } }
     });
     // arrow keys inside every row of choices
     card.addEventListener('keydown', e => { const b = e.target.closest('[role=radio]'); if (!b || !/^Arrow/.test(e.key)) return; const L = [...b.closest('[role=radiogroup]').querySelectorAll('[role=radio]')], n = L[(L.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : L.length - 1)) % L.length], k = Object.entries(n.dataset)[0]; e.preventDefault(); n.click(); const again = card.querySelector(`[data-${k[0]}="${CSS.escape(k[1])}"]`); if (again) again.focus(); });
@@ -116,6 +126,11 @@
     const P = tab === 'metro' ? activeStations().map(n => ['station', n, short(n)]) : [...st.corridors].map(n => ['corridor', n, n.split(' · ')[1].replace(/ BN$/, '')]); $('spicked').innerHTML = P.slice(-5).reverse().map(p => `<button type="button" class="chip" data-${p[0]}="${esc(p[1])}" aria-pressed="true" aria-label="Remove ${esc(p[2])}">${esc(p[2])} ×</button>`).join('') + (P.length > 5 ? `<span class="sm">and ${nf(P.length - 5)} more</span>` : '');
     box.innerHTML = h || `<p class="sm">${q ? 'No match.' : 'All selected.'}</p>`; box.scrollTop = top;
   }
+  // The area in a few words, for the card once something is showing.
+  function summary() {
+    const a = activeStations(), c = [...st.corridors].map(n => n.split(' · ')[1].replace(/ BN$/, '')), o = [], two = L => L.length < 3 ? L.join(' and ') : null; if (a.length) o.push(`${two(a.map(short)) || pl(a.length, 'station', 'stations')} · ${{ .25: '¼', .5: '½', 1: '1' }[st.miles]} mile`); if (c.length) o.push(two(c) || pl(c.length, 'corridor', 'corridors'));
+    if (st.drawn.size) o.push('Drawn area'); if (st.lots.size) o.push(pl(st.lots.size, 'picked lot', 'picked lots')); return o.join(', ');
+  }
   function paint() {
     if (!on || !card) return; const act = document.activeElement, keep = act && card.contains(act) ? (Object.entries(act.dataset)[0] || [act.id && 'id', act.id]) : null;
     $('stabs').innerHTML = seg('Where', TABS.map(([v, t]) => [v, `${t}${count[v]() ? `<i>${v === 'draw' ? '✓' : nf(count[v]())}</i>` : ''}`, 'tab']), tab);
@@ -123,10 +138,11 @@
     $('sgroup').innerHTML = seg('Kind of building', [['res', 'Residential', 'group'], ['mix', 'Mixed-use', 'group']], group);
     $('stypes').innerHTML = Object.entries(S.types).filter(([, t]) => t.group === group).map(([k, t]) => `<button type="button" role="radio" data-type="${k}" aria-checked="${k === st.type}" tabindex="${k === st.type ? 0 : -1}" title="${esc(t.says)}">${art(k)}<span>${t.name}</span></button>`).join('');
     $('sshare').innerHTML = seg('Share of lots that change', LEVELS.map(l => [l, l, 'share']), st.share);
-    const b = $('sshow'), live = result && sig === drawnSig; b.hidden = !!live; b.disabled = !keys.size || !data; b.textContent = pending ? 'Cancel' : 'Show changes'; $('sback').hidden = !hist.length && !st.shown; $('sundo').disabled = !hist.length || pending; $('sbefore').disabled = !drawnSig; card.classList.toggle('busy', !!progress);
+    const b = $('sshow'), live = result && sig === drawnSig, shut = drawnSig && sig === drawnSig && !editing && (live || pending); b.hidden = !!live; $('ssum').hidden = !shut; $('sarea').hidden = !!shut; if (shut) $('ssum').firstElementChild.textContent = summary(); card.classList.toggle('shut', !!shut);
+    $('spct').textContent = `${st.share} = ${Math.round(TR.levels[st.share] * 100)}% of eligible lots`; $('shist').setAttribute('aria-checked', st.respect); $('shist').innerHTML = `<i></i>${st.respect ? 'On' : 'Off'}`; $('smark').setAttribute('aria-checked', bright); $('smark').innerHTML = `<i></i>${bright ? 'On' : 'Off'}`; $('sbright').hidden = !drawnSig; b.disabled = !keys.size || !data; b.textContent = pending ? 'Cancel' : keys.size === 1 ? 'Preview this lot' : 'Show changes'; $('sback').hidden = !hist.length && !st.shown; $('sundo').disabled = !hist.length || pending; $('sbefore').disabled = !drawnSig; card.classList.toggle('busy', !!progress);
     const t = live ? result : null; let s = '';
     if (message) s = esc(message); else if (pending) s = `Working out buildings${progress ? `, ${Math.round(progress[0] / Math.max(1, progress[1]) * 100)}%` : ''}`;
-    else if (t) s = t.sel.length ? `<b>${pl(t.sel.length, 'lot', 'lots')} changed · +${pl(t.homes - t.was, 'home', 'homes')}</b><span>${nf(t.ok)} of ${pl(t.lots, 'lot', 'lots')} here can change${t.ok < t.lots * .5 ? ' <button type="button" class="lnk" data-why="1">Why?</button>' : ''}</span>` : `<b>No lots changed</b><span>${t.ok ? 'Choose a larger share.' : `None of the ${pl(t.lots, 'lot', 'lots')} here can take this. `} <button type="button" class="lnk" data-why="1">Why?</button></span>`;
+    else if (t) s = t.sel.length ? `<b>+${pl(t.homes - t.was, 'net new home', 'net new homes')}</b><span>${nf(t.sel.length)} of ${pl(t.ok, 'eligible lot', 'eligible lots')} changed <button type="button" class="lnk" data-why="1">Why?</button></span>` : t.ok ? `<b>No lots changed</b><span>${pl(t.ok, 'lot is', 'lots are')} eligible, but ${Math.round(TR.levels[t.share] * 100)}% rounds to none.</span><button type="button" id="sone" data-share="All">${t.ok === 1 ? 'Preview this lot' : `Show all ${t.ok}`}</button>` : `<b>No eligible lots</b><span>${t.lots === 1 ? 'This lot stays as it is.' : `All ${nf(t.lots)} lots here stay as they are.`} <button type="button" class="lnk" data-why="1">Why?</button></span>`;
     else if (keys.size) s = `<span>${pl(keys.size, 'lot', 'lots')} in this area</span>`; else s = `<span>${{ parcels: 'Click a lot to start.', draw: 'Drag a box to start.', metro: 'Pick a station to start.', corridors: 'Pick a street or route to start.' }[tab]}</span>`;
     $('sres').innerHTML = s;
     if (keep && keep[0]) { const n = keep[0] === 'id' ? $(keep[1]) : card.querySelector(`[data-${keep[0]}="${CSS.escape(keep[1])}"]`); if (n && n !== document.activeElement) n.focus({ preventScroll: true }); }
@@ -135,23 +151,29 @@
   // ---------- appendix ----------
   function openAppendix() { if (!look) { look = document.createElement('dialog'); look.id = 'sdlg'; look.setAttribute('aria-labelledby', 'sdt'); document.body.append(look); look.addEventListener('click', e => { if (e.target === look || e.target.closest('[data-x]')) look.close(); }); } appendix(); look.showModal(); }
   function appendix() {
-    const t = result || (keys.size ? tally() : null), Z = root.Zoning.Z, r = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`, zn = k => Z[k].name || `${k}, ${Z[k].d}`;
+    const t = result || (keys.size ? tally() : null), cap = s => s[0].toUpperCase() + s.slice(1), Z = root.Zoning.Z, r = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`, zn = k => Z[k].name || `${k}, ${Z[k].d}`;
+    const caps = Object.values(S.types).map(q => `${q.name} ${q.cap}`).join(', '), rules = `<ul>
+        <li><b>Zoning already allows more.</b> A scale is skipped where today’s zone allows a higher floor area ratio than this: ${caps}. The limits were chosen for this tool.</li>
+        <li><b>More than one lot.</b> If over ${Math.round(S.shared.share * 100)}% of a building’s outline, and over ${Math.round(S.shared.area * 10.764)} sq ft, stands on a neighbor’s lot, both lots stay.</li>
+        <li><b>Not on record.</b> The tax record shows a home or a building, but the city’s home count is zero or missing. The gain cannot be worked out, so the lot stays.</li>
+        <li><b>Would lose floor area, or add no home.</b> A replacement needs at least one more home and at least as much floor area as today. There is no other hurdle.</li></ul>`;
     look.innerHTML = `<header><h2 id="sdt">Appendix</h2><button type="button" data-x>Close</button></header><div>
-      <h3>This scenario</h3>${t ? `<table>${r('Lots in the area', nf(t.lots))}${r('Lots that can change', nf(t.ok))}${r(`Lots shown changed (${t.share}, ${Math.round(TR.levels[t.share] * 100)}% of those that can)`, nf(t.sel.length))}${r('Homes today on the changed lots', nf(t.was))}${r('Homes drawn there', nf(t.homes))}${r('Floor area drawn', nf(t.gfa) + ' sq ft')}${r('Tallest', pl(t.tall, 'floor', 'floors'))}${t.shops ? r('Buildings with ground-floor shops', nf(t.shops)) : ''}</table>` : '<p>Choose an area first.</p>'}
-      ${t && t.sel.length ? `<h3>What was drawn</h3><table class="wide"><tr><th>Form</th><td>Buildings</td><td>Homes</td><td>Floors</td></tr>${Object.entries(t.forms).sort((a, b) => b[1].n - a[1].n).map(([k, f]) => `<tr><th scope="row">${esc(zn(k))}</th><td>${nf(f.n)}</td><td>${nf(f.homes)}</td><td>${f.lo === f.hi ? f.lo : f.lo + ' to ' + f.hi}</td></tr>`).join('')}</table>` : ''}
-      ${t && Object.keys(t.why).length ? `<h3 id="swhy">Lots that stay, and why</h3><table>${Object.entries(t.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => r(S.why[k][0].toUpperCase() + S.why[k].slice(1), nf(n))).join('')}</table>` : ''}
+      <h3>This scenario</h3>${t ? `<table>${r('Lots in the area', nf(t.lots))}${r('Eligible lots', nf(t.ok))}${r('Historic preservation', t.respect ? 'On' : 'Off')}${r(`Lots shown changed (${t.share}, ${Math.round(TR.levels[t.share] * 100)}% of eligible lots)`, nf(t.sel.length))}${r('Homes today on the changed lots', nf(t.was))}${r('Homes drawn there', nf(t.homes))}${r('Floor area drawn', nf(t.gfa) + ' sq ft')}${r('Tallest', pl(t.tall, 'floor', 'floors'))}${t.shops ? r('Buildings with ground-floor shops', nf(t.shops)) : ''}</table>` : '<p>Choose an area first.</p>'}
+      ${t && t.sel.length ? `<h3>What was drawn</h3><p>Up to ${S.types[t.type].name}: ${Object.keys(S.types).filter(k => t.tiers[k]).map(k => `${nf(t.tiers[k])} ${S.types[k].name}`).join(', ')}.</p><table class="wide"><tr><th>Form</th><td>Buildings</td><td>Homes</td><td>Floors</td></tr>${Object.entries(t.forms).sort((a, b) => b[1].n - a[1].n).map(([k, f]) => `<tr><th scope="row">${esc(zn(k))}</th><td>${nf(f.n)}</td><td>${nf(f.homes)}</td><td>${f.lo === f.hi ? f.lo : f.lo + ' to ' + f.hi}</td></tr>`).join('')}</table>` : ''}
+      ${t && Object.keys(t.why).length ? `<h3 id="swhy">Why these lots</h3><p>${pl(t.lots, 'lot', 'lots')} in the area. ${nf(t.ok)} eligible. ${nf(t.lots - t.ok)} stay, each counted once under the first reason that applies:</p><table>${Object.entries(t.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => r(cap(S.why[k]), nf(n))).join('')}</table>${rules}` : ''}
       <h3>What this shows</h3><ul>
         <li>One picture of what more housing could look like. It is not a forecast, a proposal for any property, or a zoning opinion.</li>
         <li>The names Small to Large and the three centers come from the draft DC 2050 map of March 2026. The map’s own boundaries are not used here. The buildings are stand-ins chosen for this tool. The Office of Planning has not reviewed them.</li>
         <li>The draft has other categories too, such as parks, institutions and industrial land. This tool leaves them out.</li></ul>
       <h3>How lots are chosen</h3><ul>
         <li>${LEVELS.map(l => `${l} is ${Math.round(TR.levels[l] * 100)}%`).join(', ')} of the lots that can change. These shares are examples, not predictions of how many owners would build.</li>
-        <li>Each lot has a fixed place in a random-looking order. A larger share adds lots and never swaps any out. Every change starts again from today’s city.</li>
+        <li>Each lot has a fixed place in a random-looking order. A larger share adds lots and never swaps any out. Lots that only work at a larger scale get their own share, so bigger sites are not left until last. Every change starts again from today’s city.</li>
+        <li><b>Scale is a ceiling.</b> The chosen scale and every smaller one in the same group are tried on each lot, each under its own rules. The one with the most homes is drawn. A tie goes to the smaller. So a larger scale never takes a feasible smaller building away.</li>
+        <li><b>Historic preservation.</b> On: landmarks and buildings that contribute to a historic district stay. Off: contributing buildings are tested like any other. Landmarks stay either way. Being inside a district does not by itself keep a building. Off is an assumption for comparison only. It does not mean demolition would be approved.</li>
         <li>A lot counts as inside an area when its center is. Metro distances are straight lines from the station point, not walking routes from entrances. Corridors reach ¼ mile on each side.</li>
         <li>Each lot is built on its own. Lots are never merged.</li>
-        <li>Lots stay as they are if they would gain no homes, lose floor area, or already have most of the new building’s floor area. So do lots already zoned for as much or more, by floor area ratio.</li>
-        <li>Homes today are the city’s address-based counts. Where a home is on the tax record but no count exists, the lot stays.${t && t.est ? ` For ${nf(t.est)} of the changed lots, today’s floor area is an estimate.` : ''}${t && t.pud ? ` ${nf(t.pud)} changed ${t.pud === 1 ? 'lot is' : 'lots are'} in a planned unit development with its own limits.` : ''}</li></ul>
-      <h3>What each choice draws</h3><p>The first form that fits the lot is used, not the biggest.</p><table class="wide">${Object.values(S.types).map(q => `<tr><th scope="row">${q.name}</th><td>${q.steps.map(s => esc(Z[s.zone].name || s.zone)).filter((s, i, a) => a.indexOf(s) === i).join(', ')}</td></tr>`).join('')}</table>
+                <li>Homes today are the city’s address-based counts. Where a home is on the tax record but no count exists, the lot stays.${t && t.est ? ` For ${nf(t.est)} of the changed lots, today’s floor area is an estimate.` : ''}${t && t.pud ? ` ${nf(t.pud)} changed ${t.pud === 1 ? 'lot is' : 'lots are'} in a planned unit development with its own limits.` : ''}</li></ul>
+      <h3>What each choice draws</h3><p>Within a scale, the first form that fits the lot is used, not the biggest.</p><table class="wide">${Object.values(S.types).map(q => `<tr><th scope="row">${q.name}</th><td>${q.steps.map(s => esc(Z[s.zone].name || s.zone)).filter((s, i, a) => a.indexOf(s) === i).join(', ')}</td></tr>`).join('')}</table>
       <p>These use the rules in Advanced: yards, lot coverage, floor area, the inclusionary bonus and the Height Act. Homes average ${S.options.perHome} sq ft including halls. Shops appear only on wide streets, on lots already zoned for them, or where a business is today. Nothing here requires a shop.</p>
       <h3>Sources</h3><ul>
         <li>Lots, zoning, assessments, historic districts and buildings: DC GIS and the Office of Tax and Revenue through Open Data DC, December 23, 2026.</li>
@@ -161,6 +183,8 @@
   }
 
   root.Simple = {
+    // Red on new buildings. On: at every zoom, softer up close. Off: natural color.
+    tint: V => !bright ? 0 : V.st ? .4 : .4 + .4 * Math.max(0, Math.min(1, (V.d - 230) / 450)),
     START: { x: 396325, y: 138060, d: 1500, pitch: .62, yaw: .25 },
     open(m) {
       map = m; on = true; if (!card) build(); card.hidden = false;
@@ -174,14 +198,15 @@
   const api = {
     tick: () => map.tick(), busy: () => map.busy(), redo: () => map.redo(), far() { map.farReady(); if (result && st.shown) { commit.quiet = true; commit(); } },
     mode() { if (tab === 'draw') paint(); },
-    click(l) { if (!l) return; if (tab === 'parcels') { if (!st.lots.delete(l.k)) st.lots.add(l.k); moved(); return; } const r = drawnSig && result && cached(st.type).get(l.k), n = l.adr ? map.title(l.adr) : 'This lot'; if (result && result.sel.includes(l.k)) map.tip(`${n}: ${pl(r.homes, 'home', 'homes')}, ${pl(r.floors, 'floor', 'floors')}. ${r.was ? `${nf(r.was)} today.` : 'None today.'}`); else map.tip(n); },
-    visit(k, name) { tab = 'parcels'; whereKey = ''; st.lots.add(k); moved(); const p = map.far && map.far.center(k); if (p) map.go({ x: p[0], y: p[1], d: 260, pitch: .55 }); map.tip(name); },
+    click(l) { if (!l) return; if (tab === 'parcels') { if (!st.lots.delete(l.k)) st.lots.add(l.k); moved(); return; } const r = drawnSig && result && cached(ckey()).get(l.k), n = l.adr ? map.title(l.adr) : 'This lot'; if (result && result.sel.includes(l.k)) map.tip(`${n}: ${pl(r.homes, 'home', 'homes')}, ${pl(r.floors, 'floor', 'floors')}. ${r.was ? `${nf(r.was)} today.` : 'None today.'}`); else map.tip(n); },
+    visit(k, name) { tab = 'parcels'; whereKey = ''; st.lots.add(k); moved(); const p = map.far && map.far.center(k); if (p) { const { f, ...to } = aim(p[0], p[1], { d: 260, pitch: .55, yaw: map.V.st ? 0 : map.V.yaw }); map.go(to); } map.tip(name); },
     box(x0, y0, x1, y1) {
       const Q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => map.ground(p[0], p[1])); if (Q.some(q => !q)) { message = 'Part of that box is above the horizon. Tilt the map down and draw again.'; paint(); return; } if (!map.far) { message = 'The city is still loading. Draw again in a moment.'; paint(); return; }
       const inside = (x, y) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = Q[i], b = Q[j]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }, xs = Q.map(q => q[0]), ys = Q.map(q => q[1]);
       const L = map.far.within(inside, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); if (!L.length) { message = 'No lots in that box.'; paint(); return; } L.forEach(k => st.drawn.add(k)); tab = 'draw'; moved();
     },
+    aim,
     close() { stop(); pending = false; on = false; card.hidden = true; if (look && look.open) look.close(); washSig = ''; },
-    get state() { return { ...st, stations: activeStations(), corridors: [...st.corridors], lots: st.lots.size, drawn: st.drawn.size, area: keys.size, result: result && { ...result, sel: result.sel.slice() }, busy: !!(need || pending || progress), engine: engine && engine.where, undo: hist.length, message }; }
+    get state() { return { ...st, stations: activeStations(), corridors: [...st.corridors], lots: st.lots.size, drawn: st.drawn.size, area: keys.size, result: result && { ...result, sel: result.sel.slice() }, busy: !!(need || pending || progress), engine: engine && engine.where, undo: hist.length, middle, message }; }
   };
 })(window);

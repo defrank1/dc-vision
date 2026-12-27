@@ -633,8 +633,8 @@ function frame(now) {
   if (document.hidden) { asleep = 1; return; }
   const busy = dirty || owed || fly || keys.size || !N || N.busy() || loading.size || smp && smp.busy(); idle = busy ? 0 : idle + 1;
   const dt = Math.min(.1, (now - last) / 1000); last = now; if (keys.size) { walk(dt); dirty = true; }
-  // From above, new buildings are tinted red so they can be found. The tint fades as you come close.
-  if (smp) { simpleMap.grow(now); const m = V.st ? 0 : .8 * Math.max(0, Math.min(1, (V.d - 230) / 450)); if (Math.abs(U.mark.value - m) > .004) { U.mark.value = m; dirty = true; } }
+  // New buildings are tinted red so they can be found, unless Highlight changes is off.
+  if (smp) { simpleMap.grow(now); const m = Simple.tint(V); if (Math.abs(U.mark.value - m) > .004) { U.mark.value = m; dirty = true; } }
   if (fly) { const k = Math.min(1, (now - fly.t) / fly.ms), e = 1 - (1 - k) ** 3; for (const n in fly.b) V[n] = fly.a[n] + (fly.b[n] - fly.a[n]) * e; if (k >= 1) fly = null; dirty = true; }
   // While an aerial view is moving, close-up building work and shadow maps wait. They come back as soon as it rests.
   { const q = V.st ? 'st' : [V.x.toFixed(2), V.y.toFixed(2), V.d.toFixed(1), V.yaw.toFixed(4), V.pitch.toFixed(4)].join(); if (q !== camSig) { if (now - lastMove > 400) moveFrom = now; camSig = q; lastMove = now; } }
@@ -690,7 +690,7 @@ async function toAdvanced() {
 // every other new building is one of Far's boxes. sites holds just the ones drawn up close.
 const simpleMap = (() => {
   const CW = 250, cells = new Map(), made = new Map(); let plan = new Map(), fineCells = '', grow0 = 0, later = 0, washes = new Map(), was = [], washOn = true;
-  const cellOf = c => Math.floor(c[0] / CW) + ',' + Math.floor(c[1] / CW), washM = new T.MeshBasicMaterial({ color: '#c8102e', transparent: true, opacity: .34, side: T.DoubleSide, depthWrite: false, depthTest: false });
+  const cellOf = c => Math.floor(c[0] / CW) + ',' + Math.floor(c[1] / CW), washM = new T.MeshBasicMaterial({ color: '#23507a', transparent: true, opacity: .34, side: T.DoubleSide, depthWrite: false, depthTest: false });
   const undraw = c => { if (!c.grp) return; c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); c.grp = null; for (const k of c.keys) { sites.delete(k); if (farCity) farCity.plan(k, true); } };
   function draw(c) {
     kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(); if (c.grp) { c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); } c.old = false;
@@ -724,7 +724,9 @@ const simpleMap = (() => {
     before(b) { if (peek === b) return; peek = b; nb.visible = !b; for (const t of tiles.values()) hideOld(t); if (farCity) { farCity.showPlans(!b); farCity.sync(); } yards(); settle(); },
     redo() { for (const c of cells.values()) if (c.grp) c.old = true; redraw(); }, farReady() { boxes(); },
     wash(ti, a) { const o = washes.get(ti); if (o) { scene.remove(o); o.geometry.dispose(); washes.delete(ti); } if (!a || !a.length) return; const c = city.tiles[ti], p = new Float32Array(a.length / 2 * 3); for (let i = 0, j = 0; i < a.length; i += 2) { p[j++] = a[i]; p[j++] = 0; p[j++] = -a[i + 1]; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Mesh(g, washM); m.position.set(c[0] * TS - X0, .35, -(c[1] * TS - Y0)); m.renderOrder = 2; m.visible = washOn; scene.add(m); washes.set(ti, m); redraw(); },
-    clearWash() { for (const m of washes.values()) { scene.remove(m); m.geometry.dispose(); } washes.clear(); redraw(); }, showWash(v) { washOn = v; for (const m of washes.values()) m.visible = v; redraw(); },
+    clearWash() { for (const m of washes.values()) { scene.remove(m); m.geometry.dispose(); } washes.clear(); redraw(); }, highlight(v) { washM.visible = v || !washM.quiet; redraw(); },
+    // quiet: a light tint for the chosen area while changes are showing. Red is kept for the changes themselves.
+    showWash(v, quiet) { washOn = v; washM.quiet = !!quiet; washM.opacity = quiet ? .18 : .34; washM.visible = !quiet || Simple.tint({ st: 1 }) > 0; for (const m of washes.values()) m.visible = v; redraw(); },
     clear() { for (const c of cells.values()) undraw(c); cells.clear(); made.clear(); plan = new Map(); boxes(); M.clearWash(); yards(); nb.visible = true; peek = false; if (farCity) farCity.grow.value = 1; grow0 = 0; }
   };
   return M;

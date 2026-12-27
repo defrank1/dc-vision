@@ -1,3 +1,5 @@
+> Notes from the first prototype. Where they differ from `SIMPLE-2.md`, that file is right.
+
 # Simple mode, working prototype
 
 Built on a separate copy of Round 7F, December 26, 2026. **Not on the live map.** The live map is still Round 7F.
