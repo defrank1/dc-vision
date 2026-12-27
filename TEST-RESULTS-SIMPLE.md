@@ -1,3 +1,18 @@
+# Simple 4: test results, December 27, 2026
+
+Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.
+
+| Check | Result |
+|---|---|
+| `tests/simple/land.py`, Advanced: Eastern Market median, triangular park, a second divided road, a park, areas, joined sites, scenario changes, undo, old saved plans, private infill, a missing list | PASS |
+| `tests/round7d/planning.py`: 173 of 173 with the land list emptied; exactly the ten that hold 914 Bunker Hill Rd NE differ with it on | PASS |
+| `tests/simple/motion.py`: starts, stops, uneven speed, very slow frames, resizing, framing and picking, manual quality choices, locked tests | PASS |
+| `tests/simple/rules.test.js`: the 140 cases, all equal to Simple 3 | PASS |
+| `tests/simple/simple.py`: real clicks, with Before, Undo, single lots, the new headline and Advanced left alone | PASS, except the flight check, which needed a longer wait on this slow machine. Run again on its own: PASS |
+| Advanced: zoning, modules, frontages, scenarios, settings, smoke, planning, idle, swap, leaks, toggles, proposals | PASS |
+
+Not tested: courtyard blocks, which no zone offers at present, and a real graphics card.
+
 # Simple 3: test results, December 27, 2026
 
 Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.

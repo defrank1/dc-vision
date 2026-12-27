@@ -207,19 +207,22 @@ const STALE = new Error('stale'); let sliceAt = 0, lastMove = -1e9, moveFrom = 0
 const nextTurn = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 const moving = () => !V.st && performance.now() - lastMove < 220;
 // fresh: build the tile again with the current visual settings and swap it in place
+// Where the time of each map square goes, in ms: files, reading them, building shapes, and time given back to the page between slices of work.
+// draw is the first picture that holds it, including the hand-over to the graphics card as far as a page can see it.
+const tileLog = [];
 async function loadTile(ti, fresh, stale) {
   if (!fresh && tiles.has(ti)) return tiles.get(ti); if (loading.has(ti)) { if (!fresh) return loading.get(ti); await loading.get(ti).catch(() => {}); }
-  const pr = (async () => {
+  const pr = (async () => { const t0_ = performance.now(), tm = { ti, fresh: !!fresh, files: 0, read: 0, build: 0, wait: 0 }; let t1_ = t0_; const lap = k => { const n = performance.now(); tm[k] += n - t1_; t1_ = n; };
     const [tx, ty] = city.tiles[ti], extra = evidence(tx, ty), shp = fetch(`shape/${tx}_${ty}.bin`).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && Shape.read(b)).catch(() => null), res = await fetch(`tiles/${tx}_${ty}.json`); if (!res.ok) throw new Error('tile ' + res.status);
-    const d = await res.json(), sh = await shp, rc_ = await Look.roofs(tx + '_' + ty), gx = tx * TS - X0, gy = ty * TS - Y0;
+    lap('files'); const d = await res.json(); lap('read'); const sh = await shp, rc_ = await Look.roofs(tx + '_' + ty); lap('files'); const gx = tx * TS - X0, gy = ty * TS - Y0;
     const t = { ti, gx, gy, lots: [], grid: new Map(), used: performance.now(), grp: new T.Group() };
     const put = (r, what) => { let a = 1e9, b = -1e9, c = 1e9, e = -1e9; for (const p of r) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); e = Math.max(e, p[1]); } for (let i = Math.floor(a / CELL); i <= b / CELL; i++) for (let j = Math.floor(c / CELL); j <= e / CELL; j++) { const k = i + ',' + j; let q = t.grid.get(k); if (!q) t.grid.set(k, q = { l: [], b: [] }); q[what].push(what === 'l' ? t.lots.length : t.b.length); } };
     t.b = [];
     for (const l of d.l) { const r = undelta(l[12]); put(r, 'l'); const i = t.lots.length;
       t.lots.push({ k: key(ti, i), ssl: l[0], adr: l[1], zone: city.zones[l[2]], fl: l[3], gfa: l[4], homes: l[5], yr: l[6], use: city.uses[l[7]], hd: l[8] < 0 ? '' : city.hd[l[8]], pud: l[9] < 0 ? '' : city.pud[l[9]] || 'yes', h: l[10], sf: l[11], ring: r.map(p => [p[0] + gx, p[1] + gy]), codes: l[13], b: [], cover: 0 }); }
-    const slice = async () => { if (performance.now() - sliceAt < (moving() ? 7 : 24)) return; await nextTurn(); if (stale && stale()) throw STALE; sliceAt = performance.now(); }; sliceAt = performance.now();
+    const slice = async () => { if (performance.now() - sliceAt < (moving() ? 7 : 24)) return; lap('build'); await nextTurn(); lap('wait'); if (stale && stale()) throw STALE; sliceAt = performance.now(); }; sliceAt = performance.now();
     const zc = city.zones.map(z => hex(zoneColor(z))), B = builder();
-    t.records=await extra;const facts=enrich(t,sh,d.b);
+    lap('build'); t.records=await extra; lap('files'); const facts=enrich(t,sh,d.b);
     const fronts=Frontages.index(t,d.b,sh,Q,tx*TS,ty*TS);
     delete t.records; await slice(); let nb_ = 0;
     for (const b of d.b) { if (!(++nb_ % 24)) await slice(); const rs = b.slice(3).map(undelta), w = WALL[b[2]], q = (b[0] * 7 + rs[0].length * 13 + b[1]) % w.length, h = b[1] / 10;
@@ -239,7 +242,7 @@ async function loadTile(ti, fresh, stale) {
     const bm = bmat(3.2, 3.6, ph), gm = gmat(ph); bm.uniforms.hasMap.value = 0;
     const g = geo(B); g.boundingSphere = new T.Sphere(new T.Vector3(TS / 2, 20, -TS / 2), TS * .95); t.idx = g.index.array.slice(); t.mesh = new T.Mesh(g, bm);
     const pg = new T.PlaneGeometry(TS, TS); pg.rotateX(-Math.PI / 2); pg.translate(TS / 2, 0, -TS / 2); const pl = new T.Mesh(pg, gm); pl.visible = false;
-    t.nearU = gm.uniforms.nr; t.mesh.layers.enable(1); if (N) N.changed(); t.ph = ph; t.pl = pl; t.grp.add(pl, t.mesh); t.grp.position.set(gx, 0, -gy); const old = tiles.get(ti); if (old) { t.lots.forEach((l, i) => l.adr = old.lots[i].adr); release(old); } scene.add(t.grp); tiles.set(ti, t); Stage.attach(t); hideOld(t); evict(ti); redraw(); return t;
+    t.nearU = gm.uniforms.nr; t.mesh.layers.enable(1); if (N) N.changed(); t.ph = ph; t.pl = pl; t.grp.add(pl, t.mesh); t.grp.position.set(gx, 0, -gy); const old = tiles.get(ti); if (old) { t.lots.forEach((l, i) => l.adr = old.lots[i].adr); release(old); } scene.add(t.grp); tiles.set(ti, t); Stage.attach(t); hideOld(t); evict(ti); redraw(); lap('build'); for (const k of ['files', 'read', 'build', 'wait']) tm[k] = Math.round(tm[k]); tm.total = Math.round(performance.now() - t0_); tm.draw = null; tileLog.push(tm); if (tileLog.length > 300) tileLog.shift(); return t;
   })().finally(() => loading.delete(ti));
   loading.set(ti, pr); return pr;
 }
@@ -293,6 +296,19 @@ const sel = new Set(), sites = new Map(), siteOf = new Map(), hist = []; let pee
 const SEG = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value, built = () => SEG('built'), histStay = () => SEG('hist') !== 'go';
 const opt = () => ({ iz: $('iz').checked, shops: $('shops').checked, perHome: Math.max(400, Math.min(3000, +$('per').value || 930)) });
 const STAY = /^(Educational|Public Service|Embassy|Recreational|Museums|Special Purpose \(Mem|Medical|Health Care)/;
+// Public parks, reservations, medians and streets: the same list Simple uses (simple/land.json). No design is ever worked out on them, whatever the
+// other settings are. Ownership alone ('federal') is Simple's own cautious assumption and does not count here. If the list is missing, nothing is designed.
+const NOT = { park: 'This is a mapped public park, so nothing is proposed here.', reserve: 'This is a mapped public reservation, so nothing is proposed here.', way: 'This is mapped street space (a median, island, sidewalk or roadway), so nothing is proposed here.', data: 'The list of parks and streets did not load, so nothing can be rezoned. Reload the page to try again.', split: 'A park or street runs between these lots, so they cannot be one site.' };
+let landed = null; const landing = () => landed = landed || fetch('simple/land.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { const L = d.layout, C = city.tiles; if (L.length !== C.length || L.some((l, i) => l[0] !== C[i][0] || l[1] !== C[i][1])) throw 0; SimpleEngine.place({ ts: TS, X0, Y0, tiles: C }); SimpleEngine.land(d); return d; });
+const landV = () => SimpleEngine.landV, open_ = k => { const w = SimpleEngine.why(k); return !w || w === 'federal'; }, shut = k => open_(k) ? null : SimpleEngine.why(k), plot = l => SimpleEngine.site(l);
+// Why this site may not be built, or null. A site saved before the list existed gets the outline that can be built on now.
+function guard(s) {
+  if (!landV()) return NOT.data; for (const k of s.lots) if (!open_(k)) return NOT[shut(k)]; if (s.safe === landV()) return null;
+  if (s.lots.some(SimpleEngine.cut)) { if (s.court) return NOT.split; const L = s.lots.map(lotOf); if (L.some(l => !l)) return 'This part of the map is not loaded.'; const m = L.length > 1 ? merged(L) : mkSite(L, ''); if (!m) return merged.why || NOT.split; Object.assign(s, { ring: m.ring, codes: m.codes, area: m.area, bb: m.bb, front: undefined }); }
+  s.safe = landV(); return null;
+}
+// Zoning choices kept from before are cleared on land that is now off limits.
+const clean = () => { for (const p of plans.list()) { const bad = [...p.lots].filter(k => !open_(k)); if (bad.length) plans.clear(bad); } };
 const zoneOf = s => s.zone === 'SAME' ? Q.lookup(s.from) : Q.Z[s.zone];
 // One switch: where it is on, the Height Act and the zone's own height limit rise together.
 function liftOf(s) {
@@ -303,31 +319,34 @@ function liftOf(s) {
 function runCourt(s) { const o = opt(), z = Q.Z[s.zone], f = Q.lookup(s.from); s.lift = liftOf(s); s.br = null; s.pc = null; s.res = Q.court(s.court.B, s.area, z, { ...o, shops: o.shops && f && f.nr && !f.pdr, lift: s.lift, from: f, unzoned: s.from === 'UNZONED' }); }
 const top1 = a => { const c = {}; a.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c).sort((p, q) => q[1] - p[1])[0][0]; };
 function rezoneCourt(L, zone, many, p) {
-  const ok = [], b = built(); for (const l of L) { const ex = siteOf.get(l.k); if (ex != null) drop(ex); }
+  const ok = [], b = built(); L = L.filter(l => open_(l.k)); if (!landV()) return; for (const l of L) { const ex = siteOf.get(l.k); if (ex != null) drop(ex); }
   for (const l of L) { let why = ''; if (many) { if (histStay() && l.fl & 3) why = 'hist'; else if (l.fl & 4 || STAY.test(l.use) || !l.use && l.zone === 'UNZONED') why = 'inst'; else if ($('keepb').checked && l.gfa > 1.8 * l.sf && l.gfa > 6000) why = 'dense'; } if (why) skipped[why] = (skipped[why] || 0) + 1; else ok.push(l); }
   if (!ok.length) return; const S = new Set(ok.map(l => l.k)), bx = ok.reduce((q, l) => { const c = bbox(l.ring); return [Math.min(q[0], c[0]), Math.min(q[1], c[1]), Math.max(q[2], c[2]), Math.max(q[3], c[3])]; }, [1e9, 1e9, -1e9, -1e9]), keep = [];
   for (const t of tiles.values()) for (const l of t.lots) { if (S.has(l.k)) continue; const p = l.ring[0]; if (p[0] > bx[0] - 150 && p[0] < bx[2] + 150 && p[1] > bx[1] - 150 && p[1] < bx[3] + 150) keep.push(l.ring); }
-  const P = Q.blocks(ok.map(l => ({ k: l.k, ring: l.ring, codes: l.codes })), keep); let used = 0; skipped.blocks = 0; skipped.blds = 0;
+  for (const l of ok) if (plot(l) !== l) keep.push(...Q.diff([l.ring], [plot(l).ring]).filter(r => Q.area(r) > 1));   // the park or street part of a lot is never bridged
+  const P = Q.blocks(ok.map(l => ({ k: l.k, ring: plot(l).ring, codes: plot(l).codes })), keep); let used = 0; skipped.blocks = 0; skipped.blds = 0;
   for (const q of P) {
     let B = q.B, ks = q.lots, pads = [q.ring], land = Q.area(q.ring); const F = top1(ks.length ? ks.map(k => lotOf(k).zone) : [ok[0].zone]);
     if (b !== 'all' && many) { const fz = Q.lookup(F), house = fz && (fz.per || fz.ra1), one = B.map(x => { const r = Q.court([x], x.a, Q.Z[zone], { ...opt(), shops: false, from: fz }), w = x.lots.map(lotOf); return { x, g: r.gfa, h: r.homes, eg: w.reduce((s, l) => s + l.gfa, 0), eh: w.reduce((s, l) => s + l.homes, 0) }; }).filter(o => o.x.lots.length).sort((m, n) => m.eg / m.g - n.eg / n.g); const want = PACE[b] * ks.length; let add = 0; if (house) skipped.exp += want;
-      B = one.filter(o => { if (!house) return o.eg < SOFT[b] * o.g; const n = o.h - o.eh; if (n <= 0 || add + n / 2 > want) return false; add += n; return true; }).map(o => o.x); skipped.pace += one.length - B.length; if (!B.length) continue; ks = [...new Set(B.flatMap(x => x.lots))]; pads = ks.map(k => lotOf(k).ring); land = pads.reduce((s, r) => s + Q.area(r), 0); }
+      B = one.filter(o => { if (!house) return o.eg < SOFT[b] * o.g; const n = o.h - o.eh; if (n <= 0 || add + n / 2 > want) return false; add += n; return true; }).map(o => o.x); skipped.pace += one.length - B.length; if (!B.length) continue; ks = [...new Set(B.flatMap(x => x.lots))]; pads = ks.map(k => plot(lotOf(k)).ring); land = pads.reduce((s, r) => s + Q.area(r), 0); }
     const W = ks.map(lotOf).filter(Boolean); if (!W.length) continue; const s = mkSite(W, zone); Object.assign(s, { from: F, ring: q.ring, codes: q.codes, bb: bbox(q.ring), area: land, merged: true, pick: W.some(l => p.picks.has(l.k)), ...(p.looks.get(W[0].k) || {}), court: { B, pads, E: q.E } }); runCourt(s); setSite(s); used += W.length; skipped.blocks++; skipped.blds += B.length;
   }
   skipped.street = ok.length - used - (b === 'all' ? 0 : 1e9) > 0 ? ok.length - used : 0; if (!P.length) tip('No street frontage wide enough for a courtyard building here. Select more lots on the block.');
 }
-function run(s) { if (s.court) { runCourt(s); return; } const o = opt(), z = zoneOf(s); if (!z) { s.res = { error: 'This zone is not modeled, so pick a new zone for it.' }; return; } if (z.six && s.front == null) s.front = frontOf(s); s.lift = liftOf(s); s.pc = undefined; s.res = Q.design(s, z, { ...o, lift: s.lift, from: s.from ? Q.lookup(s.from) : null, unzoned: s.from === 'UNZONED', map: s.zone !== 'SAME' && s.from !== s.zone }); if (s.res.fps) s.res.name = z.name || z.k; }
+function run(s) { const no = guard(s); if (no) { s.res = { error: no, land: 1 }; return; } if (s.court) { runCourt(s); return; } const o = opt(), z = zoneOf(s); if (!z) { s.res = { error: 'This zone is not modeled, so pick a new zone for it.' }; return; } if (z.six && s.front == null) s.front = frontOf(s); s.lift = liftOf(s); s.pc = undefined; s.res = Q.design(s, z, { ...o, lift: s.lift, from: s.from ? Q.lookup(s.from) : null, unzoned: s.from === 'UNZONED', map: s.zone !== 'SAME' && s.from !== s.zone }); if (s.res.fps) s.res.name = z.name || z.k; if (s.res.error && s.lots.some(SimpleEngine.cut)) s.res.error += ' Only the part outside the mapped park or street was used.'; }
 // How far back today's building sits, so new ones keep the block's line where they can.
 function frontOf(s) { const f = Q.frame(s.ring, s.codes); if (!f) return null; let v = 1e9; for (const k of s.lots) { const t = tiles.get(Math.floor(k / 100000)), l = lotOf(k); if (!l) continue; for (const i of l.b) { const b = t.b[i]; if (Math.abs(Q.area(b.r)) < 28) continue; for (const p of b.r) v = Math.min(v, (p[0] + t.gx - f.o[0]) * f.n[0] + (p[1] + t.gy - f.o[1]) * f.n[1]); } } return v < 1e8 ? Math.max(0, v) : null; }
-function byRight(s) { if (s.court) { if (!s.br) { const R = s.lots.map(lotOf).filter(Boolean).map(l => { const r = byRight(mkSite([l], '')); return r && !r.error ? { ...r, a: r.cover * Q.area(l.ring) } : { homes: l.homes, izHomes: 0, gfa: l.gfa, height: l.h, a: l.cover, floors: 0 }; }); const S = k => R.reduce((q, r) => q + (r[k] || 0), 0); s.br = { homes: S('homes'), izHomes: S('izHomes'), gfa: S('gfa'), height: Math.max(...R.map(r => r.height)), floors: Math.max(...R.map(r => r.floors)), cover: S('a') / s.area }; } return s.br; }  const z = s.from && Q.lookup(s.from); return z && !z.open ? Q.design(s, z, { ...opt(), from: z, map: false }) : null; }
+function byRight(s) { if (guard(s)) return null; if (s.court) { if (!s.br) { const R = s.lots.map(lotOf).filter(Boolean).map(l => { const r = byRight(mkSite([l], '')); return r && !r.error ? { ...r, a: r.cover * Q.area(l.ring) } : { homes: l.homes, izHomes: 0, gfa: l.gfa, height: l.h, a: l.cover, floors: 0 }; }); const S = k => R.reduce((q, r) => q + (r[k] || 0), 0); s.br = { homes: S('homes'), izHomes: S('izHomes'), gfa: S('gfa'), height: Math.max(...R.map(r => r.height)), floors: Math.max(...R.map(r => r.floors)), cover: S('a') / s.area }; } return s.br; }  const z = s.from && Q.lookup(s.from); return z && !z.open ? Q.design(s, z, { ...opt(), from: z, map: false }) : null; }
 const bbox = r => r.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
-function mkSite(L, zone) { return { lots: L.map(l => l.k), zone, from: L[0].zone, ring: L[0].ring, codes: L[0].codes, area: Q.area(L[0].ring), bb: bbox(L[0].ring), was: { gfa: L.reduce((s, l) => s + l.gfa, 0), homes: L.reduce((s, l) => s + l.homes, 0) } }; }
+function mkSite(L, zone) { const q = plot(L[0]); return { lots: L.map(l => l.k), zone, from: L[0].zone, ring: q.ring, codes: q.codes, area: Q.area(q.ring), bb: bbox(q.ring), safe: landV(), was: { gfa: L.reduce((s, l) => s + l.gfa, 0), homes: L.reduce((s, l) => s + l.homes, 0) } }; }
 function merged(L) {
-  const P = Q.offset(Q.union(Q.offset(L.map(l => l.ring), .35)), -.35).filter(r => Q.area(r) > 0); if (P.length !== 1) return null;
+  merged.why = ''; if (!landV()) { merged.why = NOT.data; return null; } const bad = L.find(l => !open_(l.k)); if (bad) { merged.why = `${/\d/.test(bad.adr || '') ? name(bad) : 'One of these lots'} is ${{ park: 'a mapped public park', reserve: 'a mapped public reservation', way: 'mapped street space' }[shut(bad.k)]}, so it cannot be part of a combined site.`; return null; }
+  const all = L; L = L.map(plot);
+  const P = Q.offset(Q.union(Q.offset(L.map(l => l.ring), .35)), -.35).filter(r => Q.area(r) > 0); if (P.length !== 1) { if (all.some((l, i) => l !== L[i])) merged.why = NOT.split; return null; }
   const ring = P[0].filter((p, i, a) => { const q = a[(i + 1) % a.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > .3; });
   const E = []; for (const l of L) l.ring.forEach((a, i) => { const b = l.ring[(i + 1) % l.ring.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (n > .5) E.push({ a, b, n, c: l.codes[i] }); });
   const codes = ring.map((a, i) => { const b = ring[(i + 1) % ring.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], tl = Math.hypot(b[0] - a[0], b[1] - a[1]); let best = 1.2, c = 0; for (const e of E) { const ux = (e.b[0] - e.a[0]) / e.n, uy = (e.b[1] - e.a[1]) / e.n, k = Math.max(0, Math.min(e.n, (m[0] - e.a[0]) * ux + (m[1] - e.a[1]) * uy)), d = Math.hypot(m[0] - e.a[0] - ux * k, m[1] - e.a[1] - uy * k); if (Math.abs(ux * (b[0] - a[0]) + uy * (b[1] - a[1])) / tl > .9 && d < best) { best = d; c = e.c; } } return c; });
-  const big = L.slice().sort((a, b) => b.sf - a.sf)[0], s = mkSite([big], ''); s.lots = L.map(l => l.k); s.ring = ring; s.codes = codes; s.area = Q.area(ring); s.bb = bbox(ring); s.was = { gfa: L.reduce((q, l) => q + l.gfa, 0), homes: L.reduce((q, l) => q + l.homes, 0) }; s.merged = true; return s;
+  const big = L.slice().sort((a, b) => b.sf - a.sf)[0], s = mkSite([all.find(l => l.k === big.k)], ''); s.lots = L.map(l => l.k); s.ring = ring; s.codes = codes; s.area = Q.area(ring); s.bb = bbox(ring); s.was = { gfa: L.reduce((q, l) => q + l.gfa, 0), homes: L.reduce((q, l) => q + l.homes, 0) }; s.merged = true; return s;
 }
 const save = () => { hist.push({ sites: [...sites.values()].map(s => ({ ...s })), plans: plans.snapshot() }); if (hist.length > 40) hist.shift(); };
 function drop(id) { const s = sites.get(id); if (!s) return; s.lots.forEach(k => siteOf.delete(k)); sites.delete(id); }
@@ -339,7 +358,8 @@ const chosen = () => [...sel].map(lotOf).filter(Boolean);
 const PACE = { agg: 4500 / 53938, mod: .035 }, SOFT = { agg: .35, mod: .2 };
 // A zoning action by the user. It records the choice, then works out what the scenario builds.
 function rezone(zone) {
-  const L = chosen(); if (!L.length) return; const site = zone && groupsSel && !(Q.Z[zone] && Q.Z[zone].court) ? groupsSel : null;
+  let L = chosen(); if (!L.length) return; if (zone) { if (!landV()) { tip(NOT.data); return; } const bad = L.filter(l => !open_(l.k)); if (bad.length === L.length) { tip(L.length > 1 ? 'All of these lots are mapped parks or street space, so nothing is proposed here.' : NOT[shut(bad[0].k)]); panel(); return; } if (!groupsSel) L = L.filter(l => open_(l.k)); }
+  const site = zone && groupsSel && !(Q.Z[zone] && Q.Z[zone].court) ? groupsSel : null;
   if (site) { const s = { ...site, zone }; run(s); if (s.res.error) { tip(s.res.error); return; } } else if (zone && Q.Z[zone] && Q.Z[zone].court) groupsSel = null;
   save(); curZone = zone; const keys = site ? site.lots : L.map(l => l.k);
   if (!zone) { plans.clear(keys); for (const l of L) { const i = siteOf.get(l.k); if (i != null) drop(i); } after(); return; }
@@ -352,7 +372,7 @@ function build(p, loud) {
   if (Q.Z[zone] && Q.Z[zone].court) { rezoneCourt(L, zone, many, p); return; }
   if (p.site) { const s = { ...p.site, zone, pick: pick(L[0]), ...styled(L[0]) }; run(s); if (s.res.error) { const i = siteOf.get(L[0].k); if (i != null) drop(i); } else setSite(s); return; }
   for (const l of L) {
-    const ex = sites.get(siteOf.get(l.k)); if (ex && done.has(ex)) continue;
+    const ex = sites.get(siteOf.get(l.k)); if (ex && done.has(ex)) continue; if (!open_(l.k)) { if (ex) drop(siteOf.get(l.k)); continue; }
     if (ex && ex.court) drop(siteOf.get(l.k)); const s = ex && ex.merged && !ex.court ? { ...ex, zone, pick: pick(l) } : { ...mkSite([l], zone), pick: pick(l), ...styled(l) }; run(s); done.add(s);
     if (many && !s.merged) {
       let why = ''; if (histStay() && l.fl & 3) why = 'hist'; else if (l.fl & 4 || STAY.test(l.use) || !l.use && l.zone === 'UNZONED') why = 'inst'; else if (s.res.error || !(s.res.gfa > 0)) why = 'street'; else if ($('keepb').checked && l.gfa > .6 * s.res.gfa && !(zoneOf(s) || {}).six) why = 'big'; else if ((zoneOf(s) || {}).six && l.homes >= s.res.homes) why = 'big';
@@ -371,7 +391,7 @@ function build(p, loud) {
 let pass = 0;
 function reapply() {
   const n = ++pass, wait = [], redo = new Set(); for (const p of plans.list()) if ([...p.lots].every(lotOf)) { [...p.lots].forEach(k => redo.add(k)); } else wait.push(p);
-  for (const s of sites.values()) if (!s.lots.some(k => redo.has(k))) { s.pc = undefined; run(s); }
+  for (const s of sites.values()) if (!s.lots.some(k => redo.has(k))) { s.pc = undefined; run(s); if (s.res && s.res.land) drop(s.lots[0]); }
   for (const p of plans.list()) if (!wait.includes(p)) build(p); after(); if (wait.length) catchUp(wait, n);
 }
 // Choices made in parts of the city that have since been unloaded are fetched and brought up to date one by one.
@@ -509,7 +529,7 @@ function panel() {
   if (!n) { $('name').textContent = 'Click a lot'; $('facts').textContent = 'Pick a lot on the map, then choose a new zone for it.'; $('tabh').textContent = 'This lot'; $('zd').textContent = ''; $('zone').value = ''; totals(); return; }
   const zoned = l => (plans.of(l.k) || sites.get(siteOf.get(l.k)) || {}).zone || '', z = new Set(L.map(zoned)), p0 = plans.of(L[0].k), planned = n > 1 && L.some(zoned);
   if (!groupsSel) $('zone').value = z.size === 1 ? [...z][0] : curZone; else if (!L.some(l => siteOf.has(l.k))) $('zone').value = '';
-  skipped = p0 && p0.area && !p0.site && p0.lots.size === n && L.every(l => plans.of(l.k) === p0) ? p0.skipped : null;
+  skipped = p0 && p0.area && !p0.site && p0.lots.size === L.filter(l => open_(l.k)).length && L.every(l => !open_(l.k) || plans.of(l.k) === p0) ? p0.skipped : null;
   const zz = $('zone').value === 'SAME' ? n === 1 && Q.lookup(L[0].zone) : Q.Z[$('zone').value]; $('zd').textContent = $('zone').value === 'SAME' && !zz ? 'Each lot keeps its zone and is built out under it.' : zz ? describe(zz) : 'Pick a zone to see a stand-in building.';
   const a = agg(), one = n === 1 || a.sites === 1;
   if (n === 1) { const l = L[0], cz = Q.lookup(l.zone); $('name').textContent = name(l); $('facts').textContent = [l.zone === 'UNZONED' ? 'Unzoned' : `Zoned ${l.zone}${l.fl & 16 ? ' (IZ+)' : ''}`, `${nf(l.sf)} sq ft lot`, useName(l.use), l.yr > 1700 ? 'built ' + l.yr : ''].filter(Boolean).join(', ');
@@ -526,8 +546,10 @@ function panel() {
   if (one) rowsT.push(['Floors', dash, a.nr && !a.nU ? F(a.nr.floors) : dash, a.new ? F(a.one.floors) : dash]);
   rowsT.push(['Lot covered', F(Math.min(100, a.cov[0] * SF / a.area * 100)) + '%', x(a.cov[1] * SF / a.area * 100, v => F(v) + '%', !a.nU), x(a.cov[2] * SF / a.area * 100, v => F(v) + '%', rz)]);
   for (const r of rowsT) { const tr = tb.insertRow(); r.forEach((c, i) => { const e = document.createElement(i ? 'td' : 'th'); if (!i) e.scope = 'row'; e.textContent = c; tr.append(e); }); }
+  const off = L.filter(l => !open_(l.k)); if (skipped) skipped.land = off.length;
+  if (off.length) $('why').textContent = one || off.length === n ? NOT[shut(off[0].k)] : '';
   if (one && a.new && !(skipped && skipped.blds && n > 1 && built() !== 'all')) $('why').textContent = why(a.one); else if (!one && skipped && $('zone').value) {
-    const cz = Q.Z[$('zone').value] && Q.Z[$('zone').value].court, p = [cz ? (skipped.blds ? `${nf(skipped.blds)} buildings in ${nf(skipped.blocks)} ${skipped.blocks === 1 ? 'group' : 'groups'}.` : 'No courtyard buildings here.') : `${nf(a.new)} of ${nf(a.sites)} lots get a new building.`], s = skipped; const w = (k, t) => s[k] && p.push(`${nf(s[k])} ${s[k] === 1 ? 'stays' : 'stay'}: ${t}.`); w('hist', 'landmark or contributing building'); w('inst', 'park, school, embassy or public building'); w('dense', 'already built densely'); w('big', 'already has as many homes, or over 60% of the new floor area'); w('street', 'no street or alley frontage, too small or irregular'); if (built() !== 'all') { const B = built() === 'agg' ? 'aggressive' : 'moderate'; p.push(s.pace ? `${nf(s.pace)} more ${cz ? 'buildings ' : ''}could be built but aren't at the ${B} realistic pace${s.exp ? `, which means about ${s.exp < 10 ? s.exp.toFixed(1) : nf(s.exp)} added homes on these house lots in ten years` : ''}.` : ''); } if (built() === 'all') p.push(cz ? 'The rest of the land becomes shared yard, including alleys. Read the total as a ceiling, not a forecast.' : 'Every eligible lot is built, each on its own. Read the total as a ceiling, not a forecast.'); $('why').textContent = p.join(' '); }
+    const cz = Q.Z[$('zone').value] && Q.Z[$('zone').value].court, p = [cz ? (skipped.blds ? `${nf(skipped.blds)} buildings in ${nf(skipped.blocks)} ${skipped.blocks === 1 ? 'group' : 'groups'}.` : 'No courtyard buildings here.') : `${nf(a.new)} of ${nf(a.sites)} lots get a new building.`], s = skipped; const w = (k, t) => s[k] && p.push(`${nf(s[k])} ${s[k] === 1 ? 'stays' : 'stay'}: ${t}.`); w('land', 'mapped park, reservation or street space'); w('hist', 'landmark or contributing building'); w('inst', 'park, school, embassy or public building'); w('dense', 'already built densely'); w('big', 'already has as many homes, or over 60% of the new floor area'); w('street', 'no street or alley frontage, too small or irregular'); if (built() !== 'all') { const B = built() === 'agg' ? 'aggressive' : 'moderate'; p.push(s.pace ? `${nf(s.pace)} more ${cz ? 'buildings ' : ''}could be built but aren't at the ${B} realistic pace${s.exp ? `, which means about ${s.exp < 10 ? s.exp.toFixed(1) : nf(s.exp)} added homes on these house lots in ten years` : ''}.` : ''); } if (built() === 'all') p.push(cz ? 'The rest of the land becomes shared yard, including alleys. Read the total as a ceiling, not a forecast.' : 'Every eligible lot is built, each on its own. Read the total as a ceiling, not a forecast.'); $('why').textContent = p.join(' '); }
   totals();
 }
 function describe(z) { if (z.court) return `Rebuilds the lots you select as separate point-access buildings around one shared yard. Each is about 60 ft wide, 40 ft deep and up to ${z.st === 4 ? 'four' : 'six'} stories, built wall to wall along the street with one stair and about two homes a floor. Based on Courtyard Urbanist. Works best on a whole block.`; if (z.six) return `Up to ${z.six === 6 ? 'six' : 'four'} homes by right, three stories, up to 40 ft and ${Math.round(z.occ * 100)}% of the lot. No floor area ratio, front or side setback, or parking minimum. ${z.six === 6 ? 'Based on proposals from Greater Greater Washington and DC YIMBYs.' : 'A gentler version in the spirit of the D.C. Policy Center handbook, with a 1,400 sq ft minimum lot.'}`; const b = []; b.push(z.far == null ? (z.per ? `${z.per === 1 ? 'One home' : ['', '', 'Two', 'Three', 'Four'][z.per] + ' homes'} per ${nf(z.min)} sq ft lot` : 'No set floor area ratio') : `Floor area ratio ${z.far}${z.farIz ? `, or ${z.farIz} with the inclusionary bonus` : ''}` + (z.per ? `, ${['', '', 'two', 'three', 'four'][z.per]} homes per ${nf(z.min)} sq ft lot` : '')); b.push(`height ${z.street ? 'up to 130 ft by street width' : z.hIz ? `${z.h} ft, or ${z.hIz} with the bonus` : z.h + ' ft'}${z.st ? `, ${z.st} stories` : ''}`); b.push(`${Math.round(z.occ * 100)}% of the lot`); return b.join('. ').replace(/\. h/, '. H') + '.'; }
@@ -591,8 +613,8 @@ function stand(offset) {
 function leave() { V.st = null; $('street').setAttribute('aria-pressed', false); tip(''); lookAt(); }
 $('area').onclick = () => { if (V.st) leave(); mode(!picking); }; $('simplego').onclick = toSimple; $('over').onclick = () => { $('street').setAttribute('aria-pressed', false); go({ d: 2600, pitch: .85, yaw: 0 }); }; $('look').onclick = () => { $('street').setAttribute('aria-pressed', false); lookAt(); }; $('street').onclick = () => V.st ? leave() : stand();
 $('add').onclick = () => { adding = !adding; $('add').setAttribute('aria-pressed', adding); if (adding) tip('Click lots to add or remove them.'); };
-$('merge').onclick = () => { const L = chosen(), s = merged(L); if (!s) { tip('Those lots do not all touch. Combine only works for lots that share a lot line.'); return; } const z = $('zone').value; groupsSel = s; if (z) rezone(z); else { panel(); tip('Now choose a zone for the combined site.'); } };
-$('undo').onclick = () => { const h = hist.pop(); if (!h) return; sites.clear(); siteOf.clear(); plans.restore(h.plans); h.sites.forEach(s => { sites.set(s.lots[0], s); s.lots.forEach(k => siteOf.set(k, s.lots[0])); }); groupsSel = null; skipped = null; reapply(); };
+$('merge').onclick = () => { const L = chosen(), s = merged(L); if (!s) { tip(merged.why || 'Those lots do not all touch. Combine only works for lots that share a lot line.'); return; } const z = $('zone').value; groupsSel = s; if (z) rezone(z); else { panel(); tip('Now choose a zone for the combined site.'); } };
+$('undo').onclick = () => { const h = hist.pop(); if (!h) return; sites.clear(); siteOf.clear(); plans.restore(h.plans); clean(); h.sites.forEach(s => { sites.set(s.lots[0], s); s.lots.forEach(k => siteOf.set(k, s.lots[0])); }); groupsSel = null; skipped = null; reapply(); };
 $('restore').onclick = () => { save(); const L = chosen(); plans.clear(L.map(l => l.k)); L.forEach(l => { const i = siteOf.get(l.k); if (i != null) drop(i); }); groupsSel = null; skipped = null; curZone = ''; $('zone').value = ''; after(); };
 const hold = b => { if (peek === b) return; peek = b; for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); Look.equip(); buildNew(); Stage.sync(); rebuild(); redraw(); }, hb = $('hold');
 hb.addEventListener('pointerdown', () => hold(true)); for (const n of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) hb.addEventListener(n, () => hold(false)); hb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') hold(true); }); hb.addEventListener('keyup', () => hold(false)); hb.addEventListener('contextmenu', e => e.preventDefault());
@@ -632,8 +654,25 @@ function snap() { try { hot && hot.snapshot && hot.snapshot(() => ({ v: { x: V.x
 
 // ---------- start ----------
 // Quality: Lighter draws one pixel per point, fewer shadow samples and nearer trees only. Sharpest never steps down.
-const fit = () => { const l = Look.light(); ren.setPixelRatio(l ? 1 : Math.min(devicePixelRatio || 1, small ? 1.5 : 2)); size(); if (N) N.lite(l ? .4 : 1); };
-function size() { const w = $('map').clientWidth, h = $('map').clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; redraw(); }
+const native = () => Look.light() ? 1 : Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
+// Smoother motion (Automatic quality only): while the view moves, the 3D picture is drawn with fewer pixels and stretched to the same place on the page.
+// Buttons and text are not part of it. It starts after a short sustained move, has two levels so a changing speed does not flip it back and forth, and
+// goes back to full sharpness a quarter second after the view rests. The speed tests and Sharpest hold it off.
+const Motion = { on: true, hold: false, level: 0, FAST: 1.3e6, SLOW: 2e6, changes: 0, log: [], at: 0, last: -1e9, from: 0, v: 0, was: null, rest: true,
+  get ready() { return Motion.on && !Motion.hold && !(self.rezone && self.rezone.noAuto) && Look.state.quality === 'auto'; },
+  ratio() { const b = native(), w = $('map').clientWidth, h = $('map').clientHeight; return Motion.level ? Math.min(b, Math.sqrt((Motion.level === 2 ? Motion.FAST : Motion.SLOW) / Math.max(1, w * h))) : b; },
+  set(v) { Motion.on = !!v; try { localStorage.setItem('rezone-dc.motion', v ? 'on' : 'off'); } catch (e) { /* private window */ } redraw(); },
+  use(level, now) { if (Motion.level === level) return; Motion.level = level; Motion.at = now; const r = Motion.ratio(); if (Math.abs(ren.getPixelRatio() - r) < 1e-4) return; ren.setPixelRatio(r); Motion.changes++; Motion.log.push([Math.round(now), level, cv.width, cv.height]); if (Motion.log.length > 200) Motion.log.shift(); Motion.skip = dirty = true; },
+  step(now) {
+    const s = V.st || V, q = [s.x, s.y, s.yaw, s.pitch, V.st ? s.eye || 1.75 : V.d, V.st ? 1 : 0], p = Motion.was; Motion.was = q; if (!Motion.ready) { Motion.use(0, now); return false; }
+    if (p && p[5] === q[5]) { const far = Math.max(8, q[4]), d = Math.hypot(q[0] - p[0], q[1] - p[1]) / far + Math.abs(q[4] - p[4]) / far + (Math.abs(Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))) + Math.abs(q[3] - p[3])) * 1.2; if (d <= 1e-5) { if (now - Motion.last > 350) Motion.rest = true; } else { if (Motion.rest) { Motion.rest = false; Motion.from = now; Motion.v = 0; } const dt = Math.max(8, Math.min(2000, now - Motion.last)) / 1000; Motion.v = Motion.v * .7 + d / dt * .3; Motion.last = now; } }
+    const going = now - Motion.last < 260; let want = going && (Motion.level || Motion.last - Motion.from > 60) ? Motion.v > (Motion.level === 2 ? .3 : .5) ? 2 : 1 : 0;
+    if (want && Motion.level && want !== Motion.level && now - Motion.at < 600) want = Motion.level; Motion.use(want, now); return Motion.level > 0 || going;
+  } };
+try { if (localStorage.getItem('rezone-dc.motion') === 'off') Motion.on = false; } catch (e) { /* private window */ }
+const fit = () => { const r = Motion.ratio(); if (ren.getPixelRatio() !== r) ren.setPixelRatio(r); size(); if (N) N.lite(Look.light() ? .4 : 1); };
+let resized = 0;
+function size() { const w = $('map').clientWidth, h = $('map').clientHeight; if (!w || !h) return; resized++; const r = Motion.ratio(); if (Motion.level && Math.abs(ren.getPixelRatio() - r) > 1e-4) ren.setPixelRatio(r); ren.setSize(w, h, false); cam.aspect = w / h; redraw(); }
 const ro = new ResizeObserver(size); ro.observe($('map'));
 let last = performance.now(), tick = 0, tick2 = 0, drawn = 0, slow = 30, slowN = 0, eased = 0, frames = 0;
 function frame(now) {
@@ -645,8 +684,8 @@ function frame(now) {
   if (fly) { const k = Math.min(1, (now - fly.t) / fly.ms), e = 1 - (1 - k) ** 3; for (const n in fly.b) V[n] = fly.a[n] + (fly.b[n] - fly.a[n]) * e; if (k >= 1) fly = null; dirty = true; }
   // While an aerial view is moving, close-up building work and shadow maps wait. They come back as soon as it rests.
   { const q = V.st ? 'st' : [V.x.toFixed(2), V.y.toFixed(2), V.d.toFixed(1), V.yaw.toFixed(4), V.pitch.toFixed(4)].join(); if (q !== camSig) { if (now - lastMove > 400) moveFrom = now; camSig = q; lastMove = now; } }
-  const mv = moving(); if (owed && !mv) { owed = false; dirty = true; }
-  if (now - tick2 > 30 && N) { tick2 = now; if (!mv && (!drag && !fly || now % 3 < 1)) N.tick(); } if (dirty) { const gap = now - drawn; drawn = now; if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); if (!mv || !(frames % 6)) N.trees(); if (!(smp && simpleMap.low()) && N.maps(V.st ? 0 : mv ? 2 : 1)) owed = true; if (farCity) farCity.frame(cam); Contact.render(ren, scene, cam, V); frames++; } if (now - tick > 200) { tick = now; stream(); if (smp) { if (!mv && !drag) smp.tick(); } else if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
+  if (Motion.step(now)) idle = 0; const mv = moving(); if (owed && !mv) { owed = false; dirty = true; }
+  if (now - tick2 > 30 && N) { tick2 = now; if (!mv && (!drag && !fly || now % 3 < 1)) N.tick(); } if (dirty && !(rebuilding && !mv && !drag && !fly && performance.now() - drewAt < Math.max(700, 3 * drewFor))) { const gap = now - drawn; drawn = now; if (Motion.skip) Motion.skip = false; else if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); if (!mv || !(frames % 6)) N.trees(); if (!(smp && simpleMap.low()) && N.maps(V.st ? 0 : mv ? 2 : 1)) owed = true; if (farCity) farCity.frame(cam); const up = tileLog.find(t => t.draw == null), t9 = up && performance.now(); Contact.render(ren, scene, cam, V); drewAt = performance.now(); drewFor = drewAt - now; if (up) { const ms = Math.round(performance.now() - t9); for (const t of tileLog) if (t.draw == null) t.draw = t === up ? ms : 0; } frames++; } if (now - tick > 200) { tick = now; stream(); if (smp) { if (!mv && !drag) smp.tick(); } else if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
 }
 async function start(d) {
   d = d || {};
@@ -665,9 +704,9 @@ async function start(d) {
     Stage.init({ V, focus, cam, scene, ren, Kit, U, Q, tiles, key, siteOf, sites, lotOf, redraw, hideOld, small, inRing, origin: () => [X0, Y0], city: () => city, kit: () => (kitM = kitM || Kit.material(U)), gone: (t, i) => { const b = t.b[i]; return !peek && b.lot >= 0 && siteOf.has(key(t.ti, b.lot)); }, changed: () => N && N.changed(), recell: () => N.recell(), after: () => { buildNew(); Look.equip(); Stage.sync(); } });
     advStarted = !!(d.s && d.a !== false); const simpleFirst = self.Simple && (d.v ? d.m === 1 : !/advanced|dev/.test(location.hash)); if (simpleFirst && !d.v) Object.assign(V, { x: Simple.START.x - X0, y: Simple.START.y - Y0, d: Simple.START.d, pitch: Simple.START.pitch, yaw: Simple.START.yaw });
     if (self.Far) Far.make({ scene, city, X0, Y0, U, photo: base, tiles, changed: k => !peek && siteOf.has(k), redraw }).then(f => { farCity = f; f.sync(); if (smp) smp.far(); redraw(); }).catch(e => console.warn('Far city not drawn:', e.message));
-    fit(); const t = await loadTile(simpleFirst && !d.v ? city.at.get(Math.floor(Simple.START.x / TS) + ',' + Math.floor(Simple.START.y / TS)) : d.v ? city.at.get(Math.floor((V.x + X0) / TS) + ',' + Math.floor((V.y + Y0) / TS)) ?? ti : ti); $('loadp').value = 1; $('load').hidden = true; requestAnimationFrame(frame);
+    fit(); const t = await loadTile(simpleFirst && !d.v ? city.at.get(Math.floor(Simple.START.x / TS) + ',' + Math.floor(Simple.START.y / TS)) : d.v ? city.at.get(Math.floor((V.x + X0) / TS) + ',' + Math.floor((V.y + Y0) / TS)) ?? ti : ti); try { await landing(); } catch (e) { tip(NOT.data); } $('loadp').value = 1; $('load').hidden = true; requestAnimationFrame(frame);
     if (simpleFirst && !advStarted) { toSimple(); return; }
-    if (d.s) { plans.restore(d.p); d.s.forEach(s => { run(s); setSite(s); }); (d.sel || []).forEach(k => lotOf(k) && sel.add(k)); after(); if (simpleFirst) toSimple(); }
+    if (d.s) { plans.restore(d.p); clean(); let old = false; d.s.forEach(s => { if (s.safe !== landV()) old = true; run(s); if (!(s.res && s.res.land)) setSite(s); }); if (old) reapply(); (d.sel || []).forEach(k => lotOf(k) && sel.add(k)); after(); if (simpleFirst) toSimple(); }
     else { demo(); }
   } catch (e) { console.error(e); $('load').hidden = false; $('loadt').textContent = 'The map data did not load. Check your connection and reload the page.'; $('loadp').hidden = true; }
 }
@@ -742,7 +781,7 @@ const simpleMap = (() => {
     const left = W.length && ready.length < has.size + W.length; if (!left || now - sent > (sent === begun ? 160 : 420)) { send(); if (!left) begun = 0; } else redraw();
   }
   const M = {
-    V, focus, redraw, tip, lotOf, tiles, go, ground, title, get far() { return farCity; }, get city() { return city; }, origin: () => [X0, Y0], toAdvanced, draw: b => mode(b), get drawing() { return picking; }, view: () => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
+    land: landing, motion: Motion, V, focus, redraw, tip, lotOf, tiles, go, ground, title, get far() { return farCity; }, get city() { return city; }, origin: () => [X0, Y0], toAdvanced, draw: b => mode(b), get drawing() { return picking; }, view: () => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
     // Show these buildings and nothing else. Whatever does not change keeps its drawing and stays still. A newer call drops what an older one had not shown yet.
     show(next, rise) {
       drop(); begun = 0; plan = next; for (const k of [...made.keys()]) if (!next.has(k)) made.delete(k);
@@ -843,10 +882,13 @@ $('places').onchange=async function(){
 
 // ---------- visual settings and measurements, for development ----------
 let lookPass=0;
-async function restyle(){
-  const n=++lookPass, f=focus(); $('visMsg').textContent='Redrawing…';
+let rebuilding=0, drewAt=0, drewFor=0;   // while every loaded square is rebuilt, a resting map is drawn less often, so the work is not kept waiting
+async function restyle(){ rebuilding++; try { return await restyle_(); } finally { rebuilding--; redraw(); } }
+async function restyle_(){
+  const n=++lookPass, f=focus(), T0=performance.now(), at=tileLog.length, sz=resized; let hid=document.hidden; const hh=()=>{ hid=true; }; document.addEventListener('visibilitychange',hh); $('visMsg').textContent='Redrawing…';
   for(const ti of [...tiles.values()].sort((a,b)=>far(a,f)-far(b,f)).map(t=>t.ti)){ if(n!==lookPass)return; if(tiles.has(ti))try{await loadTile(ti,true)}catch(e){/* the old tile stays */} }
-  if(n!==lookPass)return; after(); $('visMsg').textContent='';
+  document.removeEventListener('visibilitychange',hh); if(n!==lookPass)return; after(); $('visMsg').textContent='';
+  const L=tileLog.slice(-tiles.size).filter(t=>t.fresh), S=k=>L.reduce((s,t)=>s+(t[k]||0),0); return restyle.last={ squares:L.length, wall:Math.round(performance.now()-T0), files:S('files'), read:S('read'), build:S('build'), wait:S('wait'), draw:S('draw'), hidden:hid, resized:resized-sz };
 }
 function visuals(){
   const paint=SEG('paint'), records=SEG('evid')!=='off', S=Frontages.settings, change=S.paint!==paint||S.records!==records; S.paint=paint; S.records=records; return change?restyle():Promise.resolve();
@@ -880,6 +922,7 @@ function stats(runs=0){
 }
 $('measure').onclick=()=>{ const q=stats(20), M=n=>(n/1e6).toFixed(2)+' million', k=$('bview').value;
   $('measured').textContent=[(k?VIEWS[k].name:'Current view')+(q.settled?'':' (still loading, so measure again)'),`${q.frameMs} ms per frame (${Math.round(1000/q.frameMs)} per second), or ${q.shadowFrameMs} ms when shadows are redrawn`,`${M(q.main.triangles)} triangles in ${nf(q.main.calls)} draw calls, plus ${M(q.passes.triangles)} in ${nf(q.passes.calls)} for shadows`,`${nf(q.buildings)} buildings loaded, ${nf(q.detailed)} in full detail`,`About ${nf(q.geometryMB)} MB of shapes and ${nf(q.textureMB)} MB of images`,`${q.size.join(' × ')} pixels on ${q.gpu}`].join('\n'); };
-self.rezone = { redraw, quality: () => { eased = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
+self.rezone = { Motion, tileLog, get resized() { return resized; }, redraw, quality: () => { eased = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);
 }
+if (Look.sync) Look.sync();

@@ -13,9 +13,9 @@
   // Public parks, reservations, medians and street space (land.json, built from DC GIS). `stay`: whole lots kept free of proposals whatever the preservation
   // setting. `clip`: lots only partly inside, with the outline of the part that can be built on. Nothing is worked out until this has loaded.
   let stayOff = null, clip = null;
-  function land(d) { stayOff = new Map(); clip = new Map(); for (const [why, L] of Object.entries(d.stay)) for (const k of L) stayOff.set(k, why); for (const [k, v] of Object.entries(d.clip)) clip.set(+k, v); }
+  function land(d) { land.v = d.source + '|' + Object.values(d.stay).map(a => a.length).join() + '|' + Object.keys(d.clip).length; stayOff = new Map(); clip = new Map(); for (const [why, L] of Object.entries(d.stay)) for (const k of L) stayOff.set(k, why); for (const [k, v] of Object.entries(d.clip)) clip.set(+k, v); }
   // The part of a lot a building may stand on. Same lot, same record; only the outline, its street edges and its size differ.
-  function site(l) { if (l.site) return l.site; const c = clip && clip.get(l.k); if (!c) return l.site = l; const r = [], [gx, gy] = land.at(Math.floor(l.k / 100000)); for (let i = 0; i < c[0].length; i += 2) r.push([c[0][i] / 10 + gx, c[0][i + 1] / 10 + gy]); return l.site = { ...l, ring: r, codes: c[1], sf: c[2], cut: c[3] }; }
+  function site(l) { if (l.site || !clip) return l.site || l; const c = clip.get(l.k); if (!c) return l.site = l; const r = [], [gx, gy] = land.at(Math.floor(l.k / 100000)); for (let i = 0; i < c[0].length; i += 2) r.push([c[0][i] / 10 + gx, c[0][i + 1] / 10 + gy]); return l.site = { ...l, ring: r, codes: c[1], sf: c[2], cut: c[3] }; }
   land.at = () => [0, 0]; const place = c => { land.at = ti => [c.tiles[ti][0] * c.ts - c.X0, c.tiles[ti][1] * c.ts - c.Y0]; };
 
   // One tile's lots as light records. Coordinates are the map's own (meters from X0, Y0), exactly as app.js reads them.
@@ -149,5 +149,5 @@
     try { w = new Worker('simple/engine.js'); w.onmessage = e => { if (e.data.hello) { live = true; wait.forEach(m => w.postMessage(m)); wait = []; } else onmessage(e.data); }; w.onerror = () => { if (!live) local(); else onmessage({ id: job, error: 'worker' }); }; w.postMessage({ city: info, land: d, base: '../' }); setTimeout(() => { if (!live) local(); }, 15000); } catch (e) { local(); }
     return { send(m) { if (m.id) job = m.id; if (!live) wait = [m]; else if (w) w.postMessage(m); else take(m, onmessage); }, get where() { return where; } };
   }
-  const api = { parse, assess, candidate, stays, fails, family, allocate, design, site, land, place, start, bbox, STAY }; root.SimpleEngine = api; if (typeof module !== 'undefined') module.exports = api;
+  const api = { parse, assess, candidate, stays, why: k => stayOff && stayOff.get(k) || null, cut: k => !!(clip && clip.has(k)), get landV() { return land.v || ""; }, fails, family, allocate, design, site, land, place, start, bbox, STAY }; root.SimpleEngine = api; if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

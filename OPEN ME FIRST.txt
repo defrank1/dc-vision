@@ -1,4 +1,4 @@
-REZONE DC, SIMPLE 3 PROTOTYPE
+REZONE DC, SIMPLE 4 PROTOTYPE
 
 This runs on your computer only. The live map has not been changed.
 
@@ -11,17 +11,17 @@ OPEN IT
    (If the Terminal window shows a different number after the colon, use that number.)
 
 TRY THIS
-1. Click "Eastern Market", then "Show changes". Turn preservation off and choose "All". Zoom in on Pennsylvania Ave SE: the median and parks stay clear.
-2. Click "Edit", clear the station and choose "Georgia Ave-Petworth" with "Medium" and "Some".
-3. Zoom in close, turn "Highlight changes" off, then click "Large". The finished buildings rise.
-4. Click "Why?", then "Highlight only these".
-5. Click any changed building to see its homes at each scale.
+1. In a wide window, choose "Georgia Ave-Petworth", click "Show changes" and drag the map around. It softens slightly while moving and sharpens when you stop.
+2. Click "Appendix", find "Movement" and click "Check the speed". Leave the map alone for about a minute, then copy the result.
+3. Choose "Large", click "Why?", then "Highlight only these".
+4. Click "Advanced". Hold Shift and drag a box over Pennsylvania Ave SE, pick a zone, and see that the median stays empty.
 
 TO STOP
 Click the Terminal window and press Control-C.
 
 MORE
-SIMPLE-3.md                  what changed, known gaps (read this one)
+SIMPLE-4.md                  what changed, test figures, cautions (read this one)
+SIMPLE-3.md                  the reveal, preservation switch and fronts
 SIMPLE-2.md                  the ceiling rule and the shares
 SIMPLE-MODE.md               the first prototype's notes, still right about the files
 Comparisons                  pictures and the count table

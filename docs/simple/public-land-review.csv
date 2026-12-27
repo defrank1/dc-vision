@@ -135,7 +135,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 3301315,2665    0046,1421 EUCLID STREET NW,RA-2,Residential-Apartment (Elevato,District,12325,homes or a private building inside a park or reservation outline: left eligible
 3301445,RES 309B0000,,RA-4,,Not public,11720,homes or a private building inside a park or reservation outline: left eligible
 3301447,RES 05630000,,UNZONED,,Not public,729150,homes or a private building inside a park or reservation outline: left eligible
-3301502,2674    0874,14TH ST NW,RA-2,Vacant-Permit,District,2468,"District land, vacant, not in a mapped park or street layer: left eligible"
+3301502,2674    0874,14TH ST NW,RA-2,Vacant-Permit,District,2468,District land with a recorded recreation facility on 79% of it: kept free of proposals
 3301510,2675    0832,3201 16TH STREET NW,RA-2,Vacant-True,Federal,63335,homes or a private building inside a park or reservation outline: left eligible
 3301514,2672    0843,1447 CONGRESS CT NW,RA-2,Vacant-True,District,703,"District land, vacant, not in a mapped park or street layer: left eligible"
 3301524,2585W   0812,ADAMS MILL RD NW,UNZONED,Vacant-True,Federal,9733,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
@@ -198,7 +198,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 3600375,2950    1142,1403 BLUEBELL WAY NW,WR-8,Vacant-Permit,District,933,"District land, vacant, not in a mapped park or street layer: left eligible"
 3600377,2950    1102,GEORGIA AVE NW,WR-4,Vacant-Zoning Limits,District,29467,"District land, vacant, not in a mapped park or street layer: left eligible"
 3600378,2950    0979,GEORGIA AVE NW,WR-8,Vacant-False-Abutting,District,4392,"District land, vacant, not in a mapped park or street layer: left eligible"
-3600396,2950    1098,GEORGIA AVE NW,WR-6,Vacant-Zoning Limits,District,22175,"District land, vacant, not in a mapped park or street layer: left eligible"
+3600396,2950    1098,GEORGIA AVE NW,WR-6,Vacant-Zoning Limits,District,22175,District land with a recorded recreation facility on 33% of it: kept free of proposals
 3600397,2950    1100,GEORGIA AVE NW,WR-6,Vacant-Zoning Limits,District,4333,"District land, vacant, not in a mapped park or street layer: left eligible"
 3600399,2950    0973,GEORGIA AVE NW,WR-2,Vacant-False-Abutting,District,317406,"District land, vacant, not in a mapped park or street layer: left eligible"
 3600405,2950    1209,7132 13TH ST NW,WR-2,Vacant-Permit,District,1311,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -384,7 +384,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 4400703,0473    0957,MAINE AVE SW,MU-12,Vacant-True,District,3592,"District land, vacant, not in a mapped park or street layer: left eligible"
 4400709,0473    0909,12 DISTRICT SQUARE SW,MU-12,Store-Small (1 Story),District,19264,"District land, vacant, not in a mapped park or street layer: left eligible"
 4400711,0473    1032,MAINE AVE SW,MU-12,Vacant-True,District,114,"District land, vacant, not in a mapped park or street layer: left eligible"
-4400713,0473    1031,MAINE AVE SW,MU-12,Vacant-False-Abutting,District,35612,"District land, vacant, not in a mapped park or street layer: left eligible"
+4400713,0473    1031,MAINE AVE SW,MU-12,Vacant-False-Abutting,District,35612,"Wharf promenade and the two walks to it: open, paved and in use in the 2025 aerial photo"
 4400718,0473    0929,MAINE AVE SW,MU-12,Vacant-True,District,894,"District land, vacant, not in a mapped park or street layer: left eligible"
 4400719,0473    0906,900 MAINE AVE SW,MU-12,Vacant-False-Abutting,District,3844,"District land, vacant, not in a mapped park or street layer: left eligible"
 4400727,0473    0996,680 MAINE AVENUE SW,MU-12,Commercial-Office (Large),District,20198,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -606,7 +606,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 4701756,0361    0839,1925 VERMONT AVE NW,ARTS-2,Special Purpose (Miscellaneous,District,3751,"District land, vacant, not in a mapped park or street layer: left eligible"
 4701855,0273    0805,1212 V ST NW,ARTS-4,Vacant-True,District,3092,"District land, vacant, not in a mapped park or street layer: left eligible"
 4701869,0394    0879,1844 8TH ST NW,RF-1,Vacant-Unimproved Parking,District,17761,"District land, vacant, not in a mapped park or street layer: left eligible"
-4702097,0440    0025,625 T STREET NW,ARTS-2,Parking Lot-Special Purpose,District,1963,"District land, vacant, not in a mapped park or street layer: left eligible"
+4702097,0440    0025,625 T STREET NW,ARTS-2,Parking Lot-Special Purpose,District,1963,District land with a recorded recreation facility on 100% of it: kept free of proposals
 4703786,3069    0860,515 BRYANT ST NW,MU-2,Educational,Not public,262010,private vacant lot inside an old reservation outline: left eligible
 4703938,0363    0802,908 S ST NW,RF-1,Vacant-True,District,440,"District land, vacant, not in a mapped park or street layer: left eligible"
 4704036,0441    0873,WILTBERGER ST NW,ARTS-2,Vacant-Permit,District,3433,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -637,7 +637,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 5101034,2950    0905,12TH ST NW,WR-3,Vacant-True,District,49664,"District land, vacant, not in a mapped park or street layer: left eligible"
 5101035,2950    0982,GEORGIA AVE NW,WR-6,Vacant-True,District,12345,"District land, vacant, not in a mapped park or street layer: left eligible"
 5102342,2950    1080,6900 GEORGIA AVE NW,WR-3,Vacant-Zoning Limits,District,358,"District land, vacant, not in a mapped park or street layer: left eligible"
-5102392,2950    0841,6900 GEORGIA AVE NW,WR-6,Vacant-True,District,18037,"District land, vacant, not in a mapped park or street layer: left eligible"
+5102392,2950    0841,6900 GEORGIA AVE NW,WR-6,Vacant-True,District,18037,District land with a recorded recreation facility on 36% of it: kept free of proposals
 5102422,2950    1097,GEORGIA AVE NW,WR-6,Vacant-Zoning Limits,District,7224,"District land, vacant, not in a mapped park or street layer: left eligible"
 5102423,2950    1055,6900 GEORGIA AVE NW,WR-1,Vacant-Permit,District,1846,"District land, vacant, not in a mapped park or street layer: left eligible"
 5102456,3188    0826,BLAIR RD NW,NMU-4/TK,Vacant-Residential Use,District,727,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -892,7 +892,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 5901201,0621    0860,1010 NORTH CAPITOL ST NW,MU-9A,Parking Lot-Special Purpose,District,26214,"District land, vacant, not in a mapped park or street layer: left eligible"
 5901298,0672    0056,42 M ST NE,D-5,Vacant-True,District,2398,"District land, vacant, not in a mapped park or street layer: left eligible"
 5902536,0748    0083,1100 3RD ST NE,PDR-1,Parking Lot-Special Purpose,District,5801,"District land, vacant, not in a mapped park or street layer: left eligible"
-5902611,0749    0068,1026 3RD ST NE,MU-5A,Vacant-Permit,District,5253,"District land, vacant, not in a mapped park or street layer: left eligible"
+5902611,0749    0068,1026 3RD ST NE,MU-5A,Vacant-Permit,District,5253,District land with a recorded recreation facility on 82% of it: kept free of proposals
 5902709,0621    0869,2 L ST NW,RA-4,Vacant-False-Abutting,District,3777,"District land, vacant, not in a mapped park or street layer: left eligible"
 5902729,0621    0876,2 L ST NW,RA-4,Vacant-False-Abutting,District,2654,"District land, vacant, not in a mapped park or street layer: left eligible"
 5902730,0621    0867,2 L ST NW,RA-4,Vacant-False-Abutting,District,610,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -939,7 +939,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 6600863,5920    0070,WAHLER PL SE,R-3,Vacant-Zoning Limits,District,6512,"District land, vacant, not in a mapped park or street layer: left eligible"
 6601005,5934    0804,WHEELER RD SE,RA-1,Vacant-False-Abutting,District,12959,"District land, vacant, not in a mapped park or street layer: left eligible"
 6601044,5936    0802,3407 13TH ST SE,RA-1,Vacant-True,District,17632,"District land, vacant, not in a mapped park or street layer: left eligible"
-6700044,5914    0009,1353 ALABAMA AVENUE SE,MU-8B,Vacant-False-Abutting,District,46162,"District land, vacant, not in a mapped park or street layer: left eligible"
+6700044,5914    0009,1353 ALABAMA AVENUE SE,MU-8B,Vacant-False-Abutting,District,46162,District land with a recorded recreation facility on 21% of it: kept free of proposals
 6700077,5885    0133,HENSON RD SE,RA-1,Vacant-Permit,District,16296,"District land, vacant, not in a mapped park or street layer: left eligible"
 6700104,5874    0024,,R-2,,Not public,14157,private vacant lot inside an old reservation outline: left eligible
 6700195,5890    0216,TANNER CT SE,RA-1,Vacant-Zoning Limits,District,1205,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -962,7 +962,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 6700979,5885    0058,15TH PL SE,RA-1,Vacant-Zoning Limits,District,11062,"District land, vacant, not in a mapped park or street layer: left eligible"
 6701127,5881    0075,TOBIAS DR SE,RA-1,Vacant-Zoning Limits,District,1297,"District land, vacant, not in a mapped park or street layer: left eligible"
 6701128,5880    0047,FREDERICK DOUGLASS CT SE,RA-1,Vacant-Zoning Limits,District,6457,"District land, vacant, not in a mapped park or street layer: left eligible"
-6701223,5883    0060,STANTON TER SE,RA-1,Vacant-Zoning Limits,District,31484,"District land, vacant, not in a mapped park or street layer: left eligible"
+6701223,5883    0060,STANTON TER SE,RA-1,Vacant-Zoning Limits,District,31484,District land with a recorded recreation facility on 36% of it: kept free of proposals
 6701267,5868S   0804,2701 ROBINSON PLACE SE,UNZONED,Vacant-False-Abutting,District,143859,"District land, vacant, not in a mapped park or street layer: left eligible"
 6701275,5883    0061,STANTON TER SE,RA-1,Vacant-Zoning Limits,District,19097,"District land, vacant, not in a mapped park or street layer: left eligible"
 6701354,5868S   0803,MARTIN LUTHER KING JR AVE SE,StE-19,Vacant-False-Abutting,District,585584,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -997,8 +997,8 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 6802436,5755    0832,1624 GALEN ST SE,R-3,Vacant-True,District,1399,"District land, vacant, not in a mapped park or street layer: left eligible"
 6802465,5872    1005,SHERIDAN RD SE,RA-1,Vacant-True,District,241910,"District land, vacant, not in a mapped park or street layer: left eligible"
 6900009,1023    0114,1220 L ST SE,RA-2,Vacant-True,District,1557,"District land, vacant, not in a mapped park or street layer: left eligible"
-6900048,1023    0119,HOPKINS PL SE,RA-2,Vacant-True,District,9003,"District land, vacant, not in a mapped park or street layer: left eligible"
-6900295,1023    0120,HOPKINS PL SE,RA-2,Vacant-True,District,5330,"District land, vacant, not in a mapped park or street layer: left eligible"
+6900048,1023    0119,HOPKINS PL SE,RA-2,Vacant-True,District,9003,District land with a recorded recreation facility on 57% of it: kept free of proposals
+6900295,1023    0120,HOPKINS PL SE,RA-2,Vacant-True,District,5330,District land with a recorded recreation facility on 64% of it: kept free of proposals
 6900357,1023    0111,1226 L ST SE,RA-2,Vacant-True,District,1557,"District land, vacant, not in a mapped park or street layer: left eligible"
 6900371,1023    0118,HOPKINS PL SE,RA-2,Vacant-True,District,8795,"District land, vacant, not in a mapped park or street layer: left eligible"
 6900422,1023    0110,1228 L ST SE,RA-2,Vacant-True,District,1607,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1029,7 +1029,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 6901806,1079    0816,1541 K ST SE,RA-2,Vacant-True,District,1142,"District land, vacant, not in a mapped park or street layer: left eligible"
 6901809,1025    0815,WATER ST SE,PDR-4,Vacant-True,Federal,4212,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
 6901828,0953W   0806,M ST SE,UNZONED,Vacant-True,Federal,587,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
-6901839,0997    0813,POTOMAC AVE SE,RA-2,Vacant-True,District,401,"District land, vacant, not in a mapped park or street layer: left eligible"
+6901839,0997    0813,POTOMAC AVE SE,RA-2,Vacant-True,District,401,District land with a recorded recreation facility on 62% of it: kept free of proposals
 6901846,1023    0802,13TH ST SE,RA-2,Vacant-True,Federal,8084,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
 6901855,1080E   0801,15TH ST SE,PDR-1,Vacant-True,Federal,257768,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
 6901907,1079    0818,1543 K ST SE,RA-2,Vacant-True,District,944,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1066,7 +1066,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 7200019,PAR 01300015,NE,PDR-4,Vacant-True,District,194,"District land, vacant, not in a mapped park or street layer: left eligible"
 7200259,4046    0004,1133 CAPITOL AVE NE,RF-1,Vacant-True,District,2995,"District land, vacant, not in a mapped park or street layer: left eligible"
 7200299,4046    0008,CAPITOL AVE NE,RF-1,Vacant-True,District,2995,"District land, vacant, not in a mapped park or street layer: left eligible"
-7200389,4046    0005,1829 CAPITOL AVE NE,RF-1,Vacant-True,District,2995,"District land, vacant, not in a mapped park or street layer: left eligible"
+7200389,4046    0005,1829 CAPITOL AVE NE,RF-1,Vacant-True,District,2995,District land with a recorded recreation facility on 37% of it: kept free of proposals
 7200434,4121    0827,15TH ST NE,R-3,Vacant-Zoning Limits,District,836,"District land, vacant, not in a mapped park or street layer: left eligible"
 7200548,PAR 01430110,1115 BRENTWOOD RD NE,PDR-1,Parking Lot-Special Purpose,District,3888,"District land, vacant, not in a mapped park or street layer: left eligible"
 7200633,4046    0006,CAPITOL AVE NE,RF-1,Vacant-True,District,2996,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1085,7 +1085,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 7300541,4126    0038,17TH ST NE,R-1B,Vacant-True,District,8978,"District land, vacant, not in a mapped park or street layer: left eligible"
 7300778,RES 04710000,,MU-4,,Not public,556,private vacant lot inside an old reservation outline: left eligible
 7300779,RES 313G0000,,MU-4,,Not public,2172,private vacant lot inside an old reservation outline: left eligible
-7300815,4212    0816,EVARTS ST NE,R-1B,Vacant-True,District,57719,"District land, vacant, not in a mapped park or street layer: left eligible"
+7300815,4212    0816,EVARTS ST NE,R-1B,Vacant-True,District,57719,District land with a recorded recreation facility on 21% of it: kept free of proposals
 7300971,PAR 01570071,NE,R-1B,Vacant-True,Federal,17106,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
 7300992,PAR 01550232,FRANKLIN ST NE,R-1B,Vacant-True,District,890,"District land, vacant, not in a mapped park or street layer: left eligible"
 7302186,3827    0804,NEWTON ST NE,R-2,Vacant-True,District,47155,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1299,14 +1299,14 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 9100300,4325    1082,3114 EASTERN AVE NE,RA-1,Vacant-Permit,Not public,1917,private vacant lot inside an old reservation outline: left eligible
 9300088,5359    0342,BENNING RD SE,RA-1,Vacant-True,District,67527,"District land, vacant, not in a mapped park or street layer: left eligible"
 9300184,5318    0228,5010 IVORY WALTERS LN SE,RA-1,Vacant-Permit,District,1390,"District land, vacant, not in a mapped park or street layer: left eligible"
-9300440,5318    0145,IVORY WALTERS LN SE,RA-1,Vacant-Permit,District,1878,"District land, vacant, not in a mapped park or street layer: left eligible"
+9300440,5318    0145,IVORY WALTERS LN SE,RA-1,Vacant-Permit,District,1878,District land with a recorded recreation facility on 38% of it: kept free of proposals
 9300568,5355    0802,SE,RA-1,Vacant-True,District,1696,"District land, vacant, not in a mapped park or street layer: left eligible"
 9300650,PAR 02010175,MASSACHUSETTS AVE SE,R-2,Vacant-True,District,2358,"District land, vacant, not in a mapped park or street layer: left eligible"
 9300663,PAR 02010178,SE,R-2,Vacant-Zoning Limits,District,659,"District land, vacant, not in a mapped park or street layer: left eligible"
 9300721,5318    0252,IVORY WALTERS LN SE,RA-1,Vacant-Permit,District,109404,"District land, vacant, not in a mapped park or street layer: left eligible"
 9300780,5318    0021,F ST SE,RA-1,Vacant-Permit,District,47168,"District land, vacant, not in a mapped park or street layer: left eligible"
 9301141,5358    0143,47TH ST SE,RA-1,Vacant-True,District,40792,"District land, vacant, not in a mapped park or street layer: left eligible"
-9301324,5318    0080,KIMI GRAY CT SE,RA-1,Vacant-Permit,District,3014,"District land, vacant, not in a mapped park or street layer: left eligible"
+9301324,5318    0080,KIMI GRAY CT SE,RA-1,Vacant-Permit,District,3014,District land with a recorded recreation facility on 27% of it: kept free of proposals
 9301534,5359    0830,HANNA PL SE,R-2,Vacant-True,District,501,"District land, vacant, not in a mapped park or street layer: left eligible"
 9400887,5233    0805,EADS ST NE,R-2,Vacant-True,District,3549,"District land, vacant, not in a mapped park or street layer: left eligible"
 9400895,5193    0063,5015 FITCH PL NE # 33,RA-1,Vacant-True,Federal,28260,"federal, vacant, unbuilt, not in a mapped park or street layer: kept free of proposals"
@@ -1346,7 +1346,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 9503160,5222    0800,NE,R-2,Vacant-Zoning Limits,District,1271,"District land, vacant, not in a mapped park or street layer: left eligible"
 9503194,5222    0803,NE,R-2,Vacant-Zoning Limits,District,1659,"District land, vacant, not in a mapped park or street layer: left eligible"
 9600028,5116    0136,4446 DOUGLAS ST NE,R-1B,Vacant-True,District,4860,"District land, vacant, not in a mapped park or street layer: left eligible"
-9800007,5283    0154,56TH PL SE,R-2,Vacant-True,District,103297,"District land, vacant, not in a mapped park or street layer: left eligible"
+9800007,5283    0154,56TH PL SE,R-2,Vacant-True,District,103297,District land with a recorded recreation facility on 95% of it: kept free of proposals
 9800117,5246    0088,58TH ST NE,RA-1,Vacant-Zoning Limits,District,8876,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800186,5280    0286,56TH PL SE,R-2,Vacant-True,District,21423,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800330,5278    0023,3 61ST ST NE,R-2,Vacant-True,District,3599,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1354,7 +1354,7 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 9800412,5260    0010,G ST NE,MU-4,Vacant-False-Abutting,District,2137,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800498,5233    0001,CONGRESS ST NE,R-2,Vacant-Zoning Limits,District,2733,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800675,5278    0010,MARTIN LUTHER KING JR AVE NE,R-2,Vacant-True,District,2653,"District land, vacant, not in a mapped park or street layer: left eligible"
-9800676,5280    0282,57TH ST SE,R-2,Vacant-Zoning Limits,District,7221,"District land, vacant, not in a mapped park or street layer: left eligible"
+9800676,5280    0282,57TH ST SE,R-2,Vacant-Zoning Limits,District,7221,District land with a recorded recreation facility on 36% of it: kept free of proposals
 9800731,5260    0851,DIX ST NE,MU-4,Vacant-True,District,660,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800755,5279    0825,EAST CAPITOL ST SE,RA-1,Vacant-Permit,District,2638,"District land, vacant, not in a mapped park or street layer: left eligible"
 9800774,5260    0836,DIX ST NE,RA-1,Vacant-True,District,709,"District land, vacant, not in a mapped park or street layer: left eligible"
@@ -1405,9 +1405,9 @@ Lot key,SSL,Address,Zone,Use,Owner type,Sq ft,Decision
 9802142,5232    0802,DIX ST NE,R-2,Vacant-True,District,2338,"District land, vacant, not in a mapped park or street layer: left eligible"
 9802144,5279    0821,EAST CAPITOL ST SE,RA-1,Vacant-Permit,District,2642,"District land, vacant, not in a mapped park or street layer: left eligible"
 9802149,5260    0852,DIX ST NE,MU-4,Vacant-True,District,665,"District land, vacant, not in a mapped park or street layer: left eligible"
-9900226,5226    0802,57TH ST NE,R-2,Vacant-True,District,8051,"District land, vacant, not in a mapped park or street layer: left eligible"
-9900229,5226    0801,529 56TH STREET NE,R-2,Vacant-True,District,20170,"District land, vacant, not in a mapped park or street layer: left eligible"
-9900252,5222    0817,FOOTE ST NE,R-2,Vacant-True,District,53105,"District land, vacant, not in a mapped park or street layer: left eligible"
+9900226,5226    0802,57TH ST NE,R-2,Vacant-True,District,8051,District land with a recorded recreation facility on 95% of it: kept free of proposals
+9900229,5226    0801,529 56TH STREET NE,R-2,Vacant-True,District,20170,District land with a recorded recreation facility on 88% of it: kept free of proposals
+9900252,5222    0817,FOOTE ST NE,R-2,Vacant-True,District,53105,District land with a recorded recreation facility on 62% of it: kept free of proposals
 9900533,5206    0030,5328 JAMES PL NE,R-2,Vacant-True,District,2500,"District land, vacant, not in a mapped park or street layer: left eligible"
-9900621,5220    0807,NANNIE HELEN BURROUGHS AVE NE,R-2,Vacant-True,District,64883,"District land, vacant, not in a mapped park or street layer: left eligible"
+9900621,5220    0807,NANNIE HELEN BURROUGHS AVE NE,R-2,Vacant-True,District,64883,District land with a recorded recreation facility on 58% of it: kept free of proposals
 9900637,5255    0846,NE,R-2,Vacant-Zoning Limits,District,571,"District land, vacant, not in a mapped park or street layer: left eligible"

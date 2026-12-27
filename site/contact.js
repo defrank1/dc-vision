@@ -24,15 +24,18 @@
         ao=mix(ao,1.,.45*smoothstep(.45,.9,l)); vec3 k=mix(vec3(ao),vec3(1.)-(1.-ao)*vec3(1.,.97,.90),.7);
         gl_FragColor=vec4(q.rgb*k,1.); }`, { ...D, c: { value: null }, t: { value: null }, amt: { value: 1 }, far_: { value: 100 }, h: { value: new T.Vector2() } });
   }
+  // The set for the size used just before is kept, so going from full size to the moving size and back does not build targets each time.
+  let spare = null;
   function size(ren) {
-    const s = ren.getDrawingBufferSize(new T.Vector2()); if (rt && s.x === W && s.y === H) return; free(); W = s.x; H = s.y;
+    const s = ren.getDrawingBufferSize(new T.Vector2()); if (rt && s.x === W && s.y === H) return; const cur = rt && { rt, a, b, W, H }, hit = spare && spare.W === s.x && spare.H === s.y ? spare : null; if (spare && !hit) toss(spare); spare = cur; if (hit) { ({ rt, a, b, W, H } = hit); return; } rt = null; W = s.x; H = s.y;
     const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, generateMipmaps: false, stencilBuffer: false };
     rt = new T.WebGLMultisampleRenderTarget(W, H, o); rt.samples = Math.min(4, ren.capabilities.maxSamples || 4); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
     const h = { ...o, depthBuffer: false }; a = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h); b = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h);
   }
-  function free() { if (!rt) return; rt.depthTexture.dispose(); rt.dispose(); a.dispose(); b.dispose(); rt = null; W = H = 0; }
+  const toss = q => { q.rt.depthTexture.dispose(); q.rt.dispose(); q.a.dispose(); q.b.dispose(); };
+  function free() { if (spare) { toss(spare); spare = null; } if (!rt) return; toss({ rt, a, b }); rt = null; W = H = 0; }
   const C = {
-    on: true, set(v) { C.on = v; if (!v) free(); if (root.rezone) root.rezone.redraw(); }, get active() { return !!rt; }, amount: .9,
+    on: true, set(v) { C.on = v; if (!v) free(); if (root.rezone) root.rezone.redraw(); }, get active() { return !!rt; }, get pixels() { return rt ? W * H + (spare ? spare.W * spare.H : 0) : 0; }, amount: .9,
     // Draws the scene to the screen. Falls back to a plain draw whenever the effect is off, unsupported or out of range.
     render(ren, scene, cam, V) {
       const d = V.st ? Math.max(20, (V.st.eye || 1.75) * 1.4) : V.d, use = C.on && !bad && ren.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget && d < 900 && !root.Look.light() && root.Look.state.on.shade;
