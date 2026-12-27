@@ -1,0 +1,25 @@
+REZONE DC, SIMPLE MODE PROTOTYPE
+
+This runs on your computer only. The live map has not been changed.
+
+OPEN IT
+1. Unzip this folder.
+2. Open the Terminal app.
+3. Type  cd  and a space. Drag this folder into the Terminal window. Press Return.
+4. Type  python3 start.py  and press Return. Leave that window open.
+5. Go to  http://127.0.0.1:8123/site/index.html
+   (If the Terminal window shows a different number after the colon, use that number.)
+
+THE 15-SECOND DEMO
+1. Click "Georgia Ave-Petworth" in the station list. (Dupont Circle also works, but 1,755 of its 2,282 lots are protected historic buildings, so few change.)
+2. Click "Show changes".
+3. Click "Most", then "All". Hold "Hold for before". Click "Undo".
+4. Scroll in to see the buildings up close. The red tint fades as you get near.
+
+TO STOP
+Click the Terminal window and press Control-C.
+
+MORE
+SIMPLE-MODE.md               how it works, the table to edit, the form audit
+TEST-RESULTS-SIMPLE.md       what passed
+site/simple/table.js         the editable table

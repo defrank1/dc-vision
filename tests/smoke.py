@@ -16,7 +16,7 @@ def route(r):  # use the pinned npm copies instead of the CDN
 def page(b,name,port,ready,act,settle=6):
   serve(name,port); g=b.new_page(viewport=dict(width=1280,height=800)); g.set_default_timeout(280000); g.on('pageerror',lambda e: bad.append(f'{name}: {e}')); g.route('**/*',lambda r: route(r) if '127.0.0.1' not in r.request.url else r.continue_())
   if name=='study': g.add_init_script('self.HOLD=1')   # no draw loop: software rendering is slow
-  t=time.time(); g.goto(f'http://127.0.0.1:{port}/index.html'); g.wait_for_function(ready); print(name,'ready in',round(time.time()-t),'s'); act(g); g.close()
+  t=time.time(); g.goto(f'http://127.0.0.1:{port}/index.html'+('#advanced' if name=='site' else '')); g.wait_for_function(ready); print(name,'ready in',round(time.time()-t),'s'); act(g); g.close()
 def the_map(g):
   time.sleep(8); g.fill('#q','330 12th street se'); g.wait_for_selector('#hits li'); g.keyboard.press('Enter'); g.wait_for_function("document.getElementById('name').innerText==='330 12th Street SE'"); g.select_option('#zone','SIX'); time.sleep(6); t=g.inner_text('#tab'); print(t); g.screenshot(path=ROOT+'/tests/out/map.png')
   if 'omes' not in t or 'Homes\t1\t2\t5' not in t: bad.append('map: rezoning 330 12th Street SE should show 1, 2 and 5 homes')

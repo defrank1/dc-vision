@@ -17,7 +17,7 @@ with sync_playwright() as p:
     g = b.new_page(viewport={'width': 1200, 'height': 760}); g.set_default_timeout(180000); errors = []
     g.on('pageerror', lambda e: errors.append(str(e))); g.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     g.on('requestfailed', lambda r: errors.append(r.url)); g.add_init_script('window.requestAnimationFrame=()=>0')
-    g.goto(f'http://127.0.0.1:{server.server_port}/index.html'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200)
+    g.goto(f'http://127.0.0.1:{server.server_port}/index.html#advanced'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200)
     check('panel is collapsed by default', not g.evaluate("document.getElementById('vis').open"))
     val = lambda n: g.evaluate("n=>document.querySelector(`input[name=${n}]:checked`).value", n)
     check('Standard paint and evidence are the defaults', val('paint') == 'standard' and val('evid') == 'on' and g.is_checked('#houses'))

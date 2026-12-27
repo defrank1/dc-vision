@@ -28,7 +28,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     g = b.new_page(viewport={'width': 1200, 'height': 700}); g.set_default_timeout(180000); errors = []
     g.on('pageerror', lambda e: errors.append(str(e))); g.add_init_script('window.requestAnimationFrame=()=>0')   # logic only, no drawing
-    g.goto(f'http://127.0.0.1:{server.server_port}/index.html'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200); g.evaluate(JS)
+    g.goto(f'http://127.0.0.1:{server.server_port}/index.html#advanced'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200); g.evaluate(JS)
     def press(i):
         if g.is_enabled(i): g.click(i)
         else: check('button ' + i + ' is available', False)

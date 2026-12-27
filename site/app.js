@@ -202,8 +202,12 @@ function enrich(tile,sh,buildings){
   }
   return out;
 }
+// Reading a tile is split into slices of a few milliseconds, so a drag never waits for one. A tile the view has left behind is dropped half way.
+const STALE = new Error('stale'); let sliceAt = 0, lastMove = -1e9, moveFrom = 0, camSig = '', owed = false, farCity = null;
+const nextTurn = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+const moving = () => !V.st && performance.now() - lastMove < 220;
 // fresh: build the tile again with the current visual settings and swap it in place
-async function loadTile(ti, fresh) {
+async function loadTile(ti, fresh, stale) {
   if (!fresh && tiles.has(ti)) return tiles.get(ti); if (loading.has(ti)) { if (!fresh) return loading.get(ti); await loading.get(ti).catch(() => {}); }
   const pr = (async () => {
     const [tx, ty] = city.tiles[ti], extra = evidence(tx, ty), shp = fetch(`shape/${tx}_${ty}.bin`).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && Shape.read(b)).catch(() => null), res = await fetch(`tiles/${tx}_${ty}.json`); if (!res.ok) throw new Error('tile ' + res.status);
@@ -213,11 +217,12 @@ async function loadTile(ti, fresh) {
     t.b = [];
     for (const l of d.l) { const r = undelta(l[12]); put(r, 'l'); const i = t.lots.length;
       t.lots.push({ k: key(ti, i), ssl: l[0], adr: l[1], zone: city.zones[l[2]], fl: l[3], gfa: l[4], homes: l[5], yr: l[6], use: city.uses[l[7]], hd: l[8] < 0 ? '' : city.hd[l[8]], pud: l[9] < 0 ? '' : city.pud[l[9]] || 'yes', h: l[10], sf: l[11], ring: r.map(p => [p[0] + gx, p[1] + gy]), codes: l[13], b: [], cover: 0 }); }
+    const slice = async () => { if (performance.now() - sliceAt < (moving() ? 7 : 24)) return; await nextTurn(); if (stale && stale()) throw STALE; sliceAt = performance.now(); }; sliceAt = performance.now();
     const zc = city.zones.map(z => hex(zoneColor(z))), B = builder();
     t.records=await extra;const facts=enrich(t,sh,d.b);
     const fronts=Frontages.index(t,d.b,sh,Q,tx*TS,ty*TS);
-    delete t.records;
-    for (const b of d.b) { const rs = b.slice(3).map(undelta), w = WALL[b[2]], q = (b[0] * 7 + rs[0].length * 13 + b[1]) % w.length, h = b[1] / 10;
+    delete t.records; await slice(); let nb_ = 0;
+    for (const b of d.b) { if (!(++nb_ % 24)) await slice(); const rs = b.slice(3).map(undelta), w = WALL[b[2]], q = (b[0] * 7 + rs[0].length * 13 + b[1]) % w.length, h = b[1] / 10;
       put(rs[0], 'b'); const L = t.lots[b[0]]; if (L) { L.b.push(t.b.length); L.cover += Math.abs(rs.reduce((s, r) => s + Q.area(r), 0)); }
       const look = Facades.read(L?.adr), s = sh && sh[t.b.length];
       // porch-front rows were usually built as a set, so most of a row shares one brick; some have since been painted
@@ -230,7 +235,7 @@ async function loadTile(ti, fresh) {
         : Finish.resolve({ base: s && s.col || row || w[Math.abs(q)], material, reviewed: fact?.reviewed, observed: seen, key: key(ti, t.b.length), mode: Frontages.settings.paint, small: !kind || kind === 9 });
       if (L && !(s && s.gone) && Math.abs(Q.area(rs[0])) > (L.wallArea || 0)) { L.wallArea = Math.abs(Q.area(rs[0])); L.material = material; L.finish = finish.basis; }
       const wc = finish.color, zq = L ? zc[city.zones.indexOf(L.zone)] : [200, 200, 200], v0_ = B.n, rg = s && s.gone ? [B.i.length, 0] : s && s.V ? Shape.add(B, s, wc, zq) : prism(B, rs.map(r => r.map(p => [p[0], -p[1]])), h, wc, zq, 0, s ? s.k : 0); t.b.push({ r: rs[0], h: s && s.gone ? 0 : s && s.V ? Math.max(s.top * .9, 2.5) : h, h0: h, rg, lot: b[0], off: false, col: wc, s, profile, rc: rc_ ? rc_(t.b.length) : 0 }); { const q = t.b[t.b.length - 1].rc; if (q) for (let v = v0_; v < B.n; v++) if (B.u[v] === -1) B.u[v] = -2 - q; } }
-    const ph = tex.load(`photo/${tx}_${ty}.jpg`, () => { bm.uniforms.hasMap.value = gm.uniforms.hasMap.value = 1; pl.visible = true; redraw(); }); ph.anisotropy = 4;
+    await slice(); const ph = tex.load(`photo/${tx}_${ty}.jpg`, () => { bm.uniforms.hasMap.value = gm.uniforms.hasMap.value = 1; pl.visible = true; redraw(); }); ph.anisotropy = 4;
     const bm = bmat(3.2, 3.6, ph), gm = gmat(ph); bm.uniforms.hasMap.value = 0;
     const g = geo(B); g.boundingSphere = new T.Sphere(new T.Vector3(TS / 2, 20, -TS / 2), TS * .95); t.idx = g.index.array.slice(); t.mesh = new T.Mesh(g, bm);
     const pg = new T.PlaneGeometry(TS, TS); pg.rotateX(-Math.PI / 2); pg.translate(TS / 2, 0, -TS / 2); const pl = new T.Mesh(pg, gm); pl.visible = false;
@@ -240,7 +245,7 @@ async function loadTile(ti, fresh) {
 }
 const pins = new Set();   // tiles held in memory while a scenario is worked out
 function evict(keep) {
-  if (tiles.size <= MAXT) return; const f = focus(); const held = new Set([...sel].map(k => Math.floor(k / 100000))); held.add(keep); pins.forEach(k => held.add(k));
+  if (tiles.size <= MAXT) return; const f = focus(); const held = new Set(smp ? [] : [...sel].map(k => Math.floor(k / 100000))); held.add(keep); pins.forEach(k => held.add(k));
   const a = [...tiles.values()].filter(t => !held.has(t.ti)).sort((p, q) => far(q, f) - far(p, f));
   while (tiles.size > MAXT && a.length) { release(a.shift()); }
 }
@@ -248,10 +253,10 @@ function release(t) { Stage.drop(t); tiles.delete(t.ti); if (N) N.dropTile(t); s
 const far = (t, f) => Math.hypot(t.gx + TS / 2 - f[0], t.gy + TS / 2 - f[1]);
 let failed = 0;
 async function stream() {
-  if (!city || loading.size > 1) return; const f = focus(), R = small ? 2000 : 3300;
+  if (!city || loading.size > 1 || moving() && (loading.size || performance.now() - moveFrom < 1200)) return; const f = focus(), R = small ? 2000 : 3300;
   const w = city.tiles.map((t, i) => [Math.hypot(t[0] * TS - X0 + TS / 2 - f[0], t[1] * TS - Y0 + TS / 2 - f[1]), i]).filter(a => a[0] < R).sort((a, b) => a[0] - b[0]).slice(0, MAXT - 1);
   const n = w.find(a => !tiles.has(a[1]) && !loading.has(a[1])); if (!n || failed > 8) return;
-  try { await loadTile(n[1]); } catch (e) { failed++; if (failed === 3) tip('Part of the map did not load. Check your connection and reload the page.'); }
+  try { await loadTile(n[1], false, () => { const q = city.tiles[n[1]], g = focus(); return !pins.has(n[1]) && Math.hypot(q[0] * TS - X0 + TS / 2 - g[0], q[1] * TS - Y0 + TS / 2 - g[1]) > R + 1200; }); } catch (e) { if (e === STALE) return; failed++; if (failed === 3) tip('Part of the map did not load. Check your connection and reload the page.'); }
 }
 
 // ---------- camera ----------
@@ -376,7 +381,7 @@ async function catchUp(list, n) {
     try { for (const t of T_) await loadTile(t); if (n !== pass) return; if (p.lots.size && [...p.lots].every(lotOf)) { build(p); after(); } } catch (e) { tip('Part of your rezoned area did not load, so it still shows the last scenario.'); } finally { T_.forEach(t => pins.delete(t)); }
   }
 }
-function after() { for (const t of tiles.values()) hideOld(t); Look.equip(); buildNew(); Stage.sync(); rebuild(); panel(); snap(); redraw(); }
+function after() { for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); Look.equip(); buildNew(); Stage.sync(); rebuild(); panel(); snap(); redraw(); }
 
 // ---------- drawing the changes ----------
 function hideOld(t) {
@@ -413,23 +418,28 @@ function drawCourt(B, s) {
   const a = Q.offset(yard, -3), c = Q.offset(a, -1.5); if (a.length) Kit.slab(B, groups(Q.diff(a, c)), .16, Kit.C.pave, 0);
   const pts = []; for (const r of c) { const q = bbox(r), n = Math.min(60, Math.abs(Q.area(r)) / 95); if (Q.area(r) < 40) continue; for (let i = 0, g = 0; i < n && g < 400; g++) { const x = q[0] + R() * (q[2] - q[0]), y = q[1] + R() * (q[3] - q[1]); if (!Q.inPoly(c, x, y) || pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 5.5)) continue; pts.push([x, y]); i++; } } Kit.grove(B, pts, seed % 97);
 }
+// One new building with its real front, its yard and its doors.
+function drawSite(B, G, s, zc) {
+  const r = s.res; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * p.q.v, F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * p.q.v]); if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+      else { const kind = edges(s); s.doors = []; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+}
 function buildNew() {
+  if (smp) { smp.redo(); return; }
   for (const m of nb.children) m.geometry.dispose(); nb.clear(); partial = false; const f = focus(); builtAt = f.slice(); if (N) { N.yardTrees([]); N.changed(); } if (peek || !sites.size) return; Stage.fine(sites, f, V.st ? !(V.st.eye > 260) : V.d < 420);
   kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), by = {}, max = small ? 1.6e6 : 5e6;
   const L = [...sites.values()].filter(s => s.res && s.res.fps).map(s => [Math.hypot((s.bb[0] + s.bb[2]) / 2 - f[0], (s.bb[1] + s.bb[3]) / 2 - f[1]), s]).sort((a, b) => a[0] - b[0]);
   for (const [d, s] of L) {
     const r = s.res, zc = hex(zoneColor(s.zone === 'SAME' ? s.from : s.zone)), k0 = look(s);
     if (d < 2600 && B.i.length < max) {
-      B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * p.q.v, F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * p.q.v]); if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
-      else { const kind = edges(s); s.doors = []; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
-    if (s.court && 0) {} } else { partial = true; const k = r.up + '_' + r.ground, b = by[k] || (by[k] = builder()), w = Kit.PAL[k0.st][k0.col % Kit.PAL[k0.st].length].wall; for (const p of r.fps) for (const g of groups(p)) prism(b, g.map(flat), r.height / FT, w, zc); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+      drawSite(B, G, s, zc);
+    } else { partial = true; const k = r.up + '_' + r.ground, b = by[k] || (by[k] = builder()), w = Kit.PAL[k0.st][k0.col % Kit.PAL[k0.st].length].wall; for (const p of r.fps) for (const g of groups(p)) prism(b, g.map(flat), r.height / FT, w, zc); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
   }
   if (B.n) { const m = new T.Mesh(Kit.geometry(B), kitM); m.frustumCulled = false; m.layers.enable(1); nb.add(m); if (N) N.yardTrees(B.trees); }
   for (const k in by) { const [u, g] = k.split('_').map(Number); const m = mats[k] || (mats[k] = bmat(u / FT, g / FT, null)); const q = new T.Mesh(geo(by[k]), m); q.layers.enable(1); nb.add(q); }
   if (G.n) { padM.side = T.DoubleSide; nb.add(new T.Mesh(geo(G), padM)); }
 }
 function rebuild() {
-  clearOv();
+  clearOv(); if (smp) return;
   const L = chosen();
   if (L.length) {
     const pts = []; for (const l of L) if (L.length < 3 || peek || !siteOf.has(l.k)) l.ring.forEach((a, i) => { const b = l.ring[(i + 1) % l.ring.length]; pts.push(a[0], .5, -a[1], b[0], .5, -b[1]); });
@@ -527,9 +537,9 @@ function totals() { let h = 0, w = 0, z = 0, g = 0; for (const s of sites.values
 let tt; function tip(s) { $('tip').textContent = s; $('tip').hidden = !s; clearTimeout(tt); if (s) tt = setTimeout(() => $('tip').hidden = true, 6000); }
 
 // ---------- input ----------
-function choose(l, plus) { groupsSel = null; skipped = null; if (!plus) sel.clear(); if (l) { const s = sites.get(siteOf.get(l.k)), ks = s ? s.lots : [l.k]; if (plus && sel.has(l.k)) ks.forEach(k => sel.delete(k)); else ks.forEach(k => sel.add(k)); } rebuild(); panel(); redraw(); }
+function choose(l, plus) { if (smp) { smp.click(l); return; } groupsSel = null; skipped = null; if (!plus) sel.clear(); if (l) { const s = sites.get(siteOf.get(l.k)), ks = s ? s.lots : [l.k]; if (plus && sel.has(l.k)) ks.forEach(k => sel.delete(k)); else ks.forEach(k => sel.add(k)); } rebuild(); panel(); redraw(); }
 const P = new Map(); let drag = null;
-const mode = b => { picking = b; $('area').setAttribute('aria-pressed', b); cv.classList.toggle('sel', b); if (b) tip('Drag a box around the lots you want.'); else tip(''); };
+const mode = b => { picking = b; $('area').setAttribute('aria-pressed', b); cv.classList.toggle('sel', b); if (b) tip('Drag a box around the lots you want.'); else tip(''); if (smp) smp.mode(b); };
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); fly = null; const boxy = (picking || e.shiftKey) && !V.st && e.button === 0 && P.size === 1; drag = { x: e.clientX, y: e.clientY, moved: false, turn: e.button === 2 || e.button === 1 || e.ctrlKey || e.metaKey, boxy, shift: e.shiftKey, two: P.size === 2 ? pinch() : null }; });
 const pinch = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), a: Math.atan2(b[1] - a[1], b[0] - a[0]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
@@ -547,6 +557,7 @@ const up = e => { if (!P.delete(e.pointerId) || !drag) return; if (P.size) { dra
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (V.st) return; fly = null; const g = ground(e.clientX, e.clientY), o = V.d; V.d *= Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * .003); clampV(); if (g) { const k = 1 - V.d / o; if (Math.hypot(g[0] - V.x, g[1] - V.y) < o * 3) { V.x += (g[0] - V.x) * k; V.y += (g[1] - V.y) * k; } } redraw(); }, { passive: false });
 function boxSel(x0, y0, x1, y1, plus) {
+  if (smp) { smp.box(x0, y0, x1, y1); return; }
   const r = cv.getBoundingClientRect(), a = Math.min(x0, x1) - r.left, b = Math.max(x0, x1) - r.left, c = Math.min(y0, y1) - r.top, d = Math.max(y0, y1) - r.top, v = new T.Vector3(), hit = []; place();
   for (const t of tiles.values()) for (const l of t.lots) { const q = bbox(l.ring); v.set((q[0] + q[2]) / 2, 0, -(q[1] + q[3]) / 2).project(cam); if (v.z > 1) continue; const X = (v.x + 1) / 2 * r.width, Y = (1 - v.y) / 2 * r.height; if (X > a && X < b && Y > c && Y < d) hit.push(l); }
   if (hit.length > 4000) { tip(`That is ${nf(hit.length)} lots. Pick an area with fewer than 4,000.`); return; } if (!hit.length) { tip('No lots in that box.'); return; }
@@ -555,7 +566,7 @@ function boxSel(x0, y0, x1, y1, plus) {
 const keys = new Set();
 cv.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('wasdqerf'.includes(k) && k.length === 1 && !e.ctrlKey && !e.metaKey || k.startsWith('arrow')) { keys.add(k); fly = null; e.preventDefault(); redraw(); } });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (picking) mode(false); else if (V.st) leave(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (picking) mode(false); else if (V.st && !smp) leave(); } });
 function walk(dt) {
   const f = (keys.has('w') || keys.has('arrowup')) - (keys.has('s') || keys.has('arrowdown')), s = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft')), q = keys.has('e') - keys.has('q'), t = keys.has('r') - keys.has('f'), o = V.st || V, v = V.st ? 9 : V.d * .7;
   o.x += (Math.sin(o.yaw) * f + Math.cos(o.yaw) * s) * v * dt; o.y += (Math.cos(o.yaw) * f - Math.sin(o.yaw) * s) * v * dt; o.yaw += q * dt * 1.2; o.pitch += t * dt * (V.st ? .8 : -.8); clampV();
@@ -571,12 +582,12 @@ function stand(offset) {
   V.st = { sight: Math.hypot(o,w), x: x - F.t[0] * o, y: y - F.t[1] * o, yaw: Math.atan2(F.n[0] * w + F.t[0] * o, F.n[1] * w + F.t[1] * o), pitch: Math.min(.45, Math.atan(Math.max(1,h*.47-1.7) / (Math.hypot(o,w)+2))) }; $('street').setAttribute('aria-pressed', true); tip('Drag to look around. W A S D to walk. Esc to leave.'); cv.focus({ preventScroll: true }); redraw();
 }
 function leave() { V.st = null; $('street').setAttribute('aria-pressed', false); tip(''); lookAt(); }
-$('area').onclick = () => { if (V.st) leave(); mode(!picking); }; $('over').onclick = () => { $('street').setAttribute('aria-pressed', false); go({ d: 2600, pitch: .85, yaw: 0 }); }; $('look').onclick = () => { $('street').setAttribute('aria-pressed', false); lookAt(); }; $('street').onclick = () => V.st ? leave() : stand();
+$('area').onclick = () => { if (V.st) leave(); mode(!picking); }; $('simplego').onclick = toSimple; $('over').onclick = () => { $('street').setAttribute('aria-pressed', false); go({ d: 2600, pitch: .85, yaw: 0 }); }; $('look').onclick = () => { $('street').setAttribute('aria-pressed', false); lookAt(); }; $('street').onclick = () => V.st ? leave() : stand();
 $('add').onclick = () => { adding = !adding; $('add').setAttribute('aria-pressed', adding); if (adding) tip('Click lots to add or remove them.'); };
 $('merge').onclick = () => { const L = chosen(), s = merged(L); if (!s) { tip('Those lots do not all touch. Combine only works for lots that share a lot line.'); return; } const z = $('zone').value; groupsSel = s; if (z) rezone(z); else { panel(); tip('Now choose a zone for the combined site.'); } };
 $('undo').onclick = () => { const h = hist.pop(); if (!h) return; sites.clear(); siteOf.clear(); plans.restore(h.plans); h.sites.forEach(s => { sites.set(s.lots[0], s); s.lots.forEach(k => siteOf.set(k, s.lots[0])); }); groupsSel = null; skipped = null; reapply(); };
 $('restore').onclick = () => { save(); const L = chosen(); plans.clear(L.map(l => l.k)); L.forEach(l => { const i = siteOf.get(l.k); if (i != null) drop(i); }); groupsSel = null; skipped = null; curZone = ''; $('zone').value = ''; after(); };
-const hold = b => { if (peek === b) return; peek = b; for (const t of tiles.values()) hideOld(t); Look.equip(); buildNew(); Stage.sync(); rebuild(); redraw(); }, hb = $('hold');
+const hold = b => { if (peek === b) return; peek = b; for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); Look.equip(); buildNew(); Stage.sync(); rebuild(); redraw(); }, hb = $('hold');
 hb.addEventListener('pointerdown', () => hold(true)); for (const n of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) hb.addEventListener(n, () => hold(false)); hb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') hold(true); }); hb.addEventListener('keyup', () => hold(false)); hb.addEventListener('contextmenu', e => e.preventDefault());
 $('zone').onchange = e => rezone(e.target.value);
 for (const i of ['iz', 'shops', 'per']) $(i).onchange = () => { const o = opt(); if (i === 'per') $('per').value = o.perHome; reapply(); };
@@ -604,13 +615,13 @@ async function lookup() {
   out.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length); const top = out.slice(0, 7);
   ul.replaceChildren(...top.map(o => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = title(o[1]); b.onclick = () => visit(o); li.append(b); return li; })); if (!top.length) { const li = document.createElement('li'); li.textContent = 'No match. Try a number and street, such as 1350 Connecticut Ave NW.'; ul.append(li); } ul.hidden = false; return top;
 }
-async function visit(o) { $('hits').hidden = true; $('q').value = title(o[1]); try { const t = await loadTile(o[2]); t.lots[o[3]].adr = o[1]; choose(t.lots[o[3]]); lookAt(); } catch (e) { tip('That part of the map did not load. Try again.'); } }
+async function visit(o) { $('hits').hidden = true; $('q').value = title(o[1]); if (smp) { smp.visit(o[2] * 100000 + o[3], title(o[1])); return; } try { const t = await loadTile(o[2]); t.lots[o[3]].adr = o[1]; choose(t.lots[o[3]]); lookAt(); } catch (e) { tip('That part of the map did not load. Try again.'); } }
 let qt; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(lookup, 120); }; $('find').onsubmit = async e => { e.preventDefault(); const t = await lookup(); if (t[0]) visit(t[0]); };
 document.addEventListener('pointerdown', e => { if (!$('find').contains(e.target)) $('hits').hidden = true; });
 
 // ---------- keep work across a page update ----------
 const hot = self.claude && self.claude.hot;
-function snap() { try { hot && hot.snapshot && hot.snapshot(() => ({ v: { x: V.x, y: V.y, d: V.d, yaw: V.yaw, pitch: V.pitch }, s: [...sites.values()].map(({ res, pc, ...s }) => s), p: plans.snapshot(), sel: sel.size < 400 ? [...sel] : [], o: { iz: $('iz').checked, shops: $('shops').checked, per: $('per').value, built: built(), hist: SEG('hist'), hw: $('hw').value, hh: $('hh').value, paint: SEG('paint'), evid: SEG('evid') } })); } catch (e) { /* not available */ } }
+function snap() { try { hot && hot.snapshot && hot.snapshot(() => ({ v: { x: V.x, y: V.y, d: V.d, yaw: V.yaw, pitch: V.pitch }, a: advStarted, m: smp ? 1 : 0, s: (stash ? stash.sites.map(e => e[1]) : [...sites.values()]).map(({ res, pc, ...s }) => s), p: plans.snapshot(), sel: (q => q.length < 400 ? q : [])(stash ? stash.sel : [...sel]), o: { iz: $('iz').checked, shops: $('shops').checked, per: $('per').value, built: built(), hist: SEG('hist'), hw: $('hw').value, hh: $('hh').value, paint: SEG('paint'), evid: SEG('evid') } })); } catch (e) { /* not available */ } }
 
 // ---------- start ----------
 // Quality: Lighter draws one pixel per point, fewer shadow samples and nearer trees only. Sharpest never steps down.
@@ -620,10 +631,15 @@ const ro = new ResizeObserver(size); ro.observe($('map'));
 let last = performance.now(), tick = 0, tick2 = 0, drawn = 0, slow = 30, slowN = 0, eased = 0, frames = 0;
 function frame(now) {
   if (document.hidden) { asleep = 1; return; }
-  const busy = dirty || fly || keys.size || !N || N.busy() || loading.size; idle = busy ? 0 : idle + 1;
+  const busy = dirty || owed || fly || keys.size || !N || N.busy() || loading.size || smp && smp.busy(); idle = busy ? 0 : idle + 1;
   const dt = Math.min(.1, (now - last) / 1000); last = now; if (keys.size) { walk(dt); dirty = true; }
+  // From above, new buildings are tinted red so they can be found. The tint fades as you come close.
+  if (smp) { simpleMap.grow(now); const m = V.st ? 0 : .8 * Math.max(0, Math.min(1, (V.d - 230) / 450)); if (Math.abs(U.mark.value - m) > .004) { U.mark.value = m; dirty = true; } }
   if (fly) { const k = Math.min(1, (now - fly.t) / fly.ms), e = 1 - (1 - k) ** 3; for (const n in fly.b) V[n] = fly.a[n] + (fly.b[n] - fly.a[n]) * e; if (k >= 1) fly = null; dirty = true; }
-  if (now - tick2 > 30 && N) { tick2 = now; if (!drag && !fly || now % 3 < 1) N.tick(); } if (dirty) { const gap = now - drawn; drawn = now; if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); N.trees(); N.maps(); Contact.render(ren, scene, cam, V); frames++; } if (now - tick > 200) { tick = now; stream(); if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
+  // While an aerial view is moving, close-up building work and shadow maps wait. They come back as soon as it rests.
+  { const q = V.st ? 'st' : [V.x.toFixed(2), V.y.toFixed(2), V.d.toFixed(1), V.yaw.toFixed(4), V.pitch.toFixed(4)].join(); if (q !== camSig) { if (now - lastMove > 400) moveFrom = now; camSig = q; lastMove = now; } }
+  const mv = moving(); if (owed && !mv) { owed = false; dirty = true; }
+  if (now - tick2 > 30 && N) { tick2 = now; if (!mv && (!drag && !fly || now % 3 < 1)) N.tick(); } if (dirty) { const gap = now - drawn; drawn = now; if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); if (!mv || !(frames % 6)) N.trees(); if (N.maps(V.st ? 0 : mv ? 2 : 1)) owed = true; if (farCity) farCity.frame(cam); Contact.render(ren, scene, cam, V); frames++; } if (now - tick > 200) { tick = now; stream(); if (smp) { if (!mv && !drag) smp.tick(); } else if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
 }
 async function start(d) {
   d = d || {};
@@ -640,13 +656,79 @@ async function start(d) {
       const lot=lotAt(x,y);return lot && siteOf.has(lot.k);
     },zoneCol: l => hex(zoneColor(l.zone)),  Q, Kit, scene, ren, cam, U, tiles, small, undelta, redraw, focus, V, inRing, siteOf, key, hideOld, city: () => city, kit: () => (kitM = kitM || Kit.material(U)) });
     Stage.init({ V, focus, cam, scene, ren, Kit, U, Q, tiles, key, siteOf, sites, lotOf, redraw, hideOld, small, inRing, origin: () => [X0, Y0], city: () => city, kit: () => (kitM = kitM || Kit.material(U)), gone: (t, i) => { const b = t.b[i]; return !peek && b.lot >= 0 && siteOf.has(key(t.ti, b.lot)); }, changed: () => N && N.changed(), recell: () => N.recell(), after: () => { buildNew(); Look.equip(); Stage.sync(); } });
-    fit(); const t = await loadTile(d.v ? city.at.get(Math.floor((V.x + X0) / TS) + ',' + Math.floor((V.y + Y0) / TS)) ?? ti : ti); $('loadp').value = 1; $('load').hidden = true; requestAnimationFrame(frame);
-    if (d.s) { plans.restore(d.p); d.s.forEach(s => { run(s); setSite(s); }); (d.sel || []).forEach(k => lotOf(k) && sel.add(k)); after(); }
-    else { const x = S[0] - X0, y = S[1] - Y0; for (const T_ of tiles.values()) for (const l of T_.lots) { const q = bbox(l.ring); if (Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - y) < S[3]) sel.add(l.k); }
-      $('zone').value = S[2]; rezone(S[2]); hist.length = 0; $('undo').disabled = true; Object.assign(V, { x, y, d: 210, pitch: .4, yaw: S[4] }); redraw(); }
+    advStarted = !!(d.s && d.a !== false); const simpleFirst = self.Simple && (d.v ? d.m === 1 : !/advanced|dev/.test(location.hash)); if (simpleFirst && !d.v) Object.assign(V, { x: Simple.START.x - X0, y: Simple.START.y - Y0, d: Simple.START.d, pitch: Simple.START.pitch, yaw: Simple.START.yaw });
+    if (self.Far) Far.make({ scene, city, X0, Y0, U, photo: base, tiles, changed: k => !peek && siteOf.has(k), redraw }).then(f => { farCity = f; f.sync(); if (smp) smp.far(); redraw(); }).catch(e => console.warn('Far city not drawn:', e.message));
+    fit(); const t = await loadTile(simpleFirst && !d.v ? city.at.get(Math.floor(Simple.START.x / TS) + ',' + Math.floor(Simple.START.y / TS)) : d.v ? city.at.get(Math.floor((V.x + X0) / TS) + ',' + Math.floor((V.y + Y0) / TS)) ?? ti : ti); $('loadp').value = 1; $('load').hidden = true; requestAnimationFrame(frame);
+    if (simpleFirst && !advStarted) { toSimple(); return; }
+    if (d.s) { plans.restore(d.p); d.s.forEach(s => { run(s); setSite(s); }); (d.sel || []).forEach(k => lotOf(k) && sel.add(k)); after(); if (simpleFirst) toSimple(); }
+    else { demo(); }
   } catch (e) { console.error(e); $('load').hidden = false; $('loadt').textContent = 'The map data did not load. Check your connection and reload the page.'; $('loadp').hidden = true; }
 }
 const START = [401200, 140500, 'SIX', 85, -.5];
+// Advanced opens on its usual example the first time it is shown.
+function demo() { advStarted = true; const S = START; const x = S[0] - X0, y = S[1] - Y0; for (const T_ of tiles.values()) for (const l of T_.lots) { const q = bbox(l.ring); if (Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - y) < S[3]) sel.add(l.k); }
+      $('zone').value = S[2]; rezone(S[2]); hist.length = 0; $('undo').disabled = true; Object.assign(V, { x, y, d: 210, pitch: .4, yaw: S[4] }); redraw(); }
+
+// ---------- two modes over one map ----------
+// Each mode keeps its own changes, selection, history and camera. Only one of them is on the map at a time.
+let smp = null, stash = null, advStarted = false, camOf = {};
+const keepCam = () => { const { st, ...v } = V; return { ...v, st: st ? { ...st } : null }; };
+function toSimple() {
+  if (smp) return; if (picking) mode(false); adding = false; $('add').setAttribute('aria-pressed', false); if (peek) hold(false); pass++;
+  if (advStarted) camOf.adv = keepCam(); stash = { sites: [...sites], siteOf: [...siteOf], sel: [...sel], groupsSel, skipped, curZone }; sites.clear(); siteOf.clear(); sel.clear(); groupsSel = null; fly = null;
+  if (camOf.simple) Object.assign(V, camOf.simple); document.body.classList.add('simple'); smp = Simple.open(simpleMap); size(); after();
+}
+async function toAdvanced() {
+  if (!smp) return; if (peek) simpleMap.before(false); if (picking) mode(false); camOf.simple = keepCam(); U.mark.value = $('mark').checked ? 1 : 0; smp.close(); simpleMap.clear(); smp = null; sites.clear(); siteOf.clear(); fly = null; document.body.classList.remove('simple');
+  const q = stash; stash = null; q.sites.forEach(([k, v]) => sites.set(k, v)); q.siteOf.forEach(([k, v]) => siteOf.set(k, v)); sel.clear(); q.sel.forEach(k => sel.add(k)); groupsSel = q.groupsSel; skipped = q.skipped; curZone = q.curZone; size();
+  if (!advStarted) { const ti = city.at.get(Math.floor(START[0] / TS) + ',' + Math.floor(START[1] / TS)); try { await loadTile(ti); } catch (e) { tip('Part of the map did not load. Check your connection and reload the page.'); return; } if (smp || advStarted) return; demo(); }
+  else { Object.assign(V, camOf.adv || {}); if ([...plans.list()].some(p => [...p.lots].some(k => !lotOf(k))) || !sites.size && plans.size) reapply(); else after(); }
+  redraw();
+}
+
+// What Simple mode may do to the map. Changed lots live in siteOf (hides today's building everywhere). Real fronts are drawn only for cells near the view;
+// every other new building is one of Far's boxes. sites holds just the ones drawn up close.
+const simpleMap = (() => {
+  const CW = 250, cells = new Map(), made = new Map(); let plan = new Map(), fineCells = '', grow0 = 0, later = 0, washes = new Map(), was = [], washOn = true;
+  const cellOf = c => Math.floor(c[0] / CW) + ',' + Math.floor(c[1] / CW), washM = new T.MeshBasicMaterial({ color: '#c8102e', transparent: true, opacity: .34, side: T.DoubleSide, depthWrite: false, depthTest: false });
+  const undraw = c => { if (!c.grp) return; c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); c.grp = null; for (const k of c.keys) { sites.delete(k); if (farCity) farCity.plan(k, true); } };
+  function draw(c) {
+    kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(); if (c.grp) { c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); } c.old = false;
+    for (const k of c.keys) { const p = plan.get(k), l = lotOf(k); if (!l || !p) continue; let s = made.get(k); if (!s) made.set(k, s = SimpleEngine.design(l, p.z, p.shops, p.front)); if (!s.res.fps) continue; sites.set(k, s); look(s); drawSite(B, G, s, hex(zoneColor(p.z))); if (farCity) farCity.plan(k, false); }
+    if (B.n) { const m = new T.Mesh(Kit.geometry(B), kitM); m.geometry.computeBoundingSphere(); m.layers.enable(1); grp.add(m); } if (G.n) { padM.side = T.DoubleSide; const m = new T.Mesh(geo(G), padM); m.frustumCulled = false; grp.add(m); }
+    c.trees = B.trees || []; c.grp = grp; c.fine = c.keys.filter(k => Stage.fineSet.has(k)).join(); nb.add(grp);
+  }
+  const yards = () => { if (N) N.yardTrees(peek ? [] : [...cells.values()].flatMap(c => c.grp ? c.trees : [])); };
+  function boxes() { if (farCity) { farCity.plans([...plan].map(([k, p]) => [k, p.b])); for (const c of cells.values()) if (c.grp) for (const k of c.keys) farCity.plan(k, false); farCity.showPlans(!peek); } }
+  const settle = () => { if (N) N.changed(); Look.equip(); Stage.sync(); redraw(); };
+  const M = {
+    V, focus, redraw, tip, lotOf, tiles, go, ground, title, get far() { return farCity; }, get city() { return city; }, origin: () => [X0, Y0], toAdvanced, draw: b => mode(b), get drawing() { return picking; }, view: () => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
+    // Show these buildings and nothing else. Cells whose buildings did not change keep their drawing.
+    show(next, rise) {
+      const old = plan; plan = next; for (const k of [...made.keys()]) { const a = old.get(k), b = next.get(k); if (!a || !b || a !== b && (a.z !== b.z || a.shops !== b.shops)) made.delete(k); } siteOf.clear(); for (const k of next.keys()) siteOf.set(k, k); const by = new Map(); for (const k of next.keys()) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, []).get(q)).push(k); }
+      for (const [q, c] of [...cells]) { const ks = by.get(q); if (ks && ks.length === c.keys.length && ks.every(k => { const a = old.get(k), b = next.get(k); return a && (a === b || a.z === b.z && a.shops === b.shops); })) { by.delete(q); continue; } undraw(c); cells.delete(q); }
+      for (const [q, ks] of by) { const [x, y] = q.split(',').map(Number); cells.set(q, { keys: ks, x: (x + .5) * CW, y: (y + .5) * CW, grp: null, trees: [] }); }
+      boxes(); for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); yards(); if (rise && !still && farCity) { grow0 = performance.now(); farCity.grow.value = .02; } settle();
+    },
+    // One cell a turn, nearest first, once its map tile is here.
+    tick() {
+      if (peek || grow0) return; const f = focus(), st = V.st, reach = st ? 600 : V.d < 2200 ? Math.min(1500, 500 + V.d * .7) : 0, near = []; let n = 0;
+      for (const c of cells.values()) { c.at = Math.hypot(c.x - f[0], c.y - f[1]); if (c.grp && c.at > reach + 450) { undraw(c); later = 1; } else if (c.at < reach) near.push(c); }
+      near.sort((a, b) => a.at - b.at); const t0 = performance.now();
+      for (const c of near) { n += c.keys.length; if (n > 1100) { if (c.grp) { undraw(c); later = 1; } continue; } if (c.grp && !c.old || !c.keys.every(lotOf)) continue; draw(c); later = 1; if (performance.now() - t0 > 14) { redraw(); return; } }
+      if (Stage.fine(sites, f, st ? !(st.eye > 260) : V.d < 420)) for (const c of cells.values()) if (c.grp && c.fine !== c.keys.filter(k => Stage.fineSet.has(k)).join()) { draw(c); later = 1; }
+      if (later) { later = 0; yards(); for (const t of tiles.values()) hideOld(t); settle(); }
+    },
+    busy: () => !!grow0 || !peek && (later > 0 || [...cells.values()].some(c => c.old && c.grp)), count: () => ({ changed: plan.size, drawn: sites.size, cells: cells.size, built: [...cells.values()].filter(c => c.grp).length }),
+    grow(now) { if (!grow0) return; const k = Math.min(1, (now - grow0) / 750), e = 1 - (1 - k) ** 3; if (farCity) farCity.grow.value = Math.max(.02, e); if (k >= 1) { grow0 = 0; } redraw(); },
+    before(b) { if (peek === b) return; peek = b; nb.visible = !b; for (const t of tiles.values()) hideOld(t); if (farCity) { farCity.showPlans(!b); farCity.sync(); } yards(); settle(); },
+    redo() { for (const c of cells.values()) if (c.grp) c.old = true; redraw(); }, farReady() { boxes(); },
+    wash(ti, a) { const o = washes.get(ti); if (o) { scene.remove(o); o.geometry.dispose(); washes.delete(ti); } if (!a || !a.length) return; const c = city.tiles[ti], p = new Float32Array(a.length / 2 * 3); for (let i = 0, j = 0; i < a.length; i += 2) { p[j++] = a[i]; p[j++] = 0; p[j++] = -a[i + 1]; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Mesh(g, washM); m.position.set(c[0] * TS - X0, .35, -(c[1] * TS - Y0)); m.renderOrder = 2; m.visible = washOn; scene.add(m); washes.set(ti, m); redraw(); },
+    clearWash() { for (const m of washes.values()) { scene.remove(m); m.geometry.dispose(); } washes.clear(); redraw(); }, showWash(v) { washOn = v; for (const m of washes.values()) m.visible = v; redraw(); },
+    clear() { for (const c of cells.values()) undraw(c); cells.clear(); made.clear(); plan = new Map(); boxes(); M.clearWash(); yards(); nb.visible = true; peek = false; if (farCity) farCity.grow.value = 1; grow0 = 0; }
+  };
+  return M;
+})();
 $('shot').onclick=()=>{
   place(); N.dome.position.copy(cam.position); N.trees(true); N.maps();
   const was=ov.visible; ov.visible=false;
@@ -747,6 +829,6 @@ function stats(runs=0){
 }
 $('measure').onclick=()=>{ const q=stats(20), M=n=>(n/1e6).toFixed(2)+' million', k=$('bview').value;
   $('measured').textContent=[(k?VIEWS[k].name:'Current view')+(q.settled?'':' (still loading, so measure again)'),`${q.frameMs} ms per frame (${Math.round(1000/q.frameMs)} per second), or ${q.shadowFrameMs} ms when shadows are redrawn`,`${M(q.main.triangles)} triangles in ${nf(q.main.calls)} draw calls, plus ${M(q.passes.triangles)} in ${nf(q.passes.calls)} for shadows`,`${nf(q.buildings)} buildings loaded, ${nf(q.detailed)} in full detail`,`About ${nf(q.geometryMB)} MB of shapes and ${nf(q.textureMB)} MB of images`,`${q.size.join(' × ')} pixels on ${q.gpu}`].join('\n'); };
-self.rezone = { redraw, quality: () => { eased = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, get frames() { return frames; }, get city() { return city; } };
+self.rezone = { redraw, quality: () => { eased = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);
 }

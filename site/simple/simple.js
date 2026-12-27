@@ -1,0 +1,187 @@
+// Simple mode: where, what, how much. One small card over the map. The rules are in table.js, the arithmetic in engine.js.
+(root => {
+  const S = root.SimpleTable, TR = root.SimpleTransit, E = root.SimpleEngine, nf = n => Math.round(n).toLocaleString('en-US'), $ = i => document.getElementById(i), LEVELS = Object.keys(TR.levels);
+  const pl = (n, a, b) => `${nf(n)} ${n === 1 ? a : b}`, el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // little skylines for the seven choices: [x, width, height] in a 44 x 26 box
+  const ART = { small: [[5, 9, 8, 1], [18, 9, 8, 1], [31, 9, 8, 1]], moderate: [[6, 14, 12], [24, 14, 12]], medium: [[5, 15, 16], [23, 16, 18]], large: [[5, 14, 24], [22, 17, 22]], neighborhood: [[4, 17, 14, 2], [24, 16, 12, 2]], urban: [[4, 16, 19, 2], [23, 17, 17, 2]], regional: [[3, 12, 23, 2], [17, 11, 26, 2], [30, 11, 21, 2]] };
+  const art = k => `<svg viewBox="0 0 44 27" aria-hidden="true">${ART[k].map(([x, w, h, m]) => m === 1 ? `<path d="M${x} 27v-${h - 3}l${w / 2}-5 ${w / 2} 5v${h - 3}z"/>` : `<rect x="${x}" y="${27 - h}" width="${w}" height="${h}"/>${m === 2 ? `<rect class="shop" x="${x}" y="23" width="${w}" height="4"/>` : ''}`).join('')}</svg>`;
+  let map, data = null, engine = null, on = false, card = null, look = null;
+  const fresh = () => ({ stations: new Set(), allMetro: false, miles: S.miles, corridors: new Set(), lots: new Set(), drawn: new Set(), type: S.type, share: S.share, shown: false });
+  let st = fresh(), tab = 'metro', group = 'res', hist = [], keys = new Set(), sig = '', job = 0, need = null, progress = null, pending = false, result = null, cache = new Map(), washSig = '', message = '', last = null, drawnSig = '';
+  const cached = t => { let c = cache.get(t); if (!c) { cache.set(t, c = new Map()); while (cache.size > 4) cache.delete(cache.keys().next().value); } else { cache.delete(t); cache.set(t, c); } return c; };
+  const copy = s => ({ ...s, stations: new Set(s.stations), corridors: new Set(s.corridors), lots: new Set(s.lots), drawn: new Set(s.drawn) });
+
+  // ---------- area ----------
+  const reach = (n, m) => { const r = data.metro[n], k = m === .25 ? 1 : m === .5 ? 2 : 3; let c = 0; for (let i = 0; i < k; i++) c += r[i].length; return c; };
+  const stationList = () => Object.keys(data.metro).filter(n => reach(n, st.miles)).sort((a, b) => a.localeCompare(b));
+  const activeStations = () => st.allMetro ? stationList() : [...st.stations].filter(n => reach(n, st.miles));
+  function area() {
+    const k = data ? TR.select(data, { stations: activeStations(), miles: st.miles, corridors: [...st.corridors] }) : new Set(); for (const q of st.lots) k.add(q); for (const q of st.drawn) k.add(q);
+    keys = k; sig = [activeStations().sort().join(), st.miles, [...st.corridors].sort().join(), [...st.lots].sort().join(), st.drawn.size, [...st.drawn].slice(0, 40).join()].join('|');
+  }
+  function moved() { area(); result = null; message = ''; map.showWash(true); paint(); work(); }     // the area changed: preview it, keep what is on the map until "Show changes"
+  function frame(ks) { // bring the area into view, unless it already is
+    if (!map.far || !ks.size) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9, n = 0; for (const k of ks) { const p = map.far.center(k); if (!p) continue; n++; a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } if (!n) return;
+    const x = (a + c) / 2, y = (b + d) / 2, r = Math.max(130, Math.hypot(c - a, d - b) / 2), V = map.V; if (!V.st && Math.hypot(V.x - x, V.y - y) < V.d * .35 && V.d > r * 1.3 && V.d < r * 5) return; map.go({ x, y, d: Math.min(15000, r * 2.3), pitch: r > 4000 ? .95 : .72, yaw: V.st ? 0 : V.yaw });
+  }
+
+  // ---------- work ----------
+  function work() {
+    clearTimeout(work.t); if (!keys.size) { stop(); map.clearWash(); washSig = ''; progress = null; paint(); return; } work.t = setTimeout(start, 90);
+  }
+  const stop = () => { if (engine) engine.send({ stop: 1 }); job++; need = null; progress = null; };
+  function start() {
+    const c = cached(st.type), by = new Map(), wash = washSig !== sig; let miss = 0; for (const k of keys) { const t = Math.floor(k / 100000); let q = by.get(t); if (!q) by.set(t, q = [[], []]); q[0].push(k); if (!c.has(k)) { q[1].push(k); miss++; } }
+    if (wash) for (let i = 0; i < map.city.tiles.length; i++) if (!by.has(i)) map.wash(i, null);
+    if (!miss && !wash) { ready(); return; }
+    const f = map.focus(), [X0, Y0] = map.origin(), TS = map.city.ts, L = [...by].filter(([, q]) => wash || q[1].length).map(([t, q]) => [t, wash ? q[0] : null, q[1]]).sort((a, b) => far(a[0]) - far(b[0]));
+    function far(t) { const q = map.city.tiles[t]; return Math.hypot(q[0] * TS - X0 + TS / 2 - f[0], q[1] * TS - Y0 + TS / 2 - f[1]); }
+    need = { id: ++job, sig, type: st.type, wash }; progress = [0, L.length]; engine.send({ id: job, type: st.type, tiles: L }); paint();
+  }
+  function heard(m) {
+    if (!on || !need || m.id !== need.id) return;
+    if (m.error) { need = null; progress = null; pending = false; message = 'Part of the map did not load, so nothing was changed. Try again.'; paint(); return; }   // never a partial answer
+    if (m.done) { if (need.wash) washSig = need.sig; need = null; progress = null; ready(); return; }
+    const c = cached(need.type); for (const [k, r] of m.out) c.set(k, r); if (need.wash) map.wash(m.ti, m.fill); progress[0]++; paint();
+  }
+  function ready() { progress = null; tally(); if (pending) { pending = false; commit(); } paint(); }
+
+  // Everything the card and the appendix say is counted here, from the buildings themselves.
+  function tally() {
+    const c = cached(st.type), ok = [], why = {}; for (const k of keys) { const r = c.get(k); if (!r) return null; if (r.why) why[r.why] = (why[r.why] || 0) + 1; else ok.push(k); }
+    const ranked = TR.rank(ok), sel = TR.take(ranked, st.share); let homes = 0, was = 0, gfa = 0, tall = 0, shops = 0, pud = 0, est = 0; const forms = {};
+    for (const k of sel) { const r = c.get(k); homes += r.homes; was += r.was; gfa += r.gfa; tall = Math.max(tall, r.floors); if (r.shops) shops++; if (r.pud) pud++; if (r.est) est++; const f = forms[r.z] || (forms[r.z] = { n: 0, homes: 0, lo: 99, hi: 0 }); f.n++; f.homes += r.homes; f.lo = Math.min(f.lo, r.floors); f.hi = Math.max(f.hi, r.floors); }
+    return { ok: ok.length, sel, why, homes, was, gfa, tall, shops, pud, est, forms, lots: keys.size, type: st.type, share: st.share };
+  }
+  function commit() {
+    const t = tally(); if (!t) { pending = true; work(); return; } const c = cached(st.type), next = new Map(); for (const k of t.sel) next.set(k, c.get(k)); result = t; st.shown = true; drawnSig = sig; map.showWash(false); map.show(next, !commit.quiet); commit.quiet = false; last = copy(st); paint(); if (look) appendix();
+  }
+  function remember() { hist.push(last ? copy(last) : { ...copy(st), shown: false }); if (hist.length > 40) hist.shift(); }
+  function apply() { if (!keys.size || pending) return; message = ''; remember(); pending = true; if (need || !tally()) { if (!need) work(); paint(); } else ready(); }
+  // Changing the share or the type once something is showing redraws from today's city, in place. The camera and the area stay.
+  function change(p) { if (Object.keys(p).every(k => st[k] === p[k])) return; const live = st.shown && result && sig === drawnSig; if (live) remember(); Object.assign(st, p); message = ''; if (live) { if (tally()) commit(); else { pending = true; result = null; map.showWash(false); } } paint(); if (!live || pending) work(); }
+  function undo() {
+    const h = hist.pop(); if (!h) return; stop(); pending = false; st = copy(h); last = h.shown ? copy(h) : null; group = S.types[st.type].group; area(); result = null; message = '';
+    if (!st.shown) { map.show(new Map(), false); drawnSig = ''; map.showWash(true); paint(); work(); } else { commit.quiet = true; pending = true; if (tally()) ready(); else work(); if (washSig !== sig) work(); } paint();
+  }
+  function reset() { stop(); pending = false; const t = st.type, s = st.share, m = st.miles; st = fresh(); Object.assign(st, { miles: m, type: t, share: s }); hist = []; last = null; result = null; message = ''; drawnSig = ''; area(); map.show(new Map(), false); map.clearWash(); washSig = ''; if (map.drawing) map.draw(false); paint(); }
+
+  // ---------- card ----------
+  const seg = (name, list, cur, cls = '') => `<div class="sseg ${cls}" role="radiogroup" aria-label="${name}">${list.map(([v, t, x]) => `<button type="button" role="radio" data-${x || 'v'}="${esc(String(v))}" aria-checked="${v === cur}" tabindex="${v === cur ? 0 : -1}">${t}</button>`).join('')}</div>`;
+  function build() {
+    card = el(`<section id="scard" aria-label="Rezone DC, Simple">
+      <header><h1>Rezone DC</h1><button type="button" id="sadv">Advanced</button></header>
+      <div id="sbody"><h2 id="sq1">Where?</h2><div id="stabs"></div><div id="swhere"></div>
+      <h2>What fits here?</h2><div id="sgroup"></div><div id="stypes" role="radiogroup" aria-label="Building scale"></div>
+      <h2>How much changes?</h2><div id="sshare"></div></div>
+      <div id="sgo"><button type="button" id="sshow">Show changes</button><p id="sres" role="status" aria-live="polite"></p>
+      <div id="sback" hidden><button type="button" id="sbefore">Hold for before</button><button type="button" id="sundo">Undo</button><button type="button" id="sreset">Reset</button></div></div>
+      <footer><span>Illustrative scenario</span><button type="button" id="sapp">Appendix</button></footer></section>`);
+    $('map').append(card);
+    card.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.tab) { tab = d.tab; if (map.drawing && tab !== 'draw') map.draw(false); if (tab === 'draw' && !map.drawing) map.draw(true); whereKey = ''; paint(); }
+      else if (d.group) { group = d.group; const L = Object.keys(S.types).filter(k => S.types[k].group === group); if (!L.includes(st.type)) change({ type: group === 'mix' ? 'neighborhood' : S.type }); paint(); }
+      else if (d.type) change({ type: d.type }); else if (d.share) change({ share: d.share });
+      else if (d.miles) { st.miles = +d.miles; whereKey = ''; moved(); frame(keys); }
+      else if (d.station) { if (st.allMetro) { st.stations = new Set(activeStations()); st.allMetro = false; } const a = !st.stations.delete(d.station); if (a) st.stations.add(d.station); moved(); if (a) frame(keys); }
+      else if (d.corridor) { const a = !st.corridors.delete(d.corridor); if (a) st.corridors.add(d.corridor); moved(); if (a) frame(keys); }
+      else if (d.all) { if (d.all === 'metro') { st.allMetro = true; st.stations = new Set(stationList()); } else st.corridors = new Set(Object.keys(data.corridors)); moved(); frame(keys); }
+      else if (d.clear) { if (d.clear === 'metro') { st.stations.clear(); st.allMetro = false; } else if (d.clear === 'corridors') st.corridors.clear(); else if (d.clear === 'draw') st.drawn.clear(); else st.lots.clear(); moved(); }
+      else if (b.id === 'sdraw') map.draw(!map.drawing);
+      else if (b.id === 'sshow') { if (pending) { pending = false; hist.pop(); paint(); } else apply(); } else if (b.id === 'sundo') undo(); else if (b.id === 'sreset') reset(); else if (b.id === 'sadv') map.toAdvanced(); else if (b.id === 'sapp' || d.why) { openAppendix(); if (d.why) { const h = look.querySelector('#swhy'); if (h) h.scrollIntoView({ block: 'start' }); } }
+    });
+    // arrow keys inside every row of choices
+    card.addEventListener('keydown', e => { const b = e.target.closest('[role=radio]'); if (!b || !/^Arrow/.test(e.key)) return; const L = [...b.closest('[role=radiogroup]').querySelectorAll('[role=radio]')], n = L[(L.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : L.length - 1)) % L.length], k = Object.entries(n.dataset)[0]; e.preventDefault(); n.click(); const again = card.querySelector(`[data-${k[0]}="${CSS.escape(k[1])}"]`); if (again) again.focus(); });
+    card.addEventListener('input', e => { if (e.target.id === 'sfind') chips(); });
+    const h = $('sbefore'), down = () => { map.before(true); h.setAttribute('aria-pressed', true); h.textContent = 'Today'; }, up = () => { map.before(false); h.setAttribute('aria-pressed', false); h.textContent = 'Hold for before'; };
+    h.addEventListener('pointerdown', e => { try { h.setPointerCapture(e.pointerId); } catch (x) { /* synthetic press */ } down(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) h.addEventListener(n, up); h.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(); } }); h.addEventListener('keyup', up); h.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  const TABS = [['parcels', 'Parcels'], ['draw', 'Draw'], ['metro', 'Metro'], ['corridors', 'Corridors']], count = { parcels: () => st.lots.size, draw: () => st.drawn.size ? 1 : 0, metro: () => activeStations().length, corridors: () => st.corridors.size };
+  let whereKey = '';
+  const chip = (k, v, label, sel) => `<button type="button" class="chip" data-${k}="${esc(v)}" aria-pressed="${sel}">${esc(label)}</button>`;
+  function where() {
+    const w = $('swhere'); if (!data) { w.innerHTML = '<p class="sm">Loading stations and corridors…</p>'; return; }
+    const tools = (k, n, all) => `<div class="stools">${all ? `<button type="button" class="lnk" data-all="${k}">Select all</button>` : ''}<button type="button" class="lnk" data-clear="${k}" ${n ? '' : 'disabled'}>Clear</button></div>`;
+    if (tab === 'parcels') w.innerHTML = `<p class="sm">Click lots on the map to add or remove them.</p>${tools('parcels', st.lots.size)}`;
+    else if (tab === 'draw') w.innerHTML = `<button type="button" id="sdraw" aria-pressed="${map.drawing}">${map.drawing ? 'Drag a box on the map' : st.drawn.size ? 'Add another box' : 'Draw a box'}</button>${tools('draw', st.drawn.size)}`;
+    else { const m = tab === 'metro'; if (whereKey !== tab) { whereKey = tab; w.innerHTML = `${m ? seg('Distance from the station', [[.25, '¼ mile', 'miles'], [.5, '½ mile', 'miles'], [1, '1 mile', 'miles']], st.miles) : '<p class="sm">¼ mile on each side</p>'}<div id="spicked"></div><div class="sfind"><input id="sfind" type="search" placeholder="${m ? 'Find a station' : 'Find a street or route'}" aria-label="${m ? 'Find a station' : 'Find a street or route'}" autocomplete="off"></div><div id="schips"></div><div id="stl"></div>`; } $('stl').innerHTML = tools(tab, m ? activeStations().length : st.corridors.size, true); chips(); }
+  }
+  const short = n => n.replace('/African-Amer Civil War Memorial', '').replace('-Penn Quarter', '').replace(' 7th St-Convention Center', '');
+  function chips() {
+    const q = ($('sfind') || {}).value || '', hit = s => q.toLowerCase().split(/\s+/).every(x => s.toLowerCase().includes(x)), box = $('schips'), top = box.scrollTop; let h = '';
+    if (tab === 'metro') { const a = new Set(activeStations()), L = stationList().filter(hit); h = L.filter(n => !a.has(n)).map(n => chip('station', n, short(n), false)).join(''); }
+    else for (const [g, t] of [['moveDC', 'moveDC streets'], ['WMATA', 'WMATA routes']]) { const L = Object.keys(data.corridors).filter(n => n.startsWith(g) && hit(n)), s = n => st.corridors.has(n); if (L.some(n => !s(n))) h += `<h3>${t}</h3>` + L.filter(n => !s(n)).map(n => chip('corridor', n, n.split(' · ')[1].replace(/ BN$/, ''), s(n))).join(''); }
+    const P = tab === 'metro' ? activeStations().map(n => ['station', n, short(n)]) : [...st.corridors].map(n => ['corridor', n, n.split(' · ')[1].replace(/ BN$/, '')]); $('spicked').innerHTML = P.slice(-5).reverse().map(p => `<button type="button" class="chip" data-${p[0]}="${esc(p[1])}" aria-pressed="true" aria-label="Remove ${esc(p[2])}">${esc(p[2])} ×</button>`).join('') + (P.length > 5 ? `<span class="sm">and ${nf(P.length - 5)} more</span>` : '');
+    box.innerHTML = h || `<p class="sm">${q ? 'No match.' : 'All selected.'}</p>`; box.scrollTop = top;
+  }
+  function paint() {
+    if (!on || !card) return; const act = document.activeElement, keep = act && card.contains(act) ? (Object.entries(act.dataset)[0] || [act.id && 'id', act.id]) : null;
+    $('stabs').innerHTML = seg('Where', TABS.map(([v, t]) => [v, `${t}${count[v]() ? `<i>${v === 'draw' ? '✓' : nf(count[v]())}</i>` : ''}`, 'tab']), tab);
+    where(); if (tab === 'metro' && whereKey === 'metro') document.querySelectorAll('#swhere [data-miles]').forEach(b => { b.setAttribute('aria-checked', +b.dataset.miles === st.miles); b.tabIndex = +b.dataset.miles === st.miles ? 0 : -1; });
+    $('sgroup').innerHTML = seg('Kind of building', [['res', 'Residential', 'group'], ['mix', 'Mixed-use', 'group']], group);
+    $('stypes').innerHTML = Object.entries(S.types).filter(([, t]) => t.group === group).map(([k, t]) => `<button type="button" role="radio" data-type="${k}" aria-checked="${k === st.type}" tabindex="${k === st.type ? 0 : -1}" title="${esc(t.says)}">${art(k)}<span>${t.name}</span></button>`).join('');
+    $('sshare').innerHTML = seg('Share of lots that change', LEVELS.map(l => [l, l, 'share']), st.share);
+    const b = $('sshow'), live = result && sig === drawnSig; b.hidden = !!live; b.disabled = !keys.size || !data; b.textContent = pending ? 'Cancel' : 'Show changes'; $('sback').hidden = !hist.length && !st.shown; $('sundo').disabled = !hist.length || pending; $('sbefore').disabled = !drawnSig; card.classList.toggle('busy', !!progress);
+    const t = live ? result : null; let s = '';
+    if (message) s = esc(message); else if (pending) s = `Working out buildings${progress ? `, ${Math.round(progress[0] / Math.max(1, progress[1]) * 100)}%` : ''}`;
+    else if (t) s = t.sel.length ? `<b>${pl(t.sel.length, 'lot', 'lots')} changed · +${pl(t.homes - t.was, 'home', 'homes')}</b><span>${nf(t.ok)} of ${pl(t.lots, 'lot', 'lots')} here can change${t.ok < t.lots * .5 ? ' <button type="button" class="lnk" data-why="1">Why?</button>' : ''}</span>` : `<b>No lots changed</b><span>${t.ok ? 'Choose a larger share.' : `None of the ${pl(t.lots, 'lot', 'lots')} here can take this. `} <button type="button" class="lnk" data-why="1">Why?</button></span>`;
+    else if (keys.size) s = `<span>${pl(keys.size, 'lot', 'lots')} in this area</span>`; else s = `<span>${{ parcels: 'Click a lot to start.', draw: 'Drag a box to start.', metro: 'Pick a station to start.', corridors: 'Pick a street or route to start.' }[tab]}</span>`;
+    $('sres').innerHTML = s;
+    if (keep && keep[0]) { const n = keep[0] === 'id' ? $(keep[1]) : card.querySelector(`[data-${keep[0]}="${CSS.escape(keep[1])}"]`); if (n && n !== document.activeElement) n.focus({ preventScroll: true }); }
+  }
+
+  // ---------- appendix ----------
+  function openAppendix() { if (!look) { look = document.createElement('dialog'); look.id = 'sdlg'; look.setAttribute('aria-labelledby', 'sdt'); document.body.append(look); look.addEventListener('click', e => { if (e.target === look || e.target.closest('[data-x]')) look.close(); }); } appendix(); look.showModal(); }
+  function appendix() {
+    const t = result || (keys.size ? tally() : null), Z = root.Zoning.Z, r = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`, zn = k => Z[k].name || `${k}, ${Z[k].d}`;
+    look.innerHTML = `<header><h2 id="sdt">Appendix</h2><button type="button" data-x>Close</button></header><div>
+      <h3>This scenario</h3>${t ? `<table>${r('Lots in the area', nf(t.lots))}${r('Lots that can change', nf(t.ok))}${r(`Lots shown changed (${t.share}, ${Math.round(TR.levels[t.share] * 100)}% of those that can)`, nf(t.sel.length))}${r('Homes today on the changed lots', nf(t.was))}${r('Homes drawn there', nf(t.homes))}${r('Floor area drawn', nf(t.gfa) + ' sq ft')}${r('Tallest', pl(t.tall, 'floor', 'floors'))}${t.shops ? r('Buildings with ground-floor shops', nf(t.shops)) : ''}</table>` : '<p>Choose an area first.</p>'}
+      ${t && t.sel.length ? `<h3>What was drawn</h3><table class="wide"><tr><th>Form</th><td>Buildings</td><td>Homes</td><td>Floors</td></tr>${Object.entries(t.forms).sort((a, b) => b[1].n - a[1].n).map(([k, f]) => `<tr><th scope="row">${esc(zn(k))}</th><td>${nf(f.n)}</td><td>${nf(f.homes)}</td><td>${f.lo === f.hi ? f.lo : f.lo + ' to ' + f.hi}</td></tr>`).join('')}</table>` : ''}
+      ${t && Object.keys(t.why).length ? `<h3 id="swhy">Lots that stay, and why</h3><table>${Object.entries(t.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => r(S.why[k][0].toUpperCase() + S.why[k].slice(1), nf(n))).join('')}</table>` : ''}
+      <h3>What this shows</h3><ul>
+        <li>One picture of what more housing could look like. It is not a forecast, a proposal for any property, or a zoning opinion.</li>
+        <li>The names Small to Large and the three centers come from the draft DC 2050 map of March 2026. The map’s own boundaries are not used here. The buildings are stand-ins chosen for this tool. The Office of Planning has not reviewed them.</li>
+        <li>The draft has other categories too, such as parks, institutions and industrial land. This tool leaves them out.</li></ul>
+      <h3>How lots are chosen</h3><ul>
+        <li>${LEVELS.map(l => `${l} is ${Math.round(TR.levels[l] * 100)}%`).join(', ')} of the lots that can change. These shares are examples, not predictions of how many owners would build.</li>
+        <li>Each lot has a fixed place in a random-looking order. A larger share adds lots and never swaps any out. Every change starts again from today’s city.</li>
+        <li>A lot counts as inside an area when its center is. Metro distances are straight lines from the station point, not walking routes from entrances. Corridors reach ¼ mile on each side.</li>
+        <li>Each lot is built on its own. Lots are never merged.</li>
+        <li>Lots stay as they are if they would gain no homes, lose floor area, or already have most of the new building’s floor area. So do lots already zoned for as much or more, by floor area ratio.</li>
+        <li>Homes today are the city’s address-based counts. Where a home is on the tax record but no count exists, the lot stays.${t && t.est ? ` For ${nf(t.est)} of the changed lots, today’s floor area is an estimate.` : ''}${t && t.pud ? ` ${nf(t.pud)} changed ${t.pud === 1 ? 'lot is' : 'lots are'} in a planned unit development with its own limits.` : ''}</li></ul>
+      <h3>What each choice draws</h3><p>The first form that fits the lot is used, not the biggest.</p><table class="wide">${Object.values(S.types).map(q => `<tr><th scope="row">${q.name}</th><td>${q.steps.map(s => esc(Z[s.zone].name || s.zone)).filter((s, i, a) => a.indexOf(s) === i).join(', ')}</td></tr>`).join('')}</table>
+      <p>These use the rules in Advanced: yards, lot coverage, floor area, the inclusionary bonus and the Height Act. Homes average ${S.options.perHome} sq ft including halls. Shops appear only on wide streets, on lots already zoned for them, or where a business is today. Nothing here requires a shop.</p>
+      <h3>Sources</h3><ul>
+        <li>Lots, zoning, assessments, historic districts and buildings: DC GIS and the Office of Tax and Revenue through Open Data DC, December 23, 2026.</li>
+        <li>Metro stations and the transit priority network: a November 2025 planning file. The network is a best-fit rebuild of an earlier scenario, made of moveDC streets and WMATA routes. It has not been checked against Comprehensive Plan corridors. Its terms of reuse need checking before a public release.</li>
+        <li>Place Type names: draft Future Land Use Map, March 2026, field PT_Update.</li>
+        <li>Far-off buildings are plain blocks at recorded heights. Doors, colors and materials are guesses.</li></ul></div>`;
+  }
+
+  root.Simple = {
+    START: { x: 396325, y: 138060, d: 1500, pitch: .62, yaw: .25 },
+    open(m) {
+      map = m; on = true; if (!card) build(); card.hidden = false;
+      if (!engine) engine = E.start({ ...map.city, X0: map.origin()[0], Y0: map.origin()[1] }, heard);
+      if (!data) fetch('simple/transit.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { const L = d.layout, C = map.city.tiles; if (L.length !== C.length || L.some((l, i) => l[0] !== C[i][0] || l[1] !== C[i][1])) throw new Error('layout'); data = d; area(); paint(); }).catch(e => { message = e && e.message === 'layout' ? 'The transit list does not match this map, so Metro and Corridors are off.' : 'The station list did not load. Reload the page to try again.'; paint(); });
+      const again = st.shown && last; paint(); if (again) { const now = copy(st); st = copy(last); area(); commit.quiet = true; if (tally()) commit(); else { pending = true; work(); } if (sig !== keyOf(now)) { st = now; area(); result = null; moved(); } } else if (keys.size) work();
+      return api;
+    }
+  };
+  const keyOf = s => { const a = st; st = s; area(); const q = sig; st = a; area(); return q; };
+  const api = {
+    tick: () => map.tick(), busy: () => map.busy(), redo: () => map.redo(), far() { map.farReady(); if (result && st.shown) { commit.quiet = true; commit(); } },
+    mode() { if (tab === 'draw') paint(); },
+    click(l) { if (!l) return; if (tab === 'parcels') { if (!st.lots.delete(l.k)) st.lots.add(l.k); moved(); return; } const r = drawnSig && result && cached(st.type).get(l.k), n = l.adr ? map.title(l.adr) : 'This lot'; if (result && result.sel.includes(l.k)) map.tip(`${n}: ${pl(r.homes, 'home', 'homes')}, ${pl(r.floors, 'floor', 'floors')}. ${r.was ? `${nf(r.was)} today.` : 'None today.'}`); else map.tip(n); },
+    visit(k, name) { tab = 'parcels'; whereKey = ''; st.lots.add(k); moved(); const p = map.far && map.far.center(k); if (p) map.go({ x: p[0], y: p[1], d: 260, pitch: .55 }); map.tip(name); },
+    box(x0, y0, x1, y1) {
+      const Q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => map.ground(p[0], p[1])); if (Q.some(q => !q)) { message = 'Part of that box is above the horizon. Tilt the map down and draw again.'; paint(); return; } if (!map.far) { message = 'The city is still loading. Draw again in a moment.'; paint(); return; }
+      const inside = (x, y) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = Q[i], b = Q[j]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }, xs = Q.map(q => q[0]), ys = Q.map(q => q[1]);
+      const L = map.far.within(inside, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); if (!L.length) { message = 'No lots in that box.'; paint(); return; } L.forEach(k => st.drawn.add(k)); tab = 'draw'; moved();
+    },
+    close() { stop(); pending = false; on = false; card.hidden = true; if (look && look.open) look.close(); washSig = ''; },
+    get state() { return { ...st, stations: activeStations(), corridors: [...st.corridors], lots: st.lots.size, drawn: st.drawn.size, area: keys.size, result: result && { ...result, sel: result.sel.slice() }, busy: !!(need || pending || progress), engine: engine && engine.where, undo: hist.length, message }; }
+  };
+})(window);

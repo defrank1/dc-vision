@@ -41,6 +41,7 @@
 </main>
 <aside id="panel">
   <h1>Rezone DC</h1>
+  <button id="simplego" type="button">Simple</button>
   <div class="row" id="streetTours" aria-label="Street views"><button id="tour18">18th St NE</button><button id="tour8">Eastern Market</button></div>
   <select id="places" aria-label="Explore other buildings" style="margin:6px 0 12px">
     <option value="">Explore other buildings…</option>
@@ -148,7 +149,7 @@
     <div class="row wide"><select id="bview"><option value="">The current view</option></select><button id="measure">Measure</button></div>
     <p id="measured" class="small" aria-live="polite"></p>
   </details>
-  <p id="build" class="small">Round 7F, build of December 26, 2026</p>
+  <p id="build" class="small">Simple mode prototype on Round 7F, December 26, 2026</p>
 </aside>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/clipper.js"></script>
@@ -175,6 +176,11 @@
 <script src="street/facade.js"></script>
 <script src="street/street.js"></script>
 <script src="street/marks.js"></script>
+<script src="simple/transit.js"></script>
+<script src="simple/table.js"></script>
+<script src="simple/engine.js"></script>
+<script src="simple/far.js"></script>
+<script src="simple/simple.js"></script>
 <script src="app.js"></script>
 <script src="compare.js"></script>
 <script src="look-panel.js"></script>

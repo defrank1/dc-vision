@@ -61,7 +61,7 @@ def live(root, w=900, h=420, before=''):
     """An untouched page with its real animation loop. Returns (page, close)."""
     s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(Path(root) / 'site'))); threading.Thread(target=s.serve_forever, daemon=True).start()
     p = sync_playwright().start(); b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=ARGS); g = b.new_page(viewport=dict(width=w, height=h)); g.set_default_timeout(500000); g.err = []
-    g.on('pageerror', lambda e: g.err.append(str(e)[:300])); g.on('console', lambda m: g.err.append(m.text[:300]) if m.type == 'error' else None); g.add_init_script(before or 'void 0'); g.goto(f'http://127.0.0.1:{s.server_port}/index.html'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200)
+    g.on('pageerror', lambda e: g.err.append(str(e)[:300])); g.on('console', lambda m: g.err.append(m.text[:300]) if m.type == 'error' else None); g.add_init_script(before or 'void 0'); g.goto(f'http://127.0.0.1:{s.server_port}/index.html#advanced'); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200)
     def close(): b.close(); p.stop(); s.shutdown()
     return g, close
 def num_js(): return re.search(r'NUM = """(.*?)"""', (REPO / 'tests' / 'look.py').read_text(), re.S).group(1)

@@ -30,10 +30,12 @@
     const pack = 'vec4 pack(float v){vec4 e=fract(v*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);return e;}', vs = 'varying float y;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\nvec4 w=modelMatrix*p;y=w.y;gl_Position=projectionMatrix*viewMatrix*w;}';
     const mS = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vs, fragmentShader: `varying float y;${pack}void main(){gl_FragColor=pack(min(gl_FragCoord.z,.99999));}` }), mH = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vs, fragmentShader: `varying float y;${pack}void main(){gl_FragColor=pack(clamp(y/200.,0.,.9999));}` });
     const cS = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000), cH = new T.OrthographicCamera(-1, 1, 1, -1, 1, 600); cS.layers.set(1); cH.layers.set(1); const L_=root.Look.u, shR2=small?null:rt(2048), cN=new T.OrthographicCamera(-1,1,1,-1,1,4000); cN.layers.set(1); if(shR2)L_.shN.value=shR2.texture; cH.up.set(0, 0, -1); const sunDir = new T.Vector3(-.45, .62, .64).normalize(); let last = null;
-    function maps() {
+    // when: 2 while the view is moving, 1 when it rests, nothing = now. Returns true if a redraw is still owed.
+    let mapsAt = 0; function maps(when) {
       const fineSh=root.Look.state.on.shade; if (!on || U.night.value > .5 && !root.Look.state.on.light) { U.shOn.value = 0; return; }
       const st = V.st && !(V.st.eye > 12) ? V.st : null, d = st ? 60 : V.st ? V.st.eye * 1.5 : V.d, R = st ? 190 : Math.min(2400, Math.max(150, d * 1.15 + 40)), f = focus(), yaw = (V.st || V).yaw, k = st ? 110 : V.st ? R * .3 : R * .25 * Math.cos(V.pitch), x = f[0] + Math.sin(yaw) * k, z = -(f[1] + Math.cos(yaw) * k);
-      if (!dirtySh && last && Math.hypot(last[0] - x, last[1] - z) < R * .12 && Math.abs(last[2] / R - 1) < .2) return; last = [x, z, R]; dirtySh = false;
+      const near_ = last && Math.hypot(last[0] - x, last[1] - z) < R * .12 && Math.abs(last[2] / R - 1) < .2; if (!dirtySh && near_) return;
+      if (when === 2 && last && Math.hypot(last[0] - x, last[1] - z) < R * 2.5 && last[2] / R < 4 && last[2] / R > .25 || when === 1 && near_ && performance.now() - mapsAt < 350) return true; mapsAt = performance.now(); last = [x, z, R]; dirtySh = false;
       cS.left = cS.bottom = -R; cS.right = cS.top = R; const sd=root.Look.u.sunD.value, snap=(c,r,n)=>{ // hold the map still in steps of one pixel, so edges do not crawl while the view moves
         const t=2*r/n, m=new T.Matrix4().lookAt(sd,new T.Vector3(),new T.Vector3(0,1,0)), p=new T.Vector3(x,0,z).applyMatrix4(m.clone().invert()); p.x=Math.round(p.x/t)*t; p.y=Math.round(p.y/t)*t; return p.applyMatrix4(m); };
       const ctr=fineSh?snap(cS,R,SZ):new T.Vector3(x,0,z); cS.position.copy(ctr).addScaledVector(sd, 1800); cS.near = fineSh?1800-R*1.6-230:800; cS.far = fineSh?1800+R*1.6:2800 + R; if(fineSh)cS.near=Math.max(1,cS.near); cS.lookAt(ctr); cS.updateProjectionMatrix(); cS.updateMatrixWorld();

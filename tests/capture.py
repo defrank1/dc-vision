@@ -35,7 +35,7 @@ class City:
         self.p = sync_playwright().start(); self.b = self.p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'])
         g = self.g = self.b.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); g.set_default_timeout(600000); g.add_init_script(INIT)
         g.on('pageerror', lambda e: self.errors.append(str(e)[:300])); g.on('console', lambda m: self.errors.append(' | '.join(l[:200] for l in m.text.splitlines() if 'ERROR:' in l) or m.text[:300]) if m.type == 'error' else None)
-        g.goto(f'http://127.0.0.1:{self.server.server_port}/index.html'); g.add_style_tag(content=CSS); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200); g.evaluate('rezone.noAuto=true'); g.evaluate(JS); g.wait_for_timeout(300)
+        g.goto(f'http://127.0.0.1:{self.server.server_port}/index.html#advanced'); g.add_style_tag(content=CSS); g.wait_for_function("window.rezone&&document.getElementById('load').hidden", polling=200); g.evaluate('rezone.noAuto=true'); g.evaluate(JS); g.wait_for_timeout(300)
         self.js("document.getElementById('restore').click();C.clear()")   # clear the opening example
     def js(self, code, arg=None): return self.g.evaluate(code, arg)
     def view(self, wait=60, **o): self.js('o=>C.view(o)', o); return self.js('m=>C.settle(m)', wait * 1000)
