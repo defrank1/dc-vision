@@ -402,7 +402,14 @@ function pieces(s) {
     if (flip) { const o = [f.o[0] + f.t[0] * u1 + f.n[0] * v1, f.o[1] + f.t[1] * u1 + f.n[1] * v1]; out.push({ fr: { o, t: [-f.t[0], -f.t[1]], n: [-f.n[0], -f.n[1]], v0: v1 - f.v1, v1: d + 6 }, q: { u: 0, w, v: 0, d, gl, gr }, n: r.floors }); } else out.push({ fr: f, q: { u: u0, w, v: v0, d, gl, gr }, n: r.floors }); }
   return out.length ? out : null;
 }
+// Simple mode: masonry first, a small range of quiet colors, and the same choice for a lot whatever scale is picked.
+function calmLook(s, i) {
+  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], n = hash(h + 7) % 10, pick = L => L[hash(h) % L.length], red = [0, 1, 2, 4, 1, 3, 5, 0, 2, 3];
+  if (p) { const w = p.q.w; if (w > 8.2 && p.n === 3 && n < 4 && P.length < 3) return { st: pick(['lean', 'eave', 'corner']), h, col: hash(h + 3) % 2, p }; if (w <= 8.2 && n > 4) return { st: 'row', h, col: pick([0, 0, 3, 12, 14, 6]), p }; return { st: 'infill', h, col: pick(red), p }; }
+  if (n < 8 || s.res.shopSf > 0) return { st: 'mason', h, col: pick(red), p }; if (n < 9) return { st: 'grid', h, col: pick([0, 1, 3]), p }; return { st: 'twinw', h, col: pick([0, 2]), p };
+}
 function look(s, i = 0) {
+  if (s.calm) return calmLook(s, i);
   if (s.court) { const h = hash(s.lots[0] * 31 + i * 977), st = Kit.COURT.includes(s.style) ? s.style : ['haus', 'haus', 'haus', 'grid', 'haus', 'twinw'][h % 6]; return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p: null }; }
   const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; let st = s.style;
   if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf'].includes(q) || p.q.w > 6.5 && q === 'lean') && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
@@ -420,7 +427,7 @@ function drawCourt(B, s) {
 }
 // One new building with its real front, its yard and its doors.
 function drawSite(B, G, s, zc) {
-  const r = s.res; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * p.q.v, F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * p.q.v]); if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+  const r = s.res; B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * p.q.v, F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * p.q.v]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
       else { const kind = edges(s); s.doors = []; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
 }
 function buildNew() {
@@ -634,12 +641,12 @@ function frame(now) {
   const busy = dirty || owed || fly || keys.size || !N || N.busy() || loading.size || smp && smp.busy(); idle = busy ? 0 : idle + 1;
   const dt = Math.min(.1, (now - last) / 1000); last = now; if (keys.size) { walk(dt); dirty = true; }
   // New buildings are tinted red so they can be found, unless Highlight changes is off.
-  if (smp) { simpleMap.grow(now); const m = Simple.tint(V); if (Math.abs(U.mark.value - m) > .004) { U.mark.value = m; dirty = true; } }
+  if (smp) { simpleMap.grow(now, moving()); const m = Simple.tint(V); if (Math.abs(U.mark.value - m) > .004) { U.mark.value = m; dirty = true; } }
   if (fly) { const k = Math.min(1, (now - fly.t) / fly.ms), e = 1 - (1 - k) ** 3; for (const n in fly.b) V[n] = fly.a[n] + (fly.b[n] - fly.a[n]) * e; if (k >= 1) fly = null; dirty = true; }
   // While an aerial view is moving, close-up building work and shadow maps wait. They come back as soon as it rests.
   { const q = V.st ? 'st' : [V.x.toFixed(2), V.y.toFixed(2), V.d.toFixed(1), V.yaw.toFixed(4), V.pitch.toFixed(4)].join(); if (q !== camSig) { if (now - lastMove > 400) moveFrom = now; camSig = q; lastMove = now; } }
   const mv = moving(); if (owed && !mv) { owed = false; dirty = true; }
-  if (now - tick2 > 30 && N) { tick2 = now; if (!mv && (!drag && !fly || now % 3 < 1)) N.tick(); } if (dirty) { const gap = now - drawn; drawn = now; if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); if (!mv || !(frames % 6)) N.trees(); if (N.maps(V.st ? 0 : mv ? 2 : 1)) owed = true; if (farCity) farCity.frame(cam); Contact.render(ren, scene, cam, V); frames++; } if (now - tick > 200) { tick = now; stream(); if (smp) { if (!mv && !drag) smp.tick(); } else if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
+  if (now - tick2 > 30 && N) { tick2 = now; if (!mv && (!drag && !fly || now % 3 < 1)) N.tick(); } if (dirty) { const gap = now - drawn; drawn = now; if (gap < 700 && !self.rezone.noAuto) { slow = slow * .85 + gap * .15; if (slow > 75 && ++slowN > 14) { slowN = 0; slow = 30; if (eased++ === 0) { if (Look.state.quality !== 'high') { Look.ease(); fit(); } } else if ($('fine').checked && eased < 4 && Look.state.quality !== 'high') { $('fine').checked = false; $('fine').onchange({ target: $('fine') }); tip('Fine detail is off to keep the map smooth on this device. You can turn it back on at the bottom.'); } } else if (slow <= 75) slowN = 0; } dirty = false; place(); if (Stage.frame()) dirty = true; Look.pilot(); N.dome.position.copy(cam.position); if (!mv || !(frames % 6)) N.trees(); if (!(smp && simpleMap.low()) && N.maps(V.st ? 0 : mv ? 2 : 1)) owed = true; if (farCity) farCity.frame(cam); Contact.render(ren, scene, cam, V); frames++; } if (now - tick > 200) { tick = now; stream(); if (smp) { if (!mv && !drag) smp.tick(); } else if (sites.size && !peek && !drag && !fly && Stage.fine(sites, focus(), V.st ? !(V.st.eye > 260) : V.d < 420)) { buildNew(); redraw(); } if (partial && !fly && !drag) { const f = focus(); if (Math.hypot(f[0] - builtAt[0], f[1] - builtAt[1]) > 350) { buildNew(); redraw(); } } } if (idle > 45 && !self.rezone.noAuto) { asleep = setTimeout(() => { wake(); idle = 46; }, 250); } else requestAnimationFrame(frame);
 }
 async function start(d) {
   d = d || {};
@@ -689,45 +696,87 @@ async function toAdvanced() {
 // What Simple mode may do to the map. Changed lots live in siteOf (hides today's building everywhere). Real fronts are drawn only for cells near the view;
 // every other new building is one of Far's boxes. sites holds just the ones drawn up close.
 const simpleMap = (() => {
-  const CW = 250, cells = new Map(), made = new Map(); let plan = new Map(), fineCells = '', grow0 = 0, later = 0, washes = new Map(), was = [], washOn = true;
+  // A cell holds what is on the map now (cur) and, close by, what is to replace it (want). The new fronts are finished out of sight first. Then today's
+  // buildings leave and the new ones rise out of the ground, fully detailed, between two pictures. Far cells switch at once to Far's boxes.
+  const CW = 250, RISE = 900, cells = new Map(), made = new Map(), NONE = new Map(); let plan = new Map(), grow0 = 0, later = 0, washes = new Map(), washOn = true, ready = [], waves = [], sent = 0, begun = 0, turn = 0, held = null, only = null;
   const cellOf = c => Math.floor(c[0] / CW) + ',' + Math.floor(c[1] / CW), washM = new T.MeshBasicMaterial({ color: '#23507a', transparent: true, opacity: .34, side: T.DoubleSide, depthWrite: false, depthTest: false });
-  const undraw = c => { if (!c.grp) return; c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); c.grp = null; for (const k of c.keys) { sites.delete(k); if (farCity) farCity.plan(k, true); } };
-  function draw(c) {
-    kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(); if (c.grp) { c.grp.children.forEach(m => m.geometry.dispose()); nb.remove(c.grp); } c.old = false;
-    for (const k of c.keys) { const p = plan.get(k), l = lotOf(k); if (!l || !p) continue; let s = made.get(k); if (!s) made.set(k, s = SimpleEngine.design(l, p.z, p.shops, p.front)); if (!s.res.fps) continue; sites.set(k, s); look(s); drawSite(B, G, s, hex(zoneColor(p.z))); if (farCity) farCity.plan(k, false); }
-    if (B.n) { const m = new T.Mesh(Kit.geometry(B), kitM); m.geometry.computeBoundingSphere(); m.layers.enable(1); grp.add(m); } if (G.n) { padM.side = T.DoubleSide; const m = new T.Mesh(geo(G), padM); m.frustumCulled = false; grp.add(m); }
-    c.trees = B.trees || []; c.grp = grp; c.fine = c.keys.filter(k => Stage.fineSet.has(k)).join(); nb.add(grp);
+  const same = (a, b) => a && b && (a === b || a.z === b.z && a.shops === b.shops), tileOf = k => Math.floor(k / 100000), toss = g => { if (g) { g.children.forEach(m => m.geometry.dispose()); nb.remove(g); } };
+  const undraw = c => { if (!c.grp) return; toss(c.grp); c.grp = null; c.trees = []; for (const k of c.cur.keys()) { sites.delete(k); if (farCity) farCity.plan(k, true); } };
+  const site = (k, p) => { let m = made.get(k); if (!m || !same(m.p, p)) { const l = lotOf(k); if (!l) return null; made.set(k, m = { p, s: SimpleEngine.design(l, p.z, p.shops, p.front) }); m.s.calm = true; look(m.s); } return m.s; };
+  // The finished meshes for one cell. `from`: what stood there before; sites that differ from it are marked to rise.
+  function make(c, L, from) {
+    kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(), S = [], R = [];
+    for (const [k, p] of L) { const s = site(k, p); if (!s || !s.res.fps) continue; const n = B.n, i = B.i.length; B.flat = null; drawSite(B, G, s, hex(zoneColor(p.z))); S.push([k, s, n, B.n]); if (from && !same(from.get(k), p)) R.push([n, B.n, i, B.i.length, B.flat]); }
+    let rising = null; if (B.n) { const g = Kit.geometry(B), m = new T.Mesh(g, kitM); g.computeBoundingSphere(); m.layers.enable(1); grp.add(m);
+      if (R.length) { const up = new Float32Array(B.n); for (const [n0, n1, i0, i1, flat] of R) { let H = 0; for (let v = n0; v < n1; v++) H = Math.max(H, B.p[v * 3 + 1]); up.fill(H + .4, n0, n1);
+        for (let i = i0; i < i1; i += 3) { const a = B.i[i], b = B.i[i + 1], d = B.i[i + 2]; if (Math.max(B.p[a * 3 + 1], B.p[b * 3 + 1], B.p[d * 3 + 1]) < .5) up[a] = up[b] = up[d] = 0; } for (const [a, b] of flat || []) up.fill(0, a, b); }   // paths, lawns and fences are there from the start
+        g.setAttribute('up', new T.BufferAttribute(up, 1)); rising = m; } }
+    if (B.n) grp.S = S; if (only) mute(grp);
+    if (G.n) { padM.side = T.DoubleSide; const m = new T.Mesh(geo(G), padM); m.frustumCulled = false; grp.add(m); }
+    return { c, L, grp, trees: B.trees || [], S, rising, fine: S.map(a => a[0]).filter(k => Stage.fineSet.has(k)).join() };
   }
+  // Only the chosen sites keep the red tint; the rest show their natural color.
+  function mute(grp) { const g = grp.S && grp.children[0].geometry; if (!g) return; const a = new Float32Array(g.attributes.position.count); if (only) for (const [k, , n0, n1] of grp.S) if (!only.has(k)) a.fill(1, n0, n1); if (g.attributes.off) { g.attributes.off.array.set(a); g.attributes.off.needsUpdate = true; } else g.setAttribute('off', new T.BufferAttribute(a, 1)); }
+  function place(d) { const c = d.c; toss(c.grp); for (const k of c.cur.keys()) { sites.delete(k); siteOf.delete(k); } c.cur = d.L; c.grp = d.grp; c.trees = d.trees; c.fine = d.fine; c.old = false; c.want = null; for (const k of d.L.keys()) siteOf.set(k, k); for (const [k, s] of d.S) sites.set(k, s); nb.add(d.grp); }
+  const drawn = tls => { if (farCity) for (const c of cells.values()) if (c.grp) for (const k of c.cur.keys()) if (!tls || tls.has(tileOf(k))) farCity.plan(k, false); };
+  function boxes(fresh, tls) { if (!farCity) return; const L = []; for (const c of cells.values()) for (const [k, p] of c.cur) if (!tls || tls.has(tileOf(k))) L.push([k, p.b]); farCity.plans(L, fresh, tls); if (only) farCity.only(only); drawn(tls); farCity.showPlans(!peek); }
   const yards = () => { if (N) N.yardTrees(peek ? [] : [...cells.values()].flatMap(c => c.grp ? c.trees : [])); };
-  function boxes() { if (farCity) { farCity.plans([...plan].map(([k, p]) => [k, p.b])); for (const c of cells.values()) if (c.grp) for (const k of c.keys) farCity.plan(k, false); farCity.showPlans(!peek); } }
   const settle = () => { if (N) N.changed(); Look.equip(); Stage.sync(); redraw(); };
+  const waiting = () => [...cells.values()].filter(c => c.want), drop = () => { for (const d of ready) toss(d.grp); ready = []; }, finish = () => { for (const w of waves) for (const m of w.ms) m.material = kitM; waves = []; };
+  const span = () => V.st ? 600 : V.d < 2200 ? Math.min(1500, 500 + V.d * .7) : 0;
+  // nearest first, what is on screen before what is not
+  const rank = L => { const f = focus(), p = new T.Vector3(); for (const c of L) { c.at = Math.hypot(c.x - f[0], c.y - f[1]); p.set(c.x, 0, -c.y).project(cam); c.pr = c.at + (Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.2 && p.z < 1 || c.at < 180 ? 0 : 1e4); } return L.sort((a, b) => a.pr - b.pr); };
+  function send() {   // everything finished so far arrives together
+    const T_ = new Set(), ms = []; for (const d of ready) { for (const L of [d.c.cur, d.L]) for (const k of L.keys()) T_.add(tileOf(k)); place(d); if (d.rising) ms.push(d.rising); } ready = []; sent = performance.now();
+    boxes(null, T_); for (const i of T_) { const t = tiles.get(i); if (t) hideOld(t); } if (farCity) farCity.sync(); yards();
+    if (ms.length && !still) { const lift = { value: 1 }, mat = new T.ShaderMaterial({ extensions: { derivatives: true }, side: kitM.side, uniforms: { ...kitM.uniforms, lift }, vertexShader: kitM.vertexShader, fragmentShader: kitM.fragmentShader }); for (const m of ms) m.material = mat; waves.push({ ms, lift, mat, t: 0, n: 0 }); }
+    settle();
+  }
+  // While something waits: build for a few milliseconds a frame, send it off in small batches.
+  function step(now, mv) {
+    if (peek || !cells.size) return; let W = waiting(); if (!W.length) return; if (mv && ++turn % 4) return; if (!begun) { begun = now; sent = now;
+      // choose the full-depth fronts for the finished scene, so none is redrawn after it has risen
+      const f = focus(), low = V.st ? !(V.st.eye > 260) : V.d < 420; if (low) { const A = new Map(); for (const c of cells.values()) if (Math.hypot(c.x - f[0], c.y - f[1]) < 360) for (const [k, p] of c.want || c.cur) { const s = lotOf(k) && site(k, p); if (s) A.set(k, s); } Stage.fine(A, f, true); } }
+    const has = new Set(ready.map(d => d.c)), t0 = performance.now(); W = rank(W.filter(c => !has.has(c)));
+    for (const c of W) { ready.push(make(c, c.want, c.rise && !still ? c.cur : null)); if (performance.now() - t0 > 12) break; }
+    const left = W.length && ready.length < has.size + W.length; if (!left || now - sent > (sent === begun ? 160 : 420)) { send(); if (!left) begun = 0; } else redraw();
+  }
   const M = {
     V, focus, redraw, tip, lotOf, tiles, go, ground, title, get far() { return farCity; }, get city() { return city; }, origin: () => [X0, Y0], toAdvanced, draw: b => mode(b), get drawing() { return picking; }, view: () => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
-    // Show these buildings and nothing else. Cells whose buildings did not change keep their drawing.
+    // Show these buildings and nothing else. Whatever does not change keeps its drawing and stays still. A newer call drops what an older one had not shown yet.
     show(next, rise) {
-      const old = plan; plan = next; for (const k of [...made.keys()]) { const a = old.get(k), b = next.get(k); if (!a || !b || a !== b && (a.z !== b.z || a.shops !== b.shops)) made.delete(k); } siteOf.clear(); for (const k of next.keys()) siteOf.set(k, k); const by = new Map(); for (const k of next.keys()) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, []).get(q)).push(k); }
-      for (const [q, c] of [...cells]) { const ks = by.get(q); if (ks && ks.length === c.keys.length && ks.every(k => { const a = old.get(k), b = next.get(k); return a && (a === b || a.z === b.z && a.shops === b.shops); })) { by.delete(q); continue; } undraw(c); cells.delete(q); }
-      for (const [q, ks] of by) { const [x, y] = q.split(',').map(Number); cells.set(q, { keys: ks, x: (x + .5) * CW, y: (y + .5) * CW, grp: null, trees: [] }); }
-      boxes(); for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); yards(); if (rise && !still && farCity) { grow0 = performance.now(); farCity.grow.value = .02; } settle();
+      drop(); begun = 0; plan = next; for (const k of [...made.keys()]) if (!next.has(k)) made.delete(k);
+      const by = new Map(), fresh = new Set(), now = [], close = []; for (const [k, p] of next) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, new Map()).get(q)).set(k, p); }
+      for (const q of by.keys()) if (!cells.has(q)) { const [x, y] = q.split(',').map(Number); cells.set(q, { x: (x + .5) * CW, y: (y + .5) * CW, cur: new Map(), want: null, grp: null, trees: [], old: false }); }
+      for (const [q, c] of cells) { const w = by.get(q) || NONE; c.want = null; if (w.size === c.cur.size && [...w].every(([k, p]) => same(c.cur.get(k), p))) { if (w.size) c.cur = w; else cells.delete(q); continue; } c.id = q; (w.size ? close : now).push(c); c.next = w; }
+      let n = 0; const R = peek ? 0 : span(); for (const c of rank(close)) { n += c.next.size; if (c.at < R && n <= 1100 && [...c.next.keys()].every(lotOf)) { c.want = c.next; c.rise = rise; } else now.push(c); }
+      for (const c of now) { undraw(c); for (const k of c.cur.keys()) siteOf.delete(k); for (const [k, p] of c.next) { siteOf.set(k, k); if (!same(c.cur.get(k), p)) fresh.add(k); } c.cur = c.next; if (!c.cur.size) cells.delete(c.id); }
+      if (now.length) { boxes(rise && !still ? fresh : null); for (const t of tiles.values()) hideOld(t); if (farCity) farCity.sync(); if (rise && !still && farCity && fresh.size) { grow0 = performance.now(); farCity.grow.value = .02; } } yards(); settle();
     },
-    // One cell a turn, nearest first, once its map tile is here.
+    // One cell a turn, nearest first, once its map tile is here. For places the camera has just come to; no movement.
     tick() {
-      if (peek || grow0) return; const f = focus(), st = V.st, reach = st ? 600 : V.d < 2200 ? Math.min(1500, 500 + V.d * .7) : 0, near = []; let n = 0;
+      if (peek || begun || waves.length || waiting().length) return; const st = V.st, f = focus(), reach = span(), near = []; let n = 0;
       for (const c of cells.values()) { c.at = Math.hypot(c.x - f[0], c.y - f[1]); if (c.grp && c.at > reach + 450) { undraw(c); later = 1; } else if (c.at < reach) near.push(c); }
-      near.sort((a, b) => a.at - b.at); const t0 = performance.now();
-      for (const c of near) { n += c.keys.length; if (n > 1100) { if (c.grp) { undraw(c); later = 1; } continue; } if (c.grp && !c.old || !c.keys.every(lotOf)) continue; draw(c); later = 1; if (performance.now() - t0 > 14) { redraw(); return; } }
-      if (Stage.fine(sites, f, st ? !(st.eye > 260) : V.d < 420)) for (const c of cells.values()) if (c.grp && c.fine !== c.keys.filter(k => Stage.fineSet.has(k)).join()) { draw(c); later = 1; }
+      near.sort((a, b) => a.at - b.at); const t0 = performance.now(), again = c => { place(make(c, c.cur, null)); for (const k of c.cur.keys()) if (farCity) farCity.plan(k, false); later = 1; };
+      for (const c of near) { n += c.cur.size; if (n > 1100) { if (c.grp) { undraw(c); later = 1; } continue; } if (c.grp && !c.old || ![...c.cur.keys()].every(lotOf)) continue; again(c); if (performance.now() - t0 > 14) { redraw(); return; } }
+      if (Stage.fine(sites, f, st ? !(st.eye > 260) : V.d < 420)) for (const c of cells.values()) if (c.grp && c.fine !== [...c.cur.keys()].filter(k => Stage.fineSet.has(k)).join()) again(c);
       if (later) { later = 0; yards(); for (const t of tiles.values()) hideOld(t); settle(); }
     },
-    busy: () => !!grow0 || !peek && (later > 0 || [...cells.values()].some(c => c.old && c.grp)), count: () => ({ changed: plan.size, drawn: sites.size, cells: cells.size, built: [...cells.values()].filter(c => c.grp).length }),
-    grow(now) { if (!grow0) return; const k = Math.min(1, (now - grow0) / 750), e = 1 - (1 - k) ** 3; if (farCity) farCity.grow.value = Math.max(.02, e); if (k >= 1) { grow0 = 0; } redraw(); },
-    before(b) { if (peek === b) return; peek = b; nb.visible = !b; for (const t of tiles.values()) hideOld(t); if (farCity) { farCity.showPlans(!b); farCity.sync(); } yards(); settle(); },
+    busy: () => !!grow0 || waves.length > 0 || !peek && (waiting().length > 0 || later > 0 || [...cells.values()].some(c => c.old && c.grp)), count: () => ({ changed: plan.size, drawn: sites.size, cells: cells.size, built: [...cells.values()].filter(c => c.grp).length, waiting: waiting().length, rising: waves.length, groups: nb.children.length, shown: siteOf.size }),
+    grow(now, mv) {
+      step(now, mv); if (grow0) { const k = Math.min(1, (now - grow0) / 750); if (farCity) farCity.grow.value = Math.max(.02, 1 - (1 - k) ** 3); if (k >= 1) grow0 = 0; redraw(); }
+      for (const w of [...waves]) { if (!w.t) { if (++w.n > 1) w.t = now; redraw(); continue; } const k = held != null ? held : Math.min(1, (now - w.t) / RISE); w.lift.value = (1 - k) ** 3; if (k >= 1) { for (const m of w.ms) m.material = kitM; w.mat.dispose(); waves.splice(waves.indexOf(w), 1); } redraw(); }
+    },
+    only(set) { only = set; for (const c of cells.values()) if (c.grp) mute(c.grp); if (farCity) farCity.only(set); redraw(); },
+    low: () => waves.some(w => w.lift.value > .3),   // still mostly underground: its shadow waits
+    pose(k) { held = k; redraw(); },   // for tests and pictures: hold the rise at k (0 to 1), or null to let it run
+    before(b) { if (peek === b) return; peek = b; if (b) finish(); nb.visible = !b; for (const t of tiles.values()) hideOld(t); if (farCity) { farCity.showPlans(!b); farCity.sync(); } yards(); settle(); },
     redo() { for (const c of cells.values()) if (c.grp) c.old = true; redraw(); }, farReady() { boxes(); },
     wash(ti, a) { const o = washes.get(ti); if (o) { scene.remove(o); o.geometry.dispose(); washes.delete(ti); } if (!a || !a.length) return; const c = city.tiles[ti], p = new Float32Array(a.length / 2 * 3); for (let i = 0, j = 0; i < a.length; i += 2) { p[j++] = a[i]; p[j++] = 0; p[j++] = -a[i + 1]; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const m = new T.Mesh(g, washM); m.position.set(c[0] * TS - X0, .35, -(c[1] * TS - Y0)); m.renderOrder = 2; m.visible = washOn; scene.add(m); washes.set(ti, m); redraw(); },
     clearWash() { for (const m of washes.values()) { scene.remove(m); m.geometry.dispose(); } washes.clear(); redraw(); }, highlight(v) { washM.visible = v || !washM.quiet; redraw(); },
     // quiet: a light tint for the chosen area while changes are showing. Red is kept for the changes themselves.
     showWash(v, quiet) { washOn = v; washM.quiet = !!quiet; washM.opacity = quiet ? .18 : .34; washM.visible = !quiet || Simple.tint({ st: 1 }) > 0; for (const m of washes.values()) m.visible = v; redraw(); },
-    clear() { for (const c of cells.values()) undraw(c); cells.clear(); made.clear(); plan = new Map(); boxes(); M.clearWash(); yards(); nb.visible = true; peek = false; if (farCity) farCity.grow.value = 1; grow0 = 0; }
+    clear() { drop(); finish(); begun = 0; only = null; for (const c of cells.values()) undraw(c); cells.clear(); made.clear(); plan = new Map(); boxes(); M.clearWash(); yards(); nb.visible = true; peek = false; if (farCity) farCity.grow.value = 1; grow0 = 0; }
   };
   return M;
 })();

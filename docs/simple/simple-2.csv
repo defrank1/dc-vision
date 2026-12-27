@@ -1,0 +1,141 @@
+Station,Scale,Share,Preservation,Lots in area,Eligible,Changed,Net homes
+Georgia Ave-Petworth,Small,Very few,On,4141,2006,100,107
+Georgia Ave-Petworth,Small,A few,On,4141,2006,301,325
+Georgia Ave-Petworth,Small,Some,On,4141,2006,702,748
+Georgia Ave-Petworth,Small,Most,On,4141,2006,1404,1493
+Georgia Ave-Petworth,Small,All,On,4141,2006,2006,2114
+Georgia Ave-Petworth,Moderate,Very few,On,4141,2843,142,385
+Georgia Ave-Petworth,Moderate,A few,On,4141,2843,426,1162
+Georgia Ave-Petworth,Moderate,Some,On,4141,2843,995,2704
+Georgia Ave-Petworth,Moderate,Most,On,4141,2843,1990,5522
+Georgia Ave-Petworth,Moderate,All,On,4141,2843,2843,7839
+Georgia Ave-Petworth,Medium,Very few,On,4141,3026,151,771
+Georgia Ave-Petworth,Medium,A few,On,4141,3026,454,2042
+Georgia Ave-Petworth,Medium,Some,On,4141,3026,1059,4815
+Georgia Ave-Petworth,Medium,Most,On,4141,3026,2118,9720
+Georgia Ave-Petworth,Medium,All,On,4141,3026,3026,13639
+Georgia Ave-Petworth,Large,Very few,On,4141,3041,152,972
+Georgia Ave-Petworth,Large,A few,On,4141,3041,456,2386
+Georgia Ave-Petworth,Large,Some,On,4141,3041,1064,5617
+Georgia Ave-Petworth,Large,Most,On,4141,3041,2129,12048
+Georgia Ave-Petworth,Large,All,On,4141,3041,3041,16634
+Georgia Ave-Petworth,Neighborhood Center,Very few,On,4141,2384,119,472
+Georgia Ave-Petworth,Neighborhood Center,A few,On,4141,2384,358,1441
+Georgia Ave-Petworth,Neighborhood Center,Some,On,4141,2384,834,3342
+Georgia Ave-Petworth,Neighborhood Center,Most,On,4141,2384,1669,6592
+Georgia Ave-Petworth,Neighborhood Center,All,On,4141,2384,2384,9452
+Georgia Ave-Petworth,Urban Center,Very few,On,4141,2440,122,757
+Georgia Ave-Petworth,Urban Center,A few,On,4141,2440,366,2143
+Georgia Ave-Petworth,Urban Center,Some,On,4141,2440,854,4744
+Georgia Ave-Petworth,Urban Center,Most,On,4141,2440,1708,9665
+Georgia Ave-Petworth,Urban Center,All,On,4141,2440,2440,13713
+Georgia Ave-Petworth,Regional Center,Very few,On,4141,2449,122,949
+Georgia Ave-Petworth,Regional Center,A few,On,4141,2449,367,2731
+Georgia Ave-Petworth,Regional Center,Some,On,4141,2449,857,5977
+Georgia Ave-Petworth,Regional Center,Most,On,4141,2449,1714,12218
+Georgia Ave-Petworth,Regional Center,All,On,4141,2449,2449,17770
+Georgia Ave-Petworth,Small,Very few,Off,4141,2013,101,108
+Georgia Ave-Petworth,Small,A few,Off,4141,2013,302,326
+Georgia Ave-Petworth,Small,Some,Off,4141,2013,705,751
+Georgia Ave-Petworth,Small,Most,Off,4141,2013,1409,1498
+Georgia Ave-Petworth,Small,All,Off,4141,2013,2013,2121
+Georgia Ave-Petworth,Moderate,Very few,Off,4141,2857,143,387
+Georgia Ave-Petworth,Moderate,A few,Off,4141,2857,429,1167
+Georgia Ave-Petworth,Moderate,Some,Off,4141,2857,1000,2716
+Georgia Ave-Petworth,Moderate,Most,Off,4141,2857,2000,5546
+Georgia Ave-Petworth,Moderate,All,Off,4141,2857,2857,7870
+Georgia Ave-Petworth,Medium,Very few,Off,4141,3041,152,774
+Georgia Ave-Petworth,Medium,A few,Off,4141,3041,456,1994
+Georgia Ave-Petworth,Medium,Some,Off,4141,3041,1064,4838
+Georgia Ave-Petworth,Medium,Most,Off,4141,3041,2129,9763
+Georgia Ave-Petworth,Medium,All,Off,4141,3041,3041,13742
+Georgia Ave-Petworth,Large,Very few,Off,4141,3056,153,975
+Georgia Ave-Petworth,Large,A few,Off,4141,3056,458,2291
+Georgia Ave-Petworth,Large,Some,Off,4141,3056,1070,5751
+Georgia Ave-Petworth,Large,Most,Off,4141,3056,2139,11940
+Georgia Ave-Petworth,Large,All,Off,4141,3056,3056,16788
+Georgia Ave-Petworth,Neighborhood Center,Very few,Off,4141,2398,120,475
+Georgia Ave-Petworth,Neighborhood Center,A few,Off,4141,2398,360,1450
+Georgia Ave-Petworth,Neighborhood Center,Some,Off,4141,2398,839,3368
+Georgia Ave-Petworth,Neighborhood Center,Most,Off,4141,2398,1679,6641
+Georgia Ave-Petworth,Neighborhood Center,All,Off,4141,2398,2398,9542
+Georgia Ave-Petworth,Urban Center,Very few,Off,4141,2454,123,760
+Georgia Ave-Petworth,Urban Center,A few,Off,4141,2454,368,2152
+Georgia Ave-Petworth,Urban Center,Some,Off,4141,2454,859,4774
+Georgia Ave-Petworth,Urban Center,Most,Off,4141,2454,1718,9722
+Georgia Ave-Petworth,Urban Center,All,Off,4141,2454,2454,13836
+Georgia Ave-Petworth,Regional Center,Very few,Off,4141,2463,123,952
+Georgia Ave-Petworth,Regional Center,A few,Off,4141,2463,369,2740
+Georgia Ave-Petworth,Regional Center,Some,Off,4141,2463,862,6007
+Georgia Ave-Petworth,Regional Center,Most,Off,4141,2463,1724,12275
+Georgia Ave-Petworth,Regional Center,All,Off,4141,2463,2463,17927
+Dupont Circle,Small,Very few,On,2282,14,1,1
+Dupont Circle,Small,A few,On,2282,14,2,2
+Dupont Circle,Small,Some,On,2282,14,5,5
+Dupont Circle,Small,Most,On,2282,14,10,10
+Dupont Circle,Small,All,On,2282,14,14,14
+Dupont Circle,Moderate,Very few,On,2282,16,1,4
+Dupont Circle,Moderate,A few,On,2282,16,2,10
+Dupont Circle,Moderate,Some,On,2282,16,6,23
+Dupont Circle,Moderate,Most,On,2282,16,11,41
+Dupont Circle,Moderate,All,On,2282,16,16,59
+Dupont Circle,Medium,Very few,On,2282,70,4,36
+Dupont Circle,Medium,A few,On,2282,70,11,276
+Dupont Circle,Medium,Some,On,2282,70,25,346
+Dupont Circle,Medium,Most,On,2282,70,49,759
+Dupont Circle,Medium,All,On,2282,70,70,995
+Dupont Circle,Large,Very few,On,2282,101,5,133
+Dupont Circle,Large,A few,On,2282,101,15,688
+Dupont Circle,Large,Some,On,2282,101,35,1137
+Dupont Circle,Large,Most,On,2282,101,71,2995
+Dupont Circle,Large,All,On,2282,101,101,4524
+Dupont Circle,Neighborhood Center,Very few,On,2282,71,4,32
+Dupont Circle,Neighborhood Center,A few,On,2282,71,11,187
+Dupont Circle,Neighborhood Center,Some,On,2282,71,25,272
+Dupont Circle,Neighborhood Center,Most,On,2282,71,50,389
+Dupont Circle,Neighborhood Center,All,On,2282,71,71,516
+Dupont Circle,Urban Center,Very few,On,2282,88,4,61
+Dupont Circle,Urban Center,A few,On,2282,88,13,382
+Dupont Circle,Urban Center,Some,On,2282,88,31,611
+Dupont Circle,Urban Center,Most,On,2282,88,62,1116
+Dupont Circle,Urban Center,All,On,2282,88,88,1459
+Dupont Circle,Regional Center,Very few,On,2282,120,6,259
+Dupont Circle,Regional Center,A few,On,2282,120,18,1027
+Dupont Circle,Regional Center,Some,On,2282,120,42,1873
+Dupont Circle,Regional Center,Most,On,2282,120,84,4691
+Dupont Circle,Regional Center,All,On,2282,120,120,6834
+Dupont Circle,Small,Very few,Off,2282,64,3,3
+Dupont Circle,Small,A few,Off,2282,64,10,12
+Dupont Circle,Small,Some,Off,2282,64,22,26
+Dupont Circle,Small,Most,Off,2282,64,45,49
+Dupont Circle,Small,All,Off,2282,64,64,72
+Dupont Circle,Moderate,Very few,Off,2282,102,5,21
+Dupont Circle,Moderate,A few,Off,2282,102,15,74
+Dupont Circle,Moderate,Some,Off,2282,102,36,160
+Dupont Circle,Moderate,Most,Off,2282,102,71,278
+Dupont Circle,Moderate,All,Off,2282,102,102,377
+Dupont Circle,Medium,Very few,Off,2282,549,27,131
+Dupont Circle,Medium,A few,Off,2282,549,82,570
+Dupont Circle,Medium,Some,Off,2282,549,192,1047
+Dupont Circle,Medium,Most,Off,2282,549,384,2089
+Dupont Circle,Medium,All,Off,2282,549,549,3171
+Dupont Circle,Large,Very few,Off,2282,626,31,234
+Dupont Circle,Large,A few,Off,2282,626,94,1395
+Dupont Circle,Large,Some,Off,2282,626,219,2892
+Dupont Circle,Large,Most,Off,2282,626,438,6038
+Dupont Circle,Large,All,Off,2282,626,626,9357
+Dupont Circle,Neighborhood Center,Very few,Off,2282,532,27,90
+Dupont Circle,Neighborhood Center,A few,Off,2282,532,80,439
+Dupont Circle,Neighborhood Center,Some,Off,2282,532,186,823
+Dupont Circle,Neighborhood Center,Most,Off,2282,532,372,1410
+Dupont Circle,Neighborhood Center,All,Off,2282,532,532,2131
+Dupont Circle,Urban Center,Very few,Off,2282,637,32,188
+Dupont Circle,Urban Center,A few,Off,2282,637,96,837
+Dupont Circle,Urban Center,Some,Off,2282,637,223,1837
+Dupont Circle,Urban Center,Most,Off,2282,637,446,3403
+Dupont Circle,Urban Center,All,Off,2282,637,637,4896
+Dupont Circle,Regional Center,Very few,Off,2282,700,35,346
+Dupont Circle,Regional Center,A few,Off,2282,700,105,1973
+Dupont Circle,Regional Center,Some,Off,2282,700,245,4427
+Dupont Circle,Regional Center,Most,Off,2282,700,490,9332
+Dupont Circle,Regional Center,All,Off,2282,700,700,13722

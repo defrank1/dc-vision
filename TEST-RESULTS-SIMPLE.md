@@ -1,3 +1,19 @@
+# Simple 3: test results, December 27, 2026
+
+Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.
+
+| Check | Result |
+|---|---|
+| `tests/simple/rules.test.js`: the 140 cases, preservation on against off by lot ID in 70 pairs, nine Pennsylvania Ave SE lots, 500 street lots, 1,225 partly protected lots, ordinary vacant infill | PASS |
+| `tests/simple/simple.py`: real clicks, now with no protected lot under Metro, Corridors, Draw and every station; the scale comparison; no stale or doubled buildings after quick changes, Before and Undo | PASS, except one check that compared camera positions to the last decimal. Rounded and run again on its own: PASS |
+| Citywide: every lot at all seven scales against Simple 2 | Only protected or partly protected lots changed |
+| Advanced: zoning, modules, frontages, scenarios, settings, smoke, planning, idle, swap, leaks, toggles, proposals | PASS |
+| `zoning.js` and `plans.js` | Not edited |
+
+One supplied figure was rebaselined: Dupont, Medium alone, preservation off is 187 lots and +1,056 homes, from 188 and +1,062, because public land is left out.
+
+Every station, Medium, Some took 102 s here, the same as Simple 2 (101 s).
+
 # Simple 2: test results, December 27, 2026
 
 Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.

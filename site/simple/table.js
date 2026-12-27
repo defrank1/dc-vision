@@ -33,7 +33,7 @@
     shared: { share: .15, area: 15 },                 // a building this much on a neighbor's lot (share of its outline, and sq m) keeps both lots as they are
     share: 'Some', type: 'medium', miles: .5,
     why: {
-      landmark: 'individual landmark', contributing: 'contributes to a historic district', public: 'park, school, embassy, hospital or other public site', shared: 'building stands on more than one lot', unknown: 'today’s homes are not on record', street: 'no street frontage',
+      landmark: 'individual landmark', park: 'public park or reservation', way: 'median, traffic island, sidewalk or roadway', federal: 'federal land with no building', edge: 'what can be built on is too small once the park or street part is left out', contributing: 'contributes to a historic district', public: 'park, school, embassy, hospital or other public site', shared: 'building stands on more than one lot', unknown: 'today’s homes are not on record', street: 'no street frontage',
       zoned: 'today’s zoning already allows more than this scale', small: 'lot too small or narrow for the forms allowed', shape: 'lot shape does not fit the forms allowed', homes: 'would not add a home', built: 'would lose floor area' },
     far: ['zoned', 'small', 'shape', 'homes', 'built']   // how far a lot got. When several forms fail, the reason shown is the furthest
   };

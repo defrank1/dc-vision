@@ -1,4 +1,4 @@
-REZONE DC, SIMPLE 2 PROTOTYPE
+REZONE DC, SIMPLE 3 PROTOTYPE
 
 This runs on your computer only. The live map has not been changed.
 
@@ -10,19 +10,20 @@ OPEN IT
 5. Go to  http://127.0.0.1:8123/site/index.html
    (If the Terminal window shows a different number after the colon, use that number.)
 
-THE 15-SECOND DEMO
-1. Click "Georgia Ave-Petworth" in the station list, then "Show changes".
-2. Click "Medium", then "Large". Every lot that changed at Medium still changes at Large.
-3. Click "Edit", clear the station and choose "Dupont Circle".
-4. Turn "Respect historic preservation" off, then on again.
-5. Turn "Highlight changes" off to see natural colors. "Hold for before" shows today.
+TRY THIS
+1. Click "Eastern Market", then "Show changes". Turn preservation off and choose "All". Zoom in on Pennsylvania Ave SE: the median and parks stay clear.
+2. Click "Edit", clear the station and choose "Georgia Ave-Petworth" with "Medium" and "Some".
+3. Zoom in close, turn "Highlight changes" off, then click "Large". The finished buildings rise.
+4. Click "Why?", then "Highlight only these".
+5. Click any changed building to see its homes at each scale.
 
 TO STOP
 Click the Terminal window and press Control-C.
 
 MORE
-SIMPLE-2.md                  the rules now, tradeoffs, known failures (read this one)
+SIMPLE-3.md                  what changed, known gaps (read this one)
+SIMPLE-2.md                  the ceiling rule and the shares
 SIMPLE-MODE.md               the first prototype's notes, still right about the files
-Comparisons                  four matched pictures and the before/after CSV
+Comparisons                  pictures and the count table
 TEST-RESULTS-SIMPLE.md       what passed
 site/simple/table.js         the editable table
