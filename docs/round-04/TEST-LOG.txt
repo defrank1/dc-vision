@@ -1,0 +1,32 @@
+Round 4 | 23 December 2026 | Linux, Node 24.24, Playwright Chromium / SwiftShader
+From the full project root after installing dependencies (npm ci for JS,
+Python Playwright + Chromium for browser checks, CHROMIUM overrides executable).
+
+PASS npm test before and after. 136,000 lots in source. Every seventh lot sampled.
+     96,636 designs, 87,342 drawn, 0 crashes. zoning.js unchanged byte for byte.
+PASS node --check on all changed and added application scripts.
+PASS node tests/frontages.test.js. Index across all 100 tiles, then test the pilot
+     with and without enriched profiles. 446 close meshes, finite positions,
+     attributes and valid indices. Both fixture records accepted synthetic edits.
+     Fixed a nonfinite rail when the original generator had no door at 220 8th SE.
+     Eligibility and timing depend on this data version and machine.
+PASS python3 tests/visual.py. Sample, save, import, export, shared reader,
+     story start, Escape, camera restore, matched cut, study PNG export.
+PASS Live map browser checks at 319 18th St NE and 212 8th St SE.
+     Quick street jumps, detail enabled, live PNG export, SIX changes original
+     visibility flag and site count, undo restores visibility, exit, drag, wheel.
+     Baselines used search and Stand on street. Same camera positions for each
+     comparison. Timing and counts of loaded foliage vary across captures.
+     Repeat using python3 tests/frontages.py (writes PNGs in a temporary folder).
+PASS Byte comparison of study/tex/a1.webp, b1.webp against added brick textures,
+     and existing study and site leaf atlases. No external models downloaded.
+Limits: no physical GPU, Mac, phone, public deployment, real photo comparison,
+     independent rights clearance of legacy survey, or citywide rendering test.
+     Checks cannot validate geographic accuracy, visual quality or performance.
+Follow-up: an alternate traversal gave a different yaw at 212 as the tree tiles
+loaded. The two shortcuts now use fixed lateral offsets. A separate browser run
+confirmed 319 then 212 at the reviewed yaw values 0.760843 and 1.226833 rad.
+The general street camera retains its canopy-aware framing. The full sequence
+ran before the shortcut adjustment. The supplied test adds yaw assertions.
+Overlay check: extracted update applied to a clean full project via preview helper.
+Checked the reconstructed file set and file contents against the working copy.

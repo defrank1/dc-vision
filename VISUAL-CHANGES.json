@@ -1,0 +1,606 @@
+{
+  "CLAUDE-HANDOFF.md": {
+    "base": null,
+    "edition": "e2408ae2406ad659fd0fc9e35217bdb365c81f16e8a25f60ba660684eb841dfb"
+  },
+  "README.md": {
+    "base": "07276902de7d94a8e1a3e8cdc2a5bc962f7d460900d61af33a49fee374d27127",
+    "edition": "679788aaf59db3d1987674142b7e219431d500a168da5418522344c6cf71e643"
+  },
+  "START-HERE.md": {
+    "base": null,
+    "edition": "599f8fda8ecbf98665da6e3366328e9da4d19a3d5bc90741f1b465b9f6da0f79"
+  },
+  "Start on Mac.command": {
+    "base": null,
+    "edition": "ffd1a733573028e2575363d5a33494acb7a9901e9feabe7988f62ea67a73395f"
+  },
+  "blk/film.py": {
+    "base": null,
+    "edition": "acba713aba3fa74e24ad84c9bf612599a2fcc30d3d2043bf3a21c60e8fdae8b1"
+  },
+  "blk/shot.py": {
+    "base": "e4b68fd96c2c84d8052703579ffccd0f20083e1596800dccd95ca4fdde9cab39",
+    "edition": "11511b50421d873c453b4773152d8456ead2fcbf3a1b9b002ba0d91d4573b649"
+  },
+  "covers/city.png": {
+    "base": null,
+    "edition": "0a81b6e0403bd8a4d49509de41cda2272ff89fd975f925888dc98ddf8b56d97b"
+  },
+  "covers/court.jpg": {
+    "base": null,
+    "edition": "8e75717a0de7dfd0b54bfe6337e87cb270bab685802b5716c21681e5c8927c03"
+  },
+  "index.html": {
+    "base": null,
+    "edition": "9f23e7d825ea39ab7894377c9b0b9496ed60c24409325c705e642da55d699dfc"
+  },
+  "rebuild-canopy.py": {
+    "base": null,
+    "edition": "d595e07eb1e6ac14a28b74c2c66c9ac032029c418d99cc18db33d4fef02c53c0"
+  },
+  "rebuild-trees.py": {
+    "base": null,
+    "edition": "5a45156e55412d8b1a26eef42c7cf6ccd885f22341f682166add214b8b6147df"
+  },
+  "site/app.js": {
+    "base": "6a3172e4bc6e8035971362bd4f6700b71b42a7ba8540741e15b5b275c52cc1b4",
+    "edition": "e3192a1a3a38aeccf9a4ff99665d3b28e94fb24ea6ab30d7c188fe1f980084c2"
+  },
+  "site/buildings.js": {
+    "base": "036669db9f3b9ab2e86192391aca1b047cdfc9db27606f6adb62eb76f2707253",
+    "edition": "276338f7767207eb51fac52419f08e0dedb1576d9176617f6b866cd83e5de1a9"
+  },
+  "site/canopy.js": {
+    "base": null,
+    "edition": "e2fadbe21bfb4e4fbd0857b1bbc98dca6d19e64446f6d5920f58ac0c5c9f130e"
+  },
+  "site/canopy/260_92.bin": {
+    "base": null,
+    "edition": "ce58cfdc01d0cc8b0e3c7c272fbbc4c5e4638628efc580dab0234f6ab799dede"
+  },
+  "site/canopy/260_93.bin": {
+    "base": null,
+    "edition": "36af733ee1942a3504cc757fb1f010f8a82d8a754adfc26a791983f597e3828b"
+  },
+  "site/canopy/260_94.bin": {
+    "base": null,
+    "edition": "fc3f87b1832ee84db37f117f8f60f7afb96e186184354927d4e37a4693d25f86"
+  },
+  "site/canopy/260_95.bin": {
+    "base": null,
+    "edition": "d0f9eeacf6279694a6c402126039ab553be076d41c6f4300f230b8995347d544"
+  },
+  "site/canopy/261_91.bin": {
+    "base": null,
+    "edition": "39ac9972d79069e58b04c592039813ad10f9d32bc52196f203c36bd27c59861c"
+  },
+  "site/canopy/261_92.bin": {
+    "base": null,
+    "edition": "0c4e494db6285736311cb1162e15923601dc63356d8055ce5b4dd11737eedc58"
+  },
+  "site/canopy/261_93.bin": {
+    "base": null,
+    "edition": "2721856424be6a2195d56e3e8b49ed5ec25e1dc4db978f1152630f9ef7b7b650"
+  },
+  "site/canopy/261_94.bin": {
+    "base": null,
+    "edition": "2d49f2df44c565455a78b117ff7fe930f6cac12b97f25f8092f7703adb4fa57f"
+  },
+  "site/canopy/261_95.bin": {
+    "base": null,
+    "edition": "bd322e72cb0a6439795ef3de0c5c7658f1565fd210e65e27d7d41bb53a92a8bb"
+  },
+  "site/canopy/261_96.bin": {
+    "base": null,
+    "edition": "ccc70fb4bed3042a57913169f8bd1a062012755ceb8d7442a3eba2a75ac5c7a7"
+  },
+  "site/canopy/262_91.bin": {
+    "base": null,
+    "edition": "49aee52e7e177659c17307e053d2bbc4a93a553ac3507e653aa4a3adc4836375"
+  },
+  "site/canopy/262_92.bin": {
+    "base": null,
+    "edition": "d4279ef88d42abfa8e7a2ac677ab183fde4f2965aa2d9b52ee49fe95696f5eb6"
+  },
+  "site/canopy/262_93.bin": {
+    "base": null,
+    "edition": "b8ff31312c12c5c6c1b3d896dd90c1ab159c6f80f3d8a9a0bb46f15ecf16892e"
+  },
+  "site/canopy/262_94.bin": {
+    "base": null,
+    "edition": "dd5683f9334aadbca0a12b02e444ba84b378300d256ba40a9fcd820475b74702"
+  },
+  "site/canopy/262_95.bin": {
+    "base": null,
+    "edition": "585f9a8c6e38d839f570e5be1f3136d0f57cef6d30f6de40c57635d81139f33c"
+  },
+  "site/canopy/262_96.bin": {
+    "base": null,
+    "edition": "463aa308d3d0a16c1065d91b5371eea2a1054db7f38592f0850ca6587e7bd4ff"
+  },
+  "site/canopy/262_97.bin": {
+    "base": null,
+    "edition": "b5afaf5252d6bea0b36dc65f6b21ecd6e777a7abbfac68d9dd2657a1b25ab112"
+  },
+  "site/canopy/263_89.bin": {
+    "base": null,
+    "edition": "3ed4b535e92d99a5bddb409f6ac4f9b8427ab6e585d7eb5875e9cb1f77a47b01"
+  },
+  "site/canopy/263_90.bin": {
+    "base": null,
+    "edition": "85be14281b2d0768672932d45698f3c9cc1aa0ef07c9705b61017ce19e839350"
+  },
+  "site/canopy/263_91.bin": {
+    "base": null,
+    "edition": "a3d9b945e056da567042f3c230b298eb81aee70d7939f057dc1b3551e2f02d81"
+  },
+  "site/canopy/263_92.bin": {
+    "base": null,
+    "edition": "eb05c5d84bbdac7c97b23294147780cc0ffca02a5c0ee19e4d22c648e2b0f749"
+  },
+  "site/canopy/263_93.bin": {
+    "base": null,
+    "edition": "e8e2fdc26848a8220450b54d0e67bcc51c8cb0fdd28c3d787f4e7eeb95aca770"
+  },
+  "site/canopy/263_94.bin": {
+    "base": null,
+    "edition": "8e2a26314f75f78c692b98caffee286fd1e6da4caa8d787eb38c881b18381fdc"
+  },
+  "site/canopy/263_95.bin": {
+    "base": null,
+    "edition": "87c4d6d559c56b93268cbdc3d532461baaece8472c2d2839bedb117c210e0180"
+  },
+  "site/canopy/263_96.bin": {
+    "base": null,
+    "edition": "12cbbc4b47becdaacc32a1cdac4db039e3f3757911cf226cfa60bd834ca19048"
+  },
+  "site/canopy/263_97.bin": {
+    "base": null,
+    "edition": "9e1f4b4f9e27f68dec8973040f52e0635233bbbf32805247f30e2bf741ad78fd"
+  },
+  "site/canopy/263_98.bin": {
+    "base": null,
+    "edition": "e06fce19238ddc2a56dcba1b43862aff94e7eb5ba059ad65eef7572cc3b89a7d"
+  },
+  "site/canopy/264_84.bin": {
+    "base": null,
+    "edition": "34e599d283fa8f590a79be5f18cfcbb18caef193ca429963f325315e388049ab"
+  },
+  "site/canopy/264_87.bin": {
+    "base": null,
+    "edition": "ac624a7665dcd522f919374d634d8b4c614d74b1f406eb934adf1b3788681c3d"
+  },
+  "site/canopy/264_89.bin": {
+    "base": null,
+    "edition": "453bf7ed08e0ca824b30ff9b5aa3fa8493b7e945c864664f0d410ab0690d1511"
+  },
+  "site/canopy/264_90.bin": {
+    "base": null,
+    "edition": "d75ad33f89906656d91d2cdc4347fdaefa1f5f4b7b893c059cd08663a690b7c0"
+  },
+  "site/canopy/264_91.bin": {
+    "base": null,
+    "edition": "acc2eb2355159bf3cd81a342efcf0268f68e7dcfecfa87078fe422490d873461"
+  },
+  "site/canopy/264_92.bin": {
+    "base": null,
+    "edition": "9d80db9a8b3fdb4acc7dfc05a650bce99906acbd2c274ea72d2f633133b31452"
+  },
+  "site/canopy/264_93.bin": {
+    "base": null,
+    "edition": "58741926d56386c72e01395cb13d8b6d98a6d87cba123dff53e1f4c7dd4e2cbf"
+  },
+  "site/canopy/264_94.bin": {
+    "base": null,
+    "edition": "9ed0c3c78957a15c71f673657b38e526d4bc6c023bebd1dad0662e45e44b85b7"
+  },
+  "site/canopy/264_95.bin": {
+    "base": null,
+    "edition": "c413ac958667f5f30493bffa6e8139716e600b046b107126580429b5497ea48d"
+  },
+  "site/canopy/264_96.bin": {
+    "base": null,
+    "edition": "6660f78f782420cbe0afa7fcbe19fc2bbe5037057d1c216b1fa9b27ecc3c4ee6"
+  },
+  "site/canopy/264_97.bin": {
+    "base": null,
+    "edition": "3665cc8bc714a79263470d18bf4fbdd347317f75c0cfef7e6b5379505eb6e369"
+  },
+  "site/canopy/264_98.bin": {
+    "base": null,
+    "edition": "1ea76bead53517cb602edf397ce5cead69b7cfa18b846aa9874a3dee94efabe0"
+  },
+  "site/canopy/265_84.bin": {
+    "base": null,
+    "edition": "40a6532a305cdaff626cab4a868f2daa1ffc3385c912030b4faae5b52d93f1c3"
+  },
+  "site/canopy/265_85.bin": {
+    "base": null,
+    "edition": "46ea8756d20f6dab320105c0b6a83336f72223cb274e929fe3ed94d434af4424"
+  },
+  "site/canopy/265_86.bin": {
+    "base": null,
+    "edition": "1fa76a1fe26387b9911e871d8d1e24969505915cc684ecbe08b07449430a5e0f"
+  },
+  "site/canopy/265_87.bin": {
+    "base": null,
+    "edition": "4486ff82a1d64d53e634e8097b8b3227135231ad5d951ce8c0a1302ef5d1e875"
+  },
+  "site/canopy/265_88.bin": {
+    "base": null,
+    "edition": "b18e2782c5158fef40a8c404b537fbd1831c629e509e75037ef75adacfa4387b"
+  },
+  "site/canopy/265_89.bin": {
+    "base": null,
+    "edition": "d7099762e99650b956d9e893ef07f59379eef1f6aa3c95653543c9b2b8bfc4ba"
+  },
+  "site/canopy/265_90.bin": {
+    "base": null,
+    "edition": "dc4ab30841eecc09dc64c0803865c2ce0c9c5c793001e11695334214713bf6a0"
+  },
+  "site/canopy/265_91.bin": {
+    "base": null,
+    "edition": "c92b1650a4e8a2f13d2ceb4ac914cca6074a6af961679e2ea96d9ed23f997fd8"
+  },
+  "site/canopy/265_92.bin": {
+    "base": null,
+    "edition": "37cfc0a3ba1ab67d846e784dc068b86626b7d3c718df1c6177260f934deb220c"
+  },
+  "site/canopy/265_93.bin": {
+    "base": null,
+    "edition": "261ec66b67d93f4a923588cbb7e418627061fdc640b5be21e733498659f72bb9"
+  },
+  "site/canopy/265_94.bin": {
+    "base": null,
+    "edition": "74005bf9877b0bf53295c62cb68d5105566013527222638a646f18e45d0ad065"
+  },
+  "site/canopy/265_95.bin": {
+    "base": null,
+    "edition": "4741a94fe02f535e6ad41b0035920a54a532604308e277ac161a932df41d60ec"
+  },
+  "site/canopy/265_96.bin": {
+    "base": null,
+    "edition": "db756f0dcaedcdea01f3ecebfc3c44eb783797fbc3dd6d8297096a7a7fb6ceec"
+  },
+  "site/canopy/265_97.bin": {
+    "base": null,
+    "edition": "778a5206d3090bb2daf7dd938563c4b5f8dd2ea1a4920e12d359b2e671d6b9fb"
+  },
+  "site/canopy/266_85.bin": {
+    "base": null,
+    "edition": "811bad3b4a30921328e3bb102d0ad262faa72d1aa0f469d82dc13d9e2531ee8b"
+  },
+  "site/canopy/266_86.bin": {
+    "base": null,
+    "edition": "5bfdcea02485a9bef3010949641a199a30f9d1269d62ef0ecf85c6986a0606eb"
+  },
+  "site/canopy/266_87.bin": {
+    "base": null,
+    "edition": "e7f2b716ef45ad30aba982a101a348f9e119dcaf854904a61f8be0184fa9af61"
+  },
+  "site/canopy/266_88.bin": {
+    "base": null,
+    "edition": "83bbd4a9a7b2154ef81982a43a71387c4d7c4c70136ff07beee7db3265ac9e94"
+  },
+  "site/canopy/266_89.bin": {
+    "base": null,
+    "edition": "79b0e2dc25b18f550ec58dc461ec4f81e6b98b7e1b2887b6919b493b21306849"
+  },
+  "site/canopy/266_90.bin": {
+    "base": null,
+    "edition": "6b0a5217afaf794e7b982394de56839a9e14ff4a3fc763ed913dddd68f4265ca"
+  },
+  "site/canopy/266_91.bin": {
+    "base": null,
+    "edition": "b0bb7533464de2e10603ddd6fbf83bf3c23ae6bd63a4dc98dd546ffded084d34"
+  },
+  "site/canopy/266_92.bin": {
+    "base": null,
+    "edition": "fa50e0b58958db8de271ae365eb4f6874557ecfc70e210f497e19a9956506380"
+  },
+  "site/canopy/266_93.bin": {
+    "base": null,
+    "edition": "93bc29a14c7bf8d24947fdeee949a4d0e65ed2c3316dd0bd6b3ec49cc833952c"
+  },
+  "site/canopy/266_94.bin": {
+    "base": null,
+    "edition": "5b6394c2e7d0951fdd0a5c10e02e05829676fe5a6a7c08639c6f7b181b1b35a0"
+  },
+  "site/canopy/266_95.bin": {
+    "base": null,
+    "edition": "221771207050c48de66e6530e2ceade9608051b630491686c1bf40214ff3eb11"
+  },
+  "site/canopy/266_96.bin": {
+    "base": null,
+    "edition": "24c4644f996f615396980004dfba226e361e26c09425a8ba8da86acae960eb32"
+  },
+  "site/canopy/267_85.bin": {
+    "base": null,
+    "edition": "cb4a89a913988b2ea88970abed898760da9c974920368587f918d16bd6c80f16"
+  },
+  "site/canopy/267_86.bin": {
+    "base": null,
+    "edition": "835ba918a062e0d86169fe6cd6b54d0cf1ac3c37b1accae433859d9973375649"
+  },
+  "site/canopy/267_87.bin": {
+    "base": null,
+    "edition": "5d7a61f50263e0eb5379fe23625e2b0da0beb50b75d6a449a3ec801b84d08027"
+  },
+  "site/canopy/267_88.bin": {
+    "base": null,
+    "edition": "88ab36571c3e9331e00f47bf16840b462c82206d4850f1ef5fe20a8dfee545a8"
+  },
+  "site/canopy/267_89.bin": {
+    "base": null,
+    "edition": "615924d9b44dde323eb09f1ae1c9e22ea69788de1baa3135347c5b410b1430b9"
+  },
+  "site/canopy/267_90.bin": {
+    "base": null,
+    "edition": "49111f55f6fbd95151bab498b401fdc70c27c4ca7ae12d00076617324246b105"
+  },
+  "site/canopy/267_91.bin": {
+    "base": null,
+    "edition": "cc9773ab30b4945cd2344a1565d0d6745a5b7a164dc8e21d9be0ef59f8995c94"
+  },
+  "site/canopy/267_92.bin": {
+    "base": null,
+    "edition": "00d657667b0e3b94f750e9933da3cc6b468a9008cfb95d8db9d3e0afe937f255"
+  },
+  "site/canopy/267_93.bin": {
+    "base": null,
+    "edition": "57c75f997b16bd2ba8f68bb5f2eb30c18dbaa3af2ea6260c8c3d8847330773c7"
+  },
+  "site/canopy/267_94.bin": {
+    "base": null,
+    "edition": "3eabb879816fa40cd972ad89f3e819c17443aa87761d6a09c7b71cf2457fed53"
+  },
+  "site/canopy/267_95.bin": {
+    "base": null,
+    "edition": "7fb07b4945f828796931a4b63a51821ad19af9a44e6a45adb33f088d63bae3d9"
+  },
+  "site/canopy/268_86.bin": {
+    "base": null,
+    "edition": "b9492dd7a8ee8874d30df209b94604b5903f2550ac5b7fe5eed9847d49ad15e3"
+  },
+  "site/canopy/268_87.bin": {
+    "base": null,
+    "edition": "308acab3d937a3dcc1fe8e1e59f4802e6bbb68a4a0b39b5210911e52c252b102"
+  },
+  "site/canopy/268_88.bin": {
+    "base": null,
+    "edition": "169733f0a36927855415263337f3585783ace419a7075dd193b2d34334ffaf78"
+  },
+  "site/canopy/268_89.bin": {
+    "base": null,
+    "edition": "de40647137002c6b57b1ddf9f0abf11eab32f6d5407a1fb7a38cc67175012338"
+  },
+  "site/canopy/268_90.bin": {
+    "base": null,
+    "edition": "0e9243d7a17894be480828fda95a0aacd6fcc87911e7f3dda01b0c6cb80fc14f"
+  },
+  "site/canopy/268_91.bin": {
+    "base": null,
+    "edition": "9775a86a23c1fb8a30c021b4f146e112395df53ba17718c4b008b92273508e47"
+  },
+  "site/canopy/268_92.bin": {
+    "base": null,
+    "edition": "5aa92cc8e3c5dd1f401854d1531f8730ef653bf0ae78b6c628a65c5b8c29d913"
+  },
+  "site/canopy/268_93.bin": {
+    "base": null,
+    "edition": "9e64ce9e92afdf8532625199bae5ad18952e7375df36e2d2157dc5afdf53e4e2"
+  },
+  "site/canopy/268_94.bin": {
+    "base": null,
+    "edition": "9dfcc18fe83c665509e06f2cd67879c6065f295fd2751ccdc6189223cddda20c"
+  },
+  "site/canopy/269_87.bin": {
+    "base": null,
+    "edition": "ef740486c711fb46279025e8144847367e14ecd6b9f2d424e3d086c4531f8e53"
+  },
+  "site/canopy/269_88.bin": {
+    "base": null,
+    "edition": "7aad551f9b43e642ec7e135ae9dc8481b1acebf72b9ed91c2848f8d40148a95c"
+  },
+  "site/canopy/269_89.bin": {
+    "base": null,
+    "edition": "c6ffaa2aee6c115bf288f1973b12b450716258da412f28c12eb1d5ba98c0e70d"
+  },
+  "site/canopy/269_90.bin": {
+    "base": null,
+    "edition": "a59cb7bee8242f9d1676b6dc17917ce903b1a167afef2cd2b22ba62b03453ba4"
+  },
+  "site/canopy/269_91.bin": {
+    "base": null,
+    "edition": "19a073eb75398eae5ab7a796aede6b10672846a9b90d024ec646bd3f22358d60"
+  },
+  "site/canopy/269_92.bin": {
+    "base": null,
+    "edition": "17f53a4f2e6802dfa7ac875d3eb352790d8c2732e779a962af91a9ba03566bbe"
+  },
+  "site/canopy/269_93.bin": {
+    "base": null,
+    "edition": "1cb2a0c63896f14d4cdff43cc7c93f2740fed62cc9342fa2ea05921177dcbbea"
+  },
+  "site/canopy/270_88.bin": {
+    "base": null,
+    "edition": "91fe454dc9738dea7eb33b73cc795d74b818762a9fef5e08631b94e317427f97"
+  },
+  "site/canopy/270_89.bin": {
+    "base": null,
+    "edition": "697c40cc64f2821454a8ce183095ca67c32491777caabe3a29624a39d87afb14"
+  },
+  "site/canopy/270_90.bin": {
+    "base": null,
+    "edition": "fe859410c665792c48f1eca555b896be180cc4e512184e42b81131c8045135d6"
+  },
+  "site/canopy/270_91.bin": {
+    "base": null,
+    "edition": "202a395bac570594a5ea17fd5ba3fb064b82c918690025876cda073e1f9de3f7"
+  },
+  "site/canopy/270_92.bin": {
+    "base": null,
+    "edition": "111c3f1edcbfccea6e8925779df73bf8a24bdf88793acb1ab1749e784b5aab72"
+  },
+  "site/canopy/271_89.bin": {
+    "base": null,
+    "edition": "e2a4819009a57928a8c35f0ae96123c52e79922c258a6af684c9ef38bba47b77"
+  },
+  "site/canopy/271_90.bin": {
+    "base": null,
+    "edition": "8fa7dbf3e541ff0adb51f80696903c1e1d46c6cba87cdc6a95c7bc9942a82bf6"
+  },
+  "site/canopy/271_91.bin": {
+    "base": null,
+    "edition": "3b3ec692fb823fb3eb9d8ce433c472537882510167998355823e480f954a7287"
+  },
+  "site/facades.html": {
+    "base": null,
+    "edition": "cd07fe2b5463d3cbfe965d4d3a08ff0719ca6d5147ffb14b198e79631e656d70"
+  },
+  "site/facades.js": {
+    "base": null,
+    "edition": "bdd375b8dcb02fcf8dbc154acc3889c21e22752c050432bd5b322b11a391a071"
+  },
+  "site/facades.json": {
+    "base": null,
+    "edition": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "site/index.html": {
+    "base": "44d8ea55caf93a0b38aec34769eea2ae9473db83ccb0bccaa4ea58b11d1e272e",
+    "edition": "0d2149d0f861f0ad135ecdb1e6b6fd566b0a643dce36d24ca9cf56de0af4e082"
+  },
+  "site/leaf.webp": {
+    "base": null,
+    "edition": "3cb9fff2e3be0a3a7de6daaf7a052583cc6e5f201a647b3840426b6d8f3f3e21"
+  },
+  "site/near.js": {
+    "base": "63ebb17becf8c828bfdbc8919b73931220719edc967ecc035061159ce97992ec",
+    "edition": "84a7e36bf360d3a9d653a124cdd09793eac8a15b4319e41723ecfa0c97af8c82"
+  },
+  "site/notebook.js": {
+    "base": null,
+    "edition": "43f27dde055c7f81b99822ccf10374a2a40d71d9e4c3d4d56ce510dd895a3344"
+  },
+  "site/sky.jpg": {
+    "base": null,
+    "edition": "be23d513eca1619000559b80239e0bb907eb0e3f049827ac5c9dcbaf2e1d5b7a"
+  },
+  "site/tree-models.js": {
+    "base": null,
+    "edition": "9f856b33f899e8bfb4146f1e788c0f70a8bbb860a9852d026ffa49c1c143cc44"
+  },
+  "site/vendor/LICENSE-clipper.txt": {
+    "base": null,
+    "edition": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+  },
+  "site/vendor/LICENSE-three.txt": {
+    "base": null,
+    "edition": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+  },
+  "site/vendor/clipper.js": {
+    "base": null,
+    "edition": "a650c6946682edc1a64016f6553eeb5c32ce45eb7ca0ad5d8221961af011d97c"
+  },
+  "site/vendor/three.min.js": {
+    "base": null,
+    "edition": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+  },
+  "start.py": {
+    "base": null,
+    "edition": "bb991c59c60b9a45a7cbf27eb7ff527c691e8452a41074473c9aedb06fa84332"
+  },
+  "study/facades.js": {
+    "base": null,
+    "edition": "bdd375b8dcb02fcf8dbc154acc3889c21e22752c050432bd5b322b11a391a071"
+  },
+  "study/facades.json": {
+    "base": null,
+    "edition": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "study/houses.js": {
+    "base": "8f0de8749b951b2312b46c88db6459d7ce78fb0a266186b1f6306cbd735a6de0",
+    "edition": "b8de6a23a09bbab27df8d7b8da68707ef4da46396f1250e4d3e11f4c98a5b0db"
+  },
+  "study/index.html": {
+    "base": "a3e32eb7397764017b8462b42b5be59a903941c5cba1b6837c47fd3ecb7b2124",
+    "edition": "10d3f566dcf61b0890fcf02161f5daa599641fa7bdf84fcfb84ea16a5f271ac8"
+  },
+  "study/life.js": {
+    "base": null,
+    "edition": "d7ce1ee3e6fadc80c905bf41909c26c1a68a3ee53aabf6dee3f49c288889f5ff"
+  },
+  "study/main.js": {
+    "base": "9e816e55e14423fbf80b0c59590ee268e9a9011119cfed1a8184096c930b8ff5",
+    "edition": "e1e8050245b664625588adb4f86f451c027c9eac3ceb310f10c439e4f77e57c3"
+  },
+  "study/materials.js": {
+    "base": "bf96d82f3ed5f73bc83348ab97ff5d530505d54fd179638e2edad7e17fca4b49",
+    "edition": "a6216751f7440ffbce8642b7191bb4d6dce9bfe167c268a68e9621e6d73333ab"
+  },
+  "study/story.js": {
+    "base": null,
+    "edition": "2d33b340859df2861268baa23f0d9b91957f9323176441a179ecf31203bb8250"
+  },
+  "study/style.css": {
+    "base": "d470903d2f3ed0276f54d89417955e59453aa0cc8cf8a107da0cae757775a82a",
+    "edition": "352b73860c1e672580dd6e79cdc203220ff1d58a273254c5b82d157a3531c39e"
+  },
+  "study/vendor/LICENSE-n8ao.txt": {
+    "base": null,
+    "edition": "6d489af6292662d9e36d34ce49423784984a5f6e41d7b58f49b01264df59fa03"
+  },
+  "study/vendor/LICENSE-three.txt": {
+    "base": null,
+    "edition": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+  },
+  "study/vendor/N8AO.js": {
+    "base": null,
+    "edition": "41e01215d64c61257e373336705e2d78b9277f3652b7896d1b8382e856f38b66"
+  },
+  "study/vendor/loaders/RGBELoader.js": {
+    "base": null,
+    "edition": "f0e87d0008d9484d31358b32befd1bf80e4301f77573cc9a7cf7d871cc3f64b4"
+  },
+  "study/vendor/postprocessing/EffectComposer.js": {
+    "base": null,
+    "edition": "d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669"
+  },
+  "study/vendor/postprocessing/MaskPass.js": {
+    "base": null,
+    "edition": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f"
+  },
+  "study/vendor/postprocessing/OutputPass.js": {
+    "base": null,
+    "edition": "32f879d2179087676631c799857a885586b3cdd13b9731bd3b13f06428bd58b7"
+  },
+  "study/vendor/postprocessing/Pass.js": {
+    "base": null,
+    "edition": "b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92"
+  },
+  "study/vendor/postprocessing/RenderPass.js": {
+    "base": null,
+    "edition": "6c9b8a539ea16e898f65e4760f14937ef9ea94043bd9842c141e0301f41903e8"
+  },
+  "study/vendor/postprocessing/ShaderPass.js": {
+    "base": null,
+    "edition": "3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781"
+  },
+  "study/vendor/shaders/CopyShader.js": {
+    "base": null,
+    "edition": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d"
+  },
+  "study/vendor/shaders/OutputShader.js": {
+    "base": null,
+    "edition": "4944cecd49c0d4d1520a4d927bde8a590fd43f041ee913252b9451855a01d0f0"
+  },
+  "study/vendor/three.module.min.js": {
+    "base": null,
+    "edition": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+  },
+  "tests/visual.py": {
+    "base": null,
+    "edition": "8b8a6c9f55bc6d24769a8b247c6316940ed7931e2b63c949a239d52234aa2581"
+  }
+}

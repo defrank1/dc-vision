@@ -1,0 +1,40 @@
+Files that differ from Round 7E. A = added, M = changed, D = removed, R = renamed.
+
+D	site/look/roof-*.webp (8 test roof pictures, no stated license)
+M	.gitignore
+M	README.md
+A	ROLLBACK.txt
+A	ROUND-07F.md
+M	docs/DATA_AND_LICENSES.md
+A	docs/round-07f/CONTRACT.md
+A	docs/round-07f/aerial.md
+A	docs/round-07f/coverage.csv
+A	docs/round-07f/marks.md
+A	docs/round-07f/sources.md
+M	site/app.js
+M	site/buildings.js
+M	site/close-panel.js
+M	site/compare.js
+M	site/index.html
+M	site/look/roof-pilots.json
+M	site/near.js
+M	site/stage.js
+M	site/street/front.js
+A	site/street/marks.bin
+A	site/street/marks.js
+M	site/street/street.js
+M	site/street/yard.js
+M	tests/round7d/compare.py
+M	tests/round7d/lib.py
+M	tests/round7e/off.py
+A	tests/round7f/cams.json
+A	tests/round7f/make_cams.py
+A	tests/round7f/marks.py
+A	tests/round7f/proposals.test.js
+A	tools/marks_aerial.py
+A	tools/marks_build.js
+A	tools/marks_geo.js
+A	tools/marks_records.py
+A	tools/marks_rules.js
+A	tools/marks_score.js
+A	tools/marks_survey.js

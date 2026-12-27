@@ -1,0 +1,3 @@
+// Lists every eligible home frontage with a street address, in a fixed order, for tests/round7e/draw_unseen.py. Prints one line each: kind|address|x|y (EPSG:26985).
+const { tile, city, TS, X, Front } = require('./street_lib.js');
+for (let ti = 0; ti < city.tiles.length; ti++) { const t = tile(ti), x = X(new Map([[ti, t]])); for (let i = 0; i < t.b.length; i++) { let r = null; try { r = Front.read(t, i, x); } catch (e) { continue; } if (!r || r.only || r.kind === 'shop' || r.kind === 'other') continue; const l = t.lots[r.lot]; if (!l || !l.adr) continue; console.log([r.kind, l.adr, r.o[0].toFixed(1), r.o[1].toFixed(1)].join('|')); } }

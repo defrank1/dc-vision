@@ -1,0 +1,272 @@
+[
+ {
+  "name": "w1_porchrow",
+  "adr": "1727 LAMONT STREET NW",
+  "ward": 1,
+  "zone": "RF-1",
+  "year": 1912,
+  "use": "Residential-Single Family (Row",
+  "streets": 1,
+  "street": {
+   "x": 396494.0,
+   "y": 140403.54,
+   "yaw": 1.111,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 1.5708,
+  "low": {
+   "x": 396503.0,
+   "y": 140410.5,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 0.45
+  }
+ },
+ {
+  "name": "w2_zerosetback",
+  "adr": "3313 O STREET NW",
+  "ward": 2,
+  "zone": "R-3/GT",
+  "year": 1900,
+  "use": "Residential-Single Family (Row",
+  "streets": 1,
+  "street": {
+   "x": 394214.67,
+   "y": 137779.28,
+   "yaw": 1.092,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 1.5524,
+  "low": {
+   "x": 394223.7,
+   "y": 137780.7,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 0.432
+  }
+ },
+ {
+  "name": "w3_detached",
+  "adr": "3414 NEWARK STREET NW",
+  "ward": 3,
+  "zone": "R-1B",
+  "year": 1910,
+  "use": "Residential-Single Family (Det",
+  "streets": 1,
+  "street": {
+   "x": 394173.05,
+   "y": 140743.58,
+   "yaw": -2.031,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": -1.5708,
+  "low": {
+   "x": 394164.1,
+   "y": 140737.6,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": -2.692
+  }
+ },
+ {
+  "name": "w4_porchrow",
+  "adr": "4818 5TH STREET NW",
+  "ward": 4,
+  "zone": "R-3",
+  "year": 1925,
+  "use": "Residential-Single Family (Row",
+  "streets": 1,
+  "street": {
+   "x": 398299.25,
+   "y": 142343.33,
+   "yaw": -0.509,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": -0.0491,
+  "low": {
+   "x": 398291.2,
+   "y": 142352.0,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": -1.17
+  }
+ },
+ {
+  "name": "w4_detached",
+  "adr": "1325 HEMLOCK STREET NW",
+  "ward": 4,
+  "zone": "R-1B",
+  "year": 1928,
+  "use": "Residential-Single Family (Det",
+  "streets": 1,
+  "street": {
+   "x": 397222.75,
+   "y": 145943.1,
+   "yaw": 1.111,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 1.5708,
+  "low": {
+   "x": 397231.8,
+   "y": 145944.7,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 0.45
+  }
+ },
+ {
+  "name": "w5_raisedrow",
+  "adr": "1710 1ST STREET NW",
+  "ward": 5,
+  "zone": "RF-1",
+  "year": 1895,
+  "use": "Residential-Conversion (2 Unit",
+  "streets": 1,
+  "street": {
+   "x": 398937.93,
+   "y": 138339.75,
+   "yaw": -0.46,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 0.0,
+  "low": {
+   "x": 398931.6,
+   "y": 138348.8,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": -1.121
+  }
+ },
+ {
+  "name": "w6_row",
+  "adr": "612 A STREET NE",
+  "ward": 6,
+  "zone": "RF-1",
+  "year": 1900,
+  "use": "Residential-Single Family (Row",
+  "streets": 1,
+  "street": {
+   "x": 400190.55,
+   "y": 135906.56,
+   "yaw": 1.111,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 1.5708,
+  "low": {
+   "x": 400199.6,
+   "y": 135912.9,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 0.45
+  }
+ },
+ {
+  "name": "w6_corner",
+  "adr": "600 A STREET NE",
+  "ward": 6,
+  "zone": "RF-1",
+  "year": 1871,
+  "use": "Residential-Single Family (Sem",
+  "streets": 2,
+  "street": {
+   "x": 400141.68,
+   "y": 135929.15,
+   "yaw": 2.682,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 3.1416,
+  "low": {
+   "x": 400147.9,
+   "y": 135917.1,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 2.021
+  }
+ },
+ {
+  "name": "w7_detached",
+  "adr": "2917 W STREET SE",
+  "ward": 7,
+  "zone": "R-1B",
+  "year": 1938,
+  "use": "Residential-Single Family (Det",
+  "streets": 1,
+  "street": {
+   "x": 402942.55,
+   "y": 132822.12,
+   "yaw": -2.031,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": -1.5708,
+  "low": {
+   "x": 402933.6,
+   "y": 132819.4,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": -2.692
+  }
+ },
+ {
+  "name": "w8_apartments",
+  "adr": "4212 4TH STREET SE",
+  "ward": 8,
+  "zone": "RA-1",
+  "year": 1949,
+  "use": "Residential-Apartment (Walkup)",
+  "streets": 1,
+  "street": {
+   "x": 399958.1,
+   "y": 128886.15,
+   "yaw": 2.682,
+   "pitch": 0.085,
+   "eye": 1.65,
+   "fov": 56,
+   "near": 0.12,
+   "sight": 19
+  },
+  "axis": 3.1416,
+  "low": {
+   "x": 399960.6,
+   "y": 128872.1,
+   "d": 75,
+   "pitch": 0.42,
+   "yaw": 2.021
+  }
+ }
+]

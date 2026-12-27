@@ -1,0 +1,14 @@
+# Data pipeline and tests
+numpy==2.5.3
+shapely==2.2.0
+pyproj==3.8.0
+scipy==1.18.1
+opencv-python-headless==5.0.0.93
+tifffile==2026.9.20
+imagecodecs==2026.11.11
+mapbox-earcut==2.1.0
+pillow
+requests==2.34.2
+playwright==1.63.0
+# Blender as a Python module (needs Python 3.13, about 900 MB installed; or use desktop Blender 5.3)
+bpy==5.3.1

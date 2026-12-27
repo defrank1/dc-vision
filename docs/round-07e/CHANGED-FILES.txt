@@ -1,0 +1,68 @@
+Files that differ from Round 7D. A = added, M = changed, D = removed, R = renamed.
+
+M	README.md
+A	ROUND-07E.md
+M	docs/DATA_AND_LICENSES.md
+M	docs/PACKING.md
+A	docs/round-07e/CONTRACT.md
+A	docs/round-07e/audit.csv
+A	docs/round-07e/audit.json
+A	docs/round-07e/built.json
+A	docs/round-07e/built_checks.json
+A	docs/round-07e/data.md
+M	site/app.js
+M	site/buildings.js
+M	site/close-panel.js
+M	site/compare.js
+M	site/depth.js
+R071	site/evidence/r_65_23.bin	site/evidence/r_32_11.bin
+R097	site/evidence/r_65_24.bin	site/evidence/r_32_12.bin
+R081	site/evidence/r_66_21.bin	site/evidence/r_33_10.bin
+A	site/evidence/r_33_11.bin
+R099	site/evidence/r_66_24.bin	site/evidence/r_33_12.bin
+D	site/evidence/r_65_22.bin
+D	site/evidence/r_66_22.bin
+D	site/evidence/r_66_23.bin
+D	site/evidence/r_67_21.bin
+D	site/evidence/r_67_22.bin
+D	site/evidence/r_67_23.bin
+M	site/index.html
+M	site/near.js
+M	site/pack.js
+M	site/show/build.js
+M	site/showcase.js
+M	site/stage.js
+A	site/street/facade.js
+A	site/street/front.js
+A	site/street/street.bin
+A	site/street/street.js
+A	site/street/yard.js
+M	tests/packs.js
+M	tests/round7d/lib.py
+A	tests/round7e/all.sh
+A	tests/round7e/cams.json
+A	tests/round7e/cams.py
+A	tests/round7e/cold.py
+A	tests/round7e/counts.py
+A	tests/round7e/draw_unseen.py
+A	tests/round7e/front.test.js
+A	tests/round7e/handover.py
+A	tests/round7e/leaks.py
+A	tests/round7e/lib7e.py
+A	tests/round7e/make_cams.py
+A	tests/round7e/off.py
+A	tests/round7e/picks.json
+A	tests/round7e/stub.js
+A	tests/round7e/swap.py
+A	tests/round7e/table.py
+A	tests/round7e/toggles.py
+A	tests/round7e/walk.py
+A	tests/round7e/wards.json
+M	tools/pack.py
+A	tools/street_audit.js
+A	tools/street_build.js
+A	tools/street_data.py
+A	tools/street_lib.js
+A	tools/street_unseen.js
+A	docs/round-07e/TEST-RESULTS.md
+A	docs/round-07e/CHANGED-FILES.txt

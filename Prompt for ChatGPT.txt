@@ -1,0 +1,14 @@
+I'm handing you a project I've been building with another AI, and I want a genuinely new perspective, not a polish pass.
+
+The goal is a live, movable 3D map of Washington, DC in my browser that gets as close to photorealism as possible, with as many buildings as possible based on their real-world counterparts in shape, materials and character. The bar is https://ridearoundsf.com. Rezoning lots and seeing new buildings appear has to keep working.
+
+Read HANDOFF-ROUND-03.md in the attached ZIP first, then look at the pictures in docs/round-03.
+
+Before you build anything:
+1. Tell me what you think we're getting wrong, and what you'd do instead.
+2. Answer the 11 open questions, ranked by how much each would improve realism.
+3. Say what you looked up, what you already knew and what you're estimating.
+
+Then build one working slice inside the live map, not a separate demo. Use existing 3D models and datasets wherever you can instead of modeling landmarks yourself. Neighborhoods matter more to me than monuments.
+
+Check the license on anything you bring in. Be plain about what you couldn't test.

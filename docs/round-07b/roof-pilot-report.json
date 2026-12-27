@@ -1,0 +1,90 @@
+[
+ {
+  "area": "eastern",
+  "buildings": 161,
+  "kb": 333,
+  "shift_median": 0.28,
+  "shift_max": 0.72,
+  "fit_error": 0.23,
+  "equipment": 4,
+  "download_s": 0.1,
+  "process_s": 2.9
+ },
+ {
+  "area": "dupont",
+  "buildings": 69,
+  "kb": 330,
+  "shift_median": 0.27,
+  "shift_max": 1.53,
+  "fit_error": 0.21,
+  "equipment": 1,
+  "download_s": 0.1,
+  "process_s": 2.8
+ },
+ {
+  "area": "hst",
+  "buildings": 265,
+  "kb": 345,
+  "shift_median": 0.67,
+  "shift_max": 2.41,
+  "fit_error": 0.43,
+  "equipment": 6,
+  "download_s": 0.1,
+  "process_s": 4.2
+ },
+ {
+  "area": "navy",
+  "buildings": 20,
+  "kb": 217,
+  "shift_median": 0.45,
+  "shift_max": 0.83,
+  "fit_error": 0.24,
+  "equipment": 2,
+  "download_s": 0.1,
+  "process_s": 1.6
+ },
+ {
+  "area": "kst",
+  "buildings": 37,
+  "kb": 272,
+  "shift_median": 0.37,
+  "shift_max": 1.17,
+  "fit_error": 0.31,
+  "equipment": 4,
+  "download_s": 0.1,
+  "process_s": 2.8
+ },
+ {
+  "area": "caphill",
+  "buildings": 349,
+  "kb": 311,
+  "shift_median": 0.46,
+  "shift_max": 1.51,
+  "fit_error": 0.4,
+  "equipment": 11,
+  "download_s": 0.1,
+  "process_s": 4.7
+ },
+ {
+  "area": "georgetown",
+  "buildings": 237,
+  "kb": 399,
+  "shift_median": 0.43,
+  "shift_max": 1.4,
+  "fit_error": 0.26,
+  "equipment": 6,
+  "download_s": 0.1,
+  "process_s": 4.2
+ },
+ {
+  "area": "woods",
+  "buildings": 141,
+  "kb": 229,
+  "shift_median": 0.76,
+  "shift_max": 2.1,
+  "fit_error": 0.3,
+  "equipment": 4,
+  "download_s": 0.1,
+  "process_s": 2.2
+ }
+]

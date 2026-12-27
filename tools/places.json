@@ -1,0 +1,1427 @@
+{
+ "269_90:375": [
+  "5084    0315",
+  "BENNING ELEMENTARY SCHOOL (CLOSED)",
+  2,
+  null,
+  null
+ ],
+ "265_95:4001": [
+  "3381    0812",
+  "CAPITAL CITY PCS - LOWER SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_88:74": [
+  "0665    0027",
+  "AUDI FIELD",
+  13,
+  [
+   87,
+   94,
+   101
+  ],
+  null
+ ],
+ "267_89:6": [
+  "0974    0056",
+  "SHIRLEY CHISHOLM ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "267_93:2500": [
+  "3880    0020",
+  "LUKE C MOORE HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_91:87": [
+  "0554    0860",
+  "DUNBAR HIGH SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "266_92:42": [
+  "3530    0891",
+  "LANGLEY ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_91:451": [
+  "5174    0105",
+  "HOUSTON ELEMENTARY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "266_86:253": [
+  "6172W   0011",
+  "WILLIAM O LOCKRIDGE / BELLEVUE NEIGHBORHOOD LIBRARY",
+  2,
+  null,
+  null
+ ],
+ "266_89:1535": [
+  "0853N   0043",
+  "VAN NESS ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "267_94:147": [
+  "3888    0082",
+  "BROOKLAND MIDDLE SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "265_91:1163": [
+  "0284    0816",
+  "THOMSON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_91:261": [
+  "0553    0844",
+  "ARMSTRONG SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "267_90:676": [
+  "1010    0147",
+  "MAURY ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_94:57": [
+  "2820    0007",
+  "DOROTHY HEIGHT ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_95:1079": [
+  "2794    0020",
+  "BRIGHTWOOD ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_90:47": [
+  "0257    0824",
+  "RONALD REAGAN BUILDING",
+  1,
+  [
+   215,
+   205,
+   187
+  ],
+  null
+ ],
+ "264_95:1064": [
+  "2806    0097",
+  "JOHN LEWIS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_94:2886": [
+  "2822    0800",
+  "POWELL ELEMENTARY SCHOOL ",
+  8,
+  null,
+  null
+ ],
+ "267_87:1490": [
+  "5914    0010",
+  "BARD HIGH SCHOOL EARLY COLLEGE DC",
+  8,
+  null,
+  null
+ ],
+ "264_95:93": [
+  "PAR 00870536",
+  "MILITARY ROAD SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_87:259": [
+  "5876    0940",
+  "JOHNSON MIDDLE SCHOOL ",
+  4,
+  null,
+  null
+ ],
+ "264_96:913": [
+  "2950    0984",
+  "DISTRICT OF COLUMBIA INTERNATIONAL MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_93:185": [
+  "3960    0806",
+  "SLOWE ELEMENTARY SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "267_90:762": [
+  "1061    0820",
+  "PAYNE ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_86:14": [
+  "5916    0023",
+  "MALCOLM X ELEMENTARY SCHOOL @ GREEN",
+  8,
+  null,
+  null
+ ],
+ "266_89:15": [
+  "0705    0804",
+  "NATIONALS PARK BASEBALL STADIUM",
+  13,
+  [
+   180,
+   185,
+   185
+  ],
+  null
+ ],
+ "265_92:1464": [
+  "0365    0173",
+  "SEATON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_92:1746": [
+  "3530    0891",
+  "MCKINLEY TECHNOLOGY HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_90:90": [
+  "RES 00020000",
+  "WASHINGTON MONUMENT",
+  12,
+  [
+   230,
+   226,
+   217
+  ],
+  null
+ ],
+ "267_88:2197": [
+  "5829    0801",
+  "MOTEN ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_92:3213": [
+  "0364    0152",
+  "BANNKER HIGH SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "264_91:899": [
+  "0187S   0800",
+  "WHITE HOUSE",
+  1,
+  [
+   233,
+   230,
+   221
+  ],
+  null
+ ],
+ "267_89:128": [
+  "5604    0219",
+  "ANACOSTIA HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_92:3711": [
+  "0420N   0012",
+  "WATHA T. DANIEL - SHAW NEIGHBORHOOD LIBRARY",
+  4,
+  null,
+  null
+ ],
+ "264_97:720": [
+  "2745F   0815",
+  "LOWELL SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "268_89:1401": [
+  "5663    0074",
+  "RANDLE HIGHLANDS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_92:1726": [
+  "1304    0014",
+  "WASHINGTON INTERNATIONAL SCHOOL - PRIMARY SCHOOL CAMPUS",
+  8,
+  null,
+  null
+ ],
+ "267_90:34": [
+  "1095    0800",
+  "EASTERN HIGH SCHOOL",
+  8,
+  [
+   152,
+   84,
+   62
+  ],
+  null
+ ],
+ "267_89:1283": [
+  "5568    0801",
+  "KRAMER MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_92:3042": [
+  "0155    0821",
+  "ROSS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_91:521": [
+  "0158    0082",
+  "JOHN HOPKINS UNIVERSITY PAUL H. NITZE SCHOOL OF ADVANCED INTERNATIONAL STUDIES",
+  4,
+  null,
+  null
+ ],
+ "267_88:659": [
+  "5618S   0800",
+  "ANACOSTIA NEIGHBORHOOD LIBRARY",
+  2,
+  null,
+  null
+ ],
+ "267_94:2065": [
+  "PAR 01570073",
+  "THE SOJOURNER TRUTH SCHOOL PCS",
+  8,
+  null,
+  null
+ ],
+ "267_93:32": [
+  "4210    0049",
+  "WOODRIDGE NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "262_92:394": [
+  "1297    0853",
+  "HARDY MIDDLE SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "267_93:1151": [
+  "4203    0001",
+  "BURROUGHS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_92:863": [
+  "0417    0808",
+  "CLEVELAND ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_90:3027": [
+  "1093    0825",
+  "ELIOT - HINE MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_93:1525": [
+  "4212    0803",
+  "LANGDON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_92:576": [
+  "4038S   0800",
+  "ALEXANDER CRUMMELL ELEMENTARY SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "267_88:1624": [
+  "5767    1022",
+  "KETCHAM ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "266_93:303": [
+  "3552    0816",
+  "INSPIRED TEACHING PUBLIC CHARTER SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "265_92:2377": [
+  "0359    0078",
+  "GARNET-PATTERSON STAY HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_92:744": [
+  "1299    1043",
+  "BRITISH INTERNATIONAL SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "266_90:1252": [
+  "0872    0063",
+  "EASTERN MARKET",
+  14,
+  [
+   164,
+   91,
+   65
+  ],
+  null
+ ],
+ "266_90:3612": [
+  "0760    0031",
+  "FOLGER SHAKESPEARE LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "268_93:2776": [
+  "4217N   0808",
+  "ST. FRANCIS DE SALES SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "264_92:12": [
+  "2535    0043",
+  "OYSTER - ADAMS BILINGUAL SCHOOL (ADAMS)",
+  8,
+  null,
+  null
+ ],
+ "266_89:1017": [
+  "0765    0803",
+  "CAPITOL HILL DAY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "263_91:862": [
+  "0079    0064",
+  "GEORGE WASHINGTON UNIVERITY MELVIN GELMAN LIBRARY",
+  4,
+  null,
+  null
+ ],
+ "266_91:2690": [
+  "0753    0187",
+  "CAPITOL HILL MONTESSORI SCHOOL @ LOGAN",
+  8,
+  null,
+  null
+ ],
+ "268_89:1600": [
+  "5561    0092",
+  "LAWRENCE E BOONE ELEMENTARY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "265_93:14": [
+  "3057    0092",
+  "HOWARD UNIVERSITY SCHOOL OF PHARMACY",
+  8,
+  null,
+  null
+ ],
+ "263_91:2091": [
+  "0041    0040",
+  "GEORGE WASHINGTON UNIVERSITY ROSS HALL SCHOOL OF MEDICINE",
+  4,
+  null,
+  null
+ ],
+ "261_92:882": [
+  "1341    0861",
+  "FIELD SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_88:1672": [
+  "5789    0030",
+  "SAVOY ELEMENTARY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "268_87:12": [
+  "5725    0013",
+  "GARFIELD ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_93:1085": [
+  "3057    0092",
+  "HOWARD UNIVERSITY SCHOOL OF EDUCATION",
+  8,
+  null,
+  null
+ ],
+ "265_92:4404": [
+  "2864    0830",
+  "BRENT ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_88:51": [
+  "5862    0960",
+  "BIRNEY ELEMENTARY SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "264_93:2751": [
+  "2576    0064",
+  "H.D. COOKE ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_94:2108": [
+  "3224    0800",
+  "ST. GABRIEL'S CATHOLIC SCHOOL/PARISH",
+  8,
+  null,
+  null
+ ],
+ "265_93:307": [
+  "3060    0041",
+  "HOWARD UNIVERSITY SCHOOL OF BUSINESS",
+  8,
+  null,
+  null
+ ],
+ "263_95:574": [
+  "2308    0810",
+  "ST. JOHN'S COLLEGE HIGH SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "263_93:1233": [
+  "2109    0092",
+  "AIDAN MONTESSORI SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "263_90:75": [
+  "0012    0806",
+  "JOHN F. KENNEDY CENTER FOR PERFORMING ARTS",
+  1,
+  [
+   235,
+   232,
+   224
+  ],
+  null
+ ],
+ "268_88:1168": [
+  "PAR 02140198",
+  "STANTON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_93:1668": [
+  "PAR 01320059",
+  "NOYES ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "263_93:1519": [
+  "2132    0829",
+  "OYSTER - ADAMS BILINGUAL SCHOOL (OYSTER)",
+  4,
+  null,
+  null
+ ],
+ "263_94:432": [
+  "2049    0810",
+  "HOWARD UNIVERSITY SCHOOL OF LAW SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "263_94:72": [
+  "2049    0810",
+  "HOWARD UNIVERSITY SCHOOL OF LAW LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "266_91:2907": [
+  "0616    0116",
+  "J.F. COOK ELEMENTARY SCHOOL (CLOSED)",
+  2,
+  null,
+  null
+ ],
+ "263_93:208": [
+  "2113    0843",
+  "MARET SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_90:2832": [
+  "5301    0037",
+  "C.W. HARRIS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "263_93:941": [
+  "2084    0841",
+  "WASHINGTON INTERNATIONAL SCHOOL - TREGARON CAMPUS",
+  8,
+  null,
+  null
+ ],
+ "266_87:405": [
+  "5954W   0801",
+  "OLD CONGRESS HEIGHTS SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "262_93:693": [
+  "1944    0025",
+  "WASHINGTON NATIONAL CATHEDRAL",
+  6,
+  [
+   207,
+   198,
+   180
+  ],
+  null
+ ],
+ "264_93:3827": [
+  "2595    0830",
+  "MT. PLEASANT LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "266_87:790": [
+  "5975    0806",
+  "KING ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "262_91:33": [
+  "1244    0854",
+  "HYDE-ADDISON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_92:47": [
+  "1280    0800",
+  "GEORGETOWN NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "267_87:1583": [
+  "5883    0837",
+  "TURNER ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_95:2827": [
+  "3702    0007",
+  "KEENE ELEMENTARY SCHOOL (CLOSED)",
+  2,
+  null,
+  null
+ ],
+ "266_90:1745": [
+  "0864    0817",
+  "NORTHEAST NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "266_86:11": [
+  "PAR 02350075",
+  "M.C. TERRELL / MCGOGNEY ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "269_90:194": [
+  "5441    0806",
+  "KIMBALL ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_86:1114": [
+  "5934    0803",
+  "MCGOGNEY ELEMENTARY SCHOOL (CLOSED)",
+  4,
+  null,
+  null
+ ],
+ "266_86:191": [
+  "PAR 02430059",
+  "BALLOU HIGH SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "262_92:2724": [
+  "1293    0211",
+  "DUKE ELLINGTON SCHOOL OF THE ARTS",
+  8,
+  null,
+  null
+ ],
+ "265_93:623": [
+  "3033    0830",
+  "BRUCE-MONROE ELEMENTARY SCHOOL @ PARK VIEW",
+  8,
+  null,
+  null
+ ],
+ "269_88:1499": [
+  "5668    0822",
+  "BEERS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_93:3849": [
+  "2897    0150",
+  "E.L. HAYNES PCS - MIDDLE SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "266_93:1317": [
+  "3821    0044",
+  "CATHOLIC UNIVERSITY OF AMERICA COLUMBUS SCHOOL OF LAW",
+  8,
+  null,
+  null
+ ],
+ "269_90:1849": [
+  "PAR 02030086",
+  "SOUSA MIDDLE SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "269_88:32": [
+  "PAR 02070064",
+  "FRANCIS A. GREGORY NEIGHBORHOOD LIBRARY",
+  2,
+  null,
+  null
+ ],
+ "262_91:646": [
+  "1321    0833",
+  "SCHOOL OF NURSING AND HEALTH STUDIES GEORGETOWN UNIVERSITY",
+  8,
+  null,
+  null
+ ],
+ "262_95:735": [
+  "1759    0033",
+  "DEAL MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_94:1895": [
+  "1825    0816",
+  "SIDWELL FRIENDS SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_94:1383": [
+  "1825    0816",
+  "SIDWELL FRIENDS SCHOOL - MIDDLE AND UPPER SCHOOL CAMPUS",
+  4,
+  null,
+  null
+ ],
+ "269_90:1988": [
+  "5051N   0018",
+  "BENNING NEIGHBORHOOD LIBRARY",
+  2,
+  null,
+  null
+ ],
+ "269_89:316": [
+  "PAR 02010215",
+  "DUPONT PARK ADVENTIST SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "262_94:1239": [
+  "1905    0008",
+  "HEARST ELEMENTARY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "262_94:751": [
+  "1772    0009",
+  "JACKSON-REED HIGH SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "265_92:1878": [
+  "3069    0861",
+  "HOWARD UNIVERSITY GRADUATE SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "262_92:1630": [
+  "1808    0002",
+  "STODDERT ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_91:979": [
+  "0487E   0800",
+  "NATIONAL BUILDING MUSEUM",
+  3,
+  [
+   157,
+   80,
+   61
+  ],
+  null
+ ],
+ "265_89:953": [
+  "0498    0886",
+  "AMIDON-BOWEN ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_86:828": [
+  "PAR 02430058",
+  "SIMON ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_93:2534": [
+  "3057    0092",
+  "HOWARD UNIVERSITY MIDDLE SCHOOL OF MATHEMATICS AND SCIENCE PCS",
+  8,
+  null,
+  null
+ ],
+ "265_96:2206": [
+  "3269    0066",
+  "IDA B. WELLS MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_91:967": [
+  "0811    0015",
+  "STUART - HOBSON MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "263_94:396": [
+  "2243    0068",
+  "EDMUND BURKE SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "267_90:1251": [
+  "1018    0831",
+  "WATKINS ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "261_95:515": [
+  "1673    0825",
+  "GEORGETOWN DAY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "265_92:1041": [
+  "0510    0163",
+  "MONTGOMERY ELEMENTARY SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "266_90:2879": [
+  "0793    0025",
+  "SAINT PETER SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_90:185": [
+  "0814    0823",
+  "PEABODY ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_85:441": [
+  "6207    0809",
+  "HENDLEY ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_94:2998": [
+  "3250    0069",
+  "BARNARD ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_94:462": [
+  "2820    0005",
+  "BANCROFT ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "269_90:313": [
+  "5403    0802",
+  "SEED CHARTER SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "266_94:191": [
+  "PAR 01220065",
+  "ARCHBISHOP CARROLL HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_94:1677": [
+  "2915    0802",
+  "ROOSEVELT HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_85:707": [
+  "6223S   0099",
+  "PATTERSON ELEMENTARY SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "262_94:117": [
+  "1968    0010",
+  "SHERIDAN SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_90:156": [
+  "5135    0055",
+  "SMOTHERS ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_94:2230": [
+  "2915    0802",
+  "MACFARLAND MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_89:1172": [
+  "5360    0831",
+  "MALCOLM X ELEMENTARY SCHOOL @ GREEN",
+  8,
+  null,
+  null
+ ],
+ "261_93:1115": [
+  "1603    0804",
+  "MANN ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_92:2744": [
+  "0615    0827",
+  "SLATER SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_94:4691": [
+  "3138    0067",
+  "E.L. HAYNES PCS - HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_94:389": [
+  "3977    0133",
+  "SAINT ANSELM'S ABBEY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "261_91:1": [
+  "1356    0970",
+  "JOHN R THOMPSON JR HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_90:41": [
+  "5351    0106",
+  "PLUMMER ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "261_92:1259": [
+  "1374    0859",
+  "OUR LADY OF VICTORY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "261_92:1013": [
+  "1372    0025",
+  "THE LAB SCHOOL OF WASHINGTON - RESERVOIR CAMPUS",
+  8,
+  null,
+  null
+ ],
+ "262_95:1235": [
+  "1980    0001",
+  "MURCH ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "260_92:158": [
+  "1388    0093",
+  "THE RIVER SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "261_92:905": [
+  "1391    0824",
+  "PALISADES NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "266_91:1168": [
+  "0720    0171",
+  "UNION STATION",
+  1,
+  [
+   219,
+   210,
+   193
+  ],
+  null
+ ],
+ "266_91:813": [
+  "0830    0816",
+  "RUTHERFORD B. HAYES SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "270_90:1009": [
+  "5329    0802",
+  "CAPITOL VIEW NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "260_93:869": [
+  "1421    0044",
+  "KEY ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_95:1835": [
+  "3757    0802",
+  "BACKUS MIDDLE SCHOOL (CLOSED)",
+  4,
+  null,
+  null
+ ],
+ "265_95:3741": [
+  "3327    0002",
+  "WASHINGTON LATIN PCS - MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "270_91:97": [
+  "5146    0093",
+  "LORRAINE H. WHITLOCK ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "271_91:30": [
+  "5218    0026",
+  "HD WOODSON HIGH SCHOOL",
+  2,
+  null,
+  null
+ ],
+ "266_95:2291": [
+  "3761    0037",
+  "LILLIAN J. HUFF LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "271_90:638": [
+  "5226    0800",
+  "DREW ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "271_90:469": [
+  "5244    0804",
+  "MAYA ANGELOU PCS - HIGH SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "262_96:291": [
+  "2012    0012",
+  "LAFAYETTE ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_95:3110": [
+  "2985    0017",
+  "PAUL PUBLIC CHARTER SCHOOL - INTERNATIONAL HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_91:923": [
+  "0455    0047",
+  "CAPITAL ONE ARENA",
+  10,
+  [
+   175,
+   165,
+   154
+  ],
+  null
+ ],
+ "266_86:1380": [
+  "5963    0803",
+  "HART MIDDLE SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "264_95:979": [
+  "2726    0009",
+  "MILTON GOTTESMAN JEWISH DAY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_92:581": [
+  "3531    0117",
+  "HARMONY DC PCS - SCHOOL OF EXCELLENCE",
+  8,
+  null,
+  null
+ ],
+ "265_96:23": [
+  "3269    0066",
+  "COOLIDGE HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_91:2046": [
+  "0860    0808",
+  "LUDLOW-TAYLOR ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_91:515": [
+  "0102    0839",
+  "GEORGE WASHINGTON UNIVERSITY LAW SCHOOL DEAN'S OFFICE",
+  4,
+  null,
+  null
+ ],
+ "266_93:329": [
+  "3636    0807",
+  "DC PREP PCS - EDGEWOOD MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_96:3032": [
+  "3173    0802",
+  "TAKOMA ELEMENTARY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "268_91:566": [
+  "4486    0015",
+  "PHELPS ARCHITECTURE CONSTRUCTION AND ENGINEERING HIGH SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_97:247": [
+  "2956    0042",
+  "JUANITA E. THORNTON / SHEPHERD PARK NEIGHBORHOOD LIBRARY",
+  8,
+  null,
+  null
+ ],
+ "265_93:3336": [
+  "2891    0112",
+  "MERIDIAN PCS - MIDDLE SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "264_97:483": [
+  "2745F   0815",
+  "LOWELL SCHOOL PARKSIDE",
+  8,
+  null,
+  null
+ ],
+ "264_97:812": [
+  "2740    0021",
+  "SHEPHERD ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_92:4418": [
+  "2882    0936",
+  "TUBMAN ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_95:3379": [
+  "3000    0042",
+  "TRUESDELL ELEMENTRARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "265_89:125": [
+  "0439    0023",
+  "JEFFERSON MIDDLE SCHOOL ACADEMY",
+  8,
+  null,
+  null
+ ],
+ "271_91:225": [
+  "5211    0079",
+  "BURRVILLE ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "268_91:93": [
+  "4486    0014",
+  "CHARLES YOUNG ELEMENTARY SCHOOL (CLOSED)",
+  8,
+  null,
+  null
+ ],
+ "265_89:396": [
+  "0542    0087",
+  "SOUTHWEST NEIGHBORHOOD LIBRARY",
+  2,
+  null,
+  null
+ ],
+ "265_91:612": [
+  "0375    0128",
+  "MARTIN LUTHER KING JR. MEMORIAL LIBRARY",
+  15,
+  [
+   54,
+   57,
+   56
+  ],
+  null
+ ],
+ "267_86:576": [
+  "5926    0004",
+  "ACHIEVEMENT PREP PCS - WHALER PLACE ELEMENTERY SCHOOL",
+  4,
+  null,
+  null
+ ],
+ "265_93:3370": [
+  "2901    0819",
+  "RAYMOND ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "267_91:1771": [
+  "0935    0068",
+  "SCHOOL WITHIN SCHOOL @ GODING",
+  4,
+  null,
+  null
+ ],
+ "265_90:87": [
+  "0378    0852",
+  "J. EDGAR HOOVER BUILDING",
+  16,
+  [
+   181,
+   168,
+   152
+  ],
+  null
+ ],
+ "263_91:359": [
+  "0039    0004",
+  "GEORGE WASHINGTON UNIVERSITY MILKEN INSTITUTE SCHOOL OF PUBLIC HEALTH",
+  2,
+  null,
+  null
+ ],
+ "261_94:320": [
+  "1600    0001",
+  "AMERICAN UNIVERSITY SCHOOL OF INTERNATIONAL SERVICE",
+  4,
+  null,
+  null
+ ],
+ "267_91:2991": [
+  "3593    0004",
+  "MODEL SECONDARY SCHOOL FOR THE DEAF",
+  8,
+  null,
+  null
+ ],
+ "267_91:2014": [
+  "3593    0004",
+  "GALLAUDET UNIVERSITY KENDALL DEMONSTRATION ELEMENTARY SCHOOL",
+  8,
+  null,
+  null
+ ],
+ "266_90:3647": [
+  "0636    0815",
+  "UNITED STATES CAPITOL",
+  1,
+  [
+   238,
+   234,
+   226
+  ],
+  null
+ ],
+ "261_94:1904": [
+  "1600    0001",
+  "AMERICAN UNIVERSITY SCHOOL OF INTERNATIONAL SERVICE BUILDING",
+  4,
+  null,
+  null
+ ],
+ "263_91:2021": [
+  "0056    0030",
+  "GEORGE WASHINGTON UNIVERSITY DUQUES HALL SCHOOL OF BUSINESS",
+  2,
+  null,
+  null
+ ]
+}

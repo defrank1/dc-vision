@@ -1,0 +1,98 @@
+[
+ {
+  "layer": 0,
+  "name": "Red brick",
+  "source": "brick_wall_10",
+  "size_m": 1.9
+ },
+ {
+  "layer": 1,
+  "name": "Painted brick",
+  "source": "brick_wall_13",
+  "size_m": 2.0
+ },
+ {
+  "layer": 2,
+  "name": "Limestone, with ashlar joints",
+  "source": "white_plaster_02",
+  "size_m": 2.4
+ },
+ {
+  "layer": 3,
+  "name": "Architectural concrete",
+  "source": "concrete_wall_008",
+  "size_m": 2.71
+ },
+ {
+  "layer": 4,
+  "name": "Precast concrete and sidewalks",
+  "source": "brushed_concrete_2",
+  "size_m": 2.5
+ },
+ {
+  "layer": 5,
+  "name": "Stucco",
+  "source": "white_stucco_02",
+  "size_m": 1.8
+ },
+ {
+  "layer": 6,
+  "name": "Metal cladding",
+  "source": "blue_metal_plate",
+  "size_m": 2.5
+ },
+ {
+  "layer": 7,
+  "name": "Terracotta cladding",
+  "source": "rectangular_facade_tiles_02",
+  "size_m": 2.105
+ },
+ {
+  "layer": 8,
+  "name": "Asphalt",
+  "source": "asphalt_04",
+  "size_m": 4.04
+ },
+ {
+  "layer": 9,
+  "name": "Asphalt wear, 30 m",
+  "source": "aerial_asphalt_01",
+  "size_m": 30
+ },
+ {
+  "layer": 10,
+  "name": "Roof membrane",
+  "source": "white_plaster_02",
+  "size_m": 3.0
+ },
+ {
+  "layer": 11,
+  "name": "Gravel roof",
+  "source": "gravel_floor_02",
+  "size_m": 2.0
+ },
+ {
+  "layer": 12,
+  "name": "Slate and shingle",
+  "source": "grey_roof_01",
+  "size_m": 8.0
+ },
+ {
+  "layer": 13,
+  "name": "Metal roofing",
+  "source": "box_profile_metal_sheet",
+  "size_m": 2.0
+ },
+ {
+  "layer": 14,
+  "name": "Clay tile",
+  "source": "clay_roof_tiles_02",
+  "size_m": 2.5
+ },
+ {
+  "layer": 15,
+  "name": "Lapped siding",
+  "source": "study:7",
+  "size_m": 1.35
+ }
+]

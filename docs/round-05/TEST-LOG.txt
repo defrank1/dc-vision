@@ -1,0 +1,18 @@
+23 December 2026 | Rezone DC / pilot record update
+PASS 19 squares queried from two DC services in four batches per layer. No
+     exceededTransferLimit flags. Joined 446 houses with unique project SSLs.
+PASS npm test. 96,636 designs, 87,342 drawn, 0 crashes. site/zoning.js matches Round 3.
+PASS node tests/frontages.test.js. 446 detailed houses with valid geometry.
+     212 8th SE has 2 levels and an inset door. 319 18th NE has 7 group members
+     including itself. Both passed the synthetic notebook override checks.
+PASS Node comparison with ?records=0. All 446 profile audit rows matched Round 4
+     (address, SSL, area, levels, group count and seed, height, code, form, porch).
+PASS Chromium software browser. Both pilot shortcuts, street camera, SIX
+     replacement visibility, undo, PNG captures. Checked permit text and Mapillary
+     links separately after adding links. No photos fetched by the project.
+PASS Mapillary public web map, two manual checks. No bulk image matching.
+PASS Extracted patch and preview helper on clean full Round 3 and Round 4 copies.
+     Compared overlaid files and untouched inputs. Checksums exclude manifest itself.
+Limitations: desktop software rendering only. No physical GPU or citywide
+     mesh benchmark. Counts are source coverage, not verification by residents.
+     Rendered details and inferred choices are documented in ROUND-05.md.

@@ -1,0 +1,2 @@
+# If you received the "source and docs" ZIP
+It holds all code, documents and pictures, but not the large data and textures (`site/tiles`, `site/near`, `site/photo`, `site/addr.json`, `study/tex`, `study/far.json`, `proto/near`, `bl/sky.hdr`, `bl/plan.npz`). The pages, tests and renders will not run from it. One sample tile is included so you can see the data format. Use the full ZIP to run anything.

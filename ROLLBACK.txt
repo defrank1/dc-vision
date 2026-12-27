@@ -1,0 +1,17 @@
+HOW TO GO BACK
+
+HIDE ONLY THE STREET MARKINGS
+Right-hand panel, "Up close", untick "Street markings". It stays off in that browser.
+"Round 7E look" in the same place does the same and also turns off the two hand-built blocks.
+
+PUT THE LIVE MAP BACK TO ROUND 7E
+Open the live map in Claude and open its version history. Restore version 1798272170-f795.
+That is Round 7E as it was released and checked on December 26, 2026.
+The version before 7E is 1798072415-ca77.
+Or ask Claude: "Put the Rezone DC map back to version 1798272170-f795."
+
+GO BACK IN THIS FOLDER
+Remove the line that loads street/marks.js from site/index.html. The markings and their file are then never loaded.
+
+SAVED SCENARIOS
+They live in the browser, not in the map. None of these steps removes them.

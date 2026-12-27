@@ -1,0 +1,23 @@
+"""The one-button comparison itself, on an untouched page with its real loop, using a very short flight: it finishes, reports every
+number, notices software rendering, and puts every setting and the view back after finishing, cancelling and failing.
+  python3 tests/round7d/compare.py [folder] [--seconds 6]"""
+from lib import *
+a = args(__doc__, seconds=6.0); g, close = live(a.root, 900, 360)
+STATE = "()=>JSON.stringify([Stage.layers.map(l=>[l.name,!!l.on]),window.Contact&&Contact.on,Look.state,Look.easy,rezone.ren.getPixelRatio(),rezone.ren.domElement.width,rezone.ren.domElement.height,rezone.cam.aspect,['night','zcol','mark','limit','fine','trees','sight','houses'].map(i=>document.getElementById(i).checked),rezone.V,rezone.sites.size,[...rezone.sites.values()].map(s=>[s.lots,s.zone,s.res.homes]),rezone.nb.children.length>0,!!rezone.noAuto,localStorage.getItem('rezone-dc.stage.v1'),localStorage.getItem('rezone-dc.look.v1'),document.getElementById('c').style.objectFit,rezone.ren.info.autoReset])"
+check('section starts closed, in plain sight', g.evaluate("!document.getElementById('cmpset').open&&document.getElementById('vis').parentNode.contains(document.getElementById('cmpset'))"))
+g.click('#cmpset > summary'); g.wait_for_timeout(1500)
+g.evaluate("()=>{Look.preset('golden');const n=document.getElementById('mark');n.checked=true;n.onchange({target:n});Look.set('glass',false)}"); before = g.evaluate(STATE)
+def same(what):
+    now = g.evaluate(STATE); x, y = json.loads(before), json.loads(now); check(what, x == y, [(i, p, q) for i, (p, q) in enumerate(zip(x, y)) if p != q][:3])
+o = g.evaluate("s=>Compare.run({seconds:s,warm:1,cold:false,settle:2500,w:320,h:200})", a.seconds); MODES = list(o['modes']) if o else []; check('three looks are timed', MODES == ['scale', 'street', 'roads'], MODES); check('a short run finishes', bool(o), g.inner_text('#cmpMsg'))
+if o:
+    for m in MODES:
+        q = o['modes'][m]; w = q['warm'][0]; check(f'{m}: every number is there', all(q['all'][k] is not None for k in ('median', 'p95', 'stalls')) and q['calls'] > 5 and q['triangles'] > 1e4 and q['shadowTriangles'] and q['atSidewalk']['geometries'] and w['parts']['walk'], {k: q[k] for k in ('all', 'calls', 'triangles', 'shadowTriangles')}); check(f'{m}: locked at the test size', o['canvas'] == [320, 200, 1] and w['sizeReset'] == 0 and w['drawn'] >= .8 * w['frames'], f"{w['drawn']} drawn of {w['frames']}")
+    check('says software times mean nothing', any('SOFTWARE' in v for v in o['verdict'])); check('the baseline has its own line', any(v.startswith('Baseline') for v in o['verdict'])); check('nothing rezoned is lost', o['rezoning'] == 'hidden'); T_ = g.input_value('#cmpText'); check('results can be copied', 'REZONE DC' in T_ and 'p95' in T_ and g.is_visible('#cmpCopy')); (a.out / 'compare.txt').write_text(T_); (a.out / 'compare.json').write_text(json.dumps(o)); print(T_)
+o = g.evaluate("()=>Compare.run({seconds:4,warm:1,modes:['base'],settle:2500,w:320,h:200})"); check('a first flight after reloading the area is timed apart', bool(o) and o['modes']['base']['cold']['frames'] > 0 and o['modes']['base']['rebuildMs'] > 0, o and o['modes']['base']['rebuildMs'])
+same('everything is back after a finished run')
+g.evaluate("()=>{window.__r=Compare.run({seconds:30,warm:1,cold:false,settle:2500,w:320,h:200})}"); g.wait_for_timeout(9000); g.keyboard.press('Escape'); g.evaluate('__r'); check('Escape cancels', 'Stopped' in g.inner_text('#cmpMsg'), g.inner_text('#cmpMsg')); same('everything is back after cancelling')
+g.evaluate("()=>{const f=rezone.stats;window.__f=f;rezone.stats=()=>{throw Error('test failure')};return Compare.run({seconds:2,warm:1,cold:false,modes:['show'],settle:2500,w:320,h:200}).then(()=>{rezone.stats=f})}"); check('a failure is reported', 'test failure' in g.inner_text('#cmpMsg')); same('everything is back after a failure')
+errs = [e for e in g.err if 'test failure' not in e]; g.evaluate("()=>{Compare.fly(8)}"); g.wait_for_timeout(5000); check('the flight runs', g.evaluate('Compare.flying')); b = g.locator('#c').bounding_box(); g.mouse.move(b['x'] + 250, b['y'] + 150); g.mouse.down(); g.mouse.move(b['x'] + 280, b['y'] + 150); g.mouse.up(); check('dragging stops it and leaves ordinary map controls', g.evaluate('!Compare.flying&&(!rezone.V.st||rezone.V.st.eye<=2.5||rezone.V.st.pitch>-.1)'))
+g.evaluate("()=>{Compare.fly(4)}"); g.wait_for_function('!Compare.flying'); e = g.evaluate("[rezone.V.st,Compare.route().side]"); check('left alone, it lands on the sidewalk', bool(e[0]) and abs(e[0]['x'] - e[1]['x']) < .01 and abs(e[0]['eye'] - e[1]['eye']) < .01)
+check('no page errors', not errs, errs[:3]); close(); done()

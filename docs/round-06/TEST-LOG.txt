@@ -1,0 +1,117 @@
+Round 6 / Dec 23 2026 / Local checks
+Mesh test, one building at a time. City before=0 indicates skipped baseline.
+212 8TH STREET SE {
+  area: 'Eastern Market',
+  records: {
+    permit: '0754',
+    date: '1902-10-22',
+    floors: 2,
+    tax: 2,
+    historic: 2,
+    front: 'brick & stone',
+    wall: 'Common Brick',
+    map: [ 38.88719, -76.994788 ]
+  },
+  paint: 'illustrative paint',
+  form: 'angled bay',
+  similar: 1,
+  floors: 2,
+  entry: 'inset',
+  observed: []
+}
+319 18TH STREET NE {
+  area: '18th Street NE',
+  records: {
+    permit: '178789',
+    date: '1935-03-29',
+    floors: 2,
+    tax: 2,
+    historic: 2,
+    front: null,
+    wall: 'Common Brick',
+    map: [ 38.893989, -76.978905 ]
+  },
+  paint: 'illustrative paint',
+  form: 'porch row',
+  similar: 7,
+  floors: 2,
+  entry: 'front',
+  observed: []
+}
+{
+  City: {
+    eligible: 62903,
+    grouped: 35608,
+    built: 62453,
+    inset: 13862,
+    before: 0,
+    after: 76769148,
+    painted: 19984,
+    supported: 40772,
+    applied: 40079
+  },
+  'Eastern Market': {
+    eligible: 291,
+    grouped: 130,
+    built: 289,
+    inset: 138,
+    before: 207138,
+    after: 337884,
+    painted: 107,
+    supported: 157,
+    applied: 157
+  },
+  '18th Street NE': {
+    eligible: 157,
+    grouped: 135,
+    built: 157,
+    inset: 5,
+    before: 85175,
+    after: 247513,
+    painted: 52,
+    supported: 155,
+    applied: 151
+  }
+} {
+  tiles: 100,
+  total: 63351,
+  medianMs: 4.35880299999917,
+  p95Ms: 36.11378499999955
+}
+Paint modes, 3 tiles. Columns show mode, candidate count and inferred painted count.
+bare 9257 0
+varied 9257 3773
+colorful 9257 6339
+varied 9257 3773
+Zoning regression. site/zoning.js identical to Round 3.
+{
+ "lotsInCity": 136000,
+ "sampledEvery": 7,
+ "designs": 96636,
+ "drawn": 87342,
+ "crashes": 0
+}
+Chromium with software WebGL. Eight place jumps, four exported canvases.
+Render folder ../gallery
+start 0.7068223290000049
+market EASTERN MARKET · Approximate exterior
+mlk MARTIN LUTHER KING JR. MEMORIAL LIBRARY · Approximate exterior
+swann City · Permit 1426 (1903) · Historic front: pressed brick · Assessment: 2 stories · Unrecorded details inferre
+audi AUDI FIELD · Approximate exterior
+eastern EASTERN HIGH SCHOOL · Approximate exterior
+reagan RONALD REAGAN BUILDING · Approximate exterior
+hoover J. EDGAR HOOVER BUILDING · Approximate exterior
+nats NATIONALS PARK BASEBALL STADIUM · Approximate exterior
+Street tests. Original and sixplex views, undo, pan and zoom.
+Render folder ../renders
+start 0.5611951200000078
+picked 319 18th Street NE
+capture 319 19.6 [25, 6, [60, 333], {'sight': 20.22768856625641, 'x': 2816.052351999944, 'y': -1776.4, 'yaw': 0.7608433176472582, 'pitch': 0.08444090977419764}, 24, True, {'area': '18th Street NE', 'records': {'permit': '178789', 'date': '1935-03-29', 'floors': 2, 'tax': 2, 'historic': 2, 'front': None, 'wall': 'Common Brick', 'map': [38.893989, -76.978905]}, 'paint': 'illustrative paint', 'form': 'porch row', 'similar': 7, 'floors': 2, 'entry': 'front', 'observed': []}]
+capture 319-six 44.6 [36, 13, [61, 435], {'sight': 20.22768856625641, 'x': 2816.052351999944, 'y': -1776.4, 'yaw': 0.7608433176472582, 'pitch': 0.08444090977419764}, 25, True, {'area': '18th Street NE', 'records': {'permit': '178789', 'date': '1935-03-29', 'floors': 2, 'tax': 2, 'historic': 2, 'front': None, 'wall': 'Common Brick', 'map': [38.893989, -76.978905]}, 'paint': 'illustrative paint', 'form': 'porch row', 'similar': 7, 'floors': 2, 'entry': 'front', 'observed': []}]
+undo passed
+pan zoom passed
+picked 212 8th Street SE
+capture 212 176.41 [72, 38, [79, 642], {'sight': 29.06108332277191, 'x': 1424.8411519998906, 'y': -2526.5, 'yaw': 1.2268331792922682, 'pitch': 0.07427032991229973}, 24, True, {'area': 'Eastern Market', 'records': {'permit': '0754', 'date': '1902-10-22', 'floors': 2, 'tax': 2, 'historic': 2, 'front': 'brick & stone', 'wall': 'Common Brick', 'map': [38.88719, -76.994788]}, 'paint': 'illustrative paint', 'form': 'angled bay', 'similar': 1, 'floors': 2, 'entry': 'inset', 'observed': []}]
+capture 212-six 275.0 [85, 51, [79, 642], {'sight': 29.06108332277191, 'x': 1424.8411519998906, 'y': -2526.5, 'yaw': 1.2268331792922682, 'pitch': 0.07427032991229973}, 25, True, {'area': 'Eastern Market', 'records': {'permit': '0754', 'date': '1902-10-22', 'floors': 2, 'tax': 2, 'historic': 2, 'front': 'brick & stone', 'wall': 'Common Brick', 'map': [38.88719, -76.994788]}, 'paint': 'illustrative paint', 'form': 'angled bay', 'similar': 1, 'floors': 2, 'entry': 'inset', 'observed': []}]
+undo passed
+pan zoom passed

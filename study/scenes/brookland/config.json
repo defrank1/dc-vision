@@ -1,0 +1,181 @@
+{
+ "name": "brookland",
+ "title": "Newton Street NE, Brookland",
+ "short": "Brookland",
+ "note": "A block of detached houses as it stands today.",
+ "center": [
+  400824,
+  140598
+ ],
+ "sites": [
+  {
+   "lots": [
+    "1204 Newton St NE"
+   ],
+   "style": "shelf",
+   "col": 0,
+   "hue": 2
+  },
+  {
+   "lots": [
+    "1222 Newton Street NE"
+   ],
+   "style": "fold",
+   "col": 0,
+   "hue": 4
+  },
+  {
+   "lots": [
+    "1201 Monroe Street NE"
+   ],
+   "style": "row",
+   "col": 3,
+   "hue": 3
+  }
+ ],
+ "views": [
+  {
+   "id": "top",
+   "label": "From above",
+   "at": {
+    "x": 53.99999999999999,
+    "y": -19.65,
+    "d": 234,
+    "yaw": 0.62,
+    "pitch": 0.6
+   }
+  },
+  {
+   "id": "new-homes",
+   "label": "New homes",
+   "st": [
+    42,
+    34,
+    -0.6,
+    0.12
+   ]
+  },
+  {
+   "id": "monroe-st-ne",
+   "label": "Monroe St",
+   "st": [
+    104.6,
+    -64.8,
+    -1.29,
+    0.1
+   ]
+  },
+  {
+   "id": "newton-st-ne",
+   "label": "Newton St east",
+   "st": [
+    32.1,
+    27.6,
+    1.86,
+    0.1
+   ]
+  }
+ ],
+ "noteplan": "Illustration: three new three-story buildings, 18 homes, on two empty lots and in place of one existing house.",
+ "story": [
+  {
+   "at": 0,
+   "label": "Newton Street NE  ·  Today",
+   "a": {
+    "st": [
+     50,
+     33.5,
+     -0.9,
+     0.1
+    ]
+   },
+   "b": {
+    "st": [
+     42,
+     34,
+     -0.66,
+     0.12
+    ]
+   }
+  },
+  {
+   "at": 4,
+   "label": "The block from above  ·  Today",
+   "a": {
+    "x": 8,
+    "y": 45,
+    "d": 150,
+    "yaw": -0.6,
+    "pitch": 0.56,
+    "focus": [
+     8,
+     45,
+     34
+    ]
+   },
+   "b": {
+    "x": 8,
+    "y": 45,
+    "d": 105,
+    "yaw": -0.4,
+    "pitch": 0.48,
+    "focus": [
+     8,
+     45,
+     34
+    ]
+   }
+  },
+  {
+   "at": 7.6,
+   "plan": true,
+   "label": "Two new buildings on Newton, 12 homes  ·  Illustration",
+   "a": {
+    "x": 8,
+    "y": 45,
+    "d": 105,
+    "yaw": -0.4,
+    "pitch": 0.48,
+    "focus": [
+     8,
+     45,
+     34
+    ]
+   },
+   "b": {
+    "x": 8,
+    "y": 45,
+    "d": 96,
+    "yaw": -0.3,
+    "pitch": 0.46,
+    "focus": [
+     8,
+     45,
+     34
+    ]
+   }
+  },
+  {
+   "at": 11,
+   "plan": true,
+   "until": 16,
+   "label": "Newton Street NE  ·  Three-story sixplexes among the houses",
+   "a": {
+    "st": [
+     42,
+     34,
+     -0.66,
+     0.12
+    ]
+   },
+   "b": {
+    "st": [
+     34,
+     34,
+     -0.5,
+     0.14
+    ]
+   }
+  }
+ ]
+}

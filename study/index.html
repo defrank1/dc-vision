@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DC block studies</title>
+<meta name="claude:search" content="Walkable 3D models of three Washington, DC blocks: rowhouses around an alley court in Capitol Hill, porch-front rowhouses in Petworth and detached houses in Brookland. Built from city footprints, heights, roofs, trees and street lamps. Switch between today and a rezoned version with three-story sixplexes, change the light, stand on the sidewalk, or play a short filmed sequence.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/","three/examples/jsm/":"./vendor/","n8ao":"./vendor/N8AO.js","postprocessing":"./shim.js"}}</script></head>
+<body><canvas id="c" aria-label="3D model of a Capitol Hill block"></canvas>
+<div id="load"><h1>DC block studies</h1><p id="say">Loading</p><progress id="bar" max="40" value="0"></progress></div>
+<header><h1>12th &amp; D Streets SE</h1><p id="note">The block as it stands: 74 main buildings plus garages around Adolf Cluss Court.</p></header>
+<div id="tip" role="status" hidden></div>
+<footer>
+<div class="v" id="place" role="group" aria-label="Neighborhood"><button value="capitol-hill">Capitol Hill</button><button value="petworth">Petworth</button><button value="brookland">Brookland</button></div>
+<fieldset><legend>Block</legend><label><input type="radio" name="when" value="today" checked>Today</label><label><input type="radio" name="when" value="plan">Rezoned</label></fieldset>
+<div class="v" role="group" aria-label="Viewpoints"><button data-v="top">From above</button><button data-v="court">Alley court</button><button data-v="w12" aria-pressed="true">12th St</button><button data-v="w13">13th St</button><button data-v="d">D St</button><button data-v="alley">In the alley</button></div>
+<fieldset><legend>Light</legend><label><input type="radio" name="light" value="day" checked>Day</label><label><input type="radio" name="light" value="low">Evening</label><label><input type="radio" name="light" value="night">Night</label></fieldset>
+<fieldset><legend>Trees</legend><label><input type="radio" name="tree" value="full">Full</label><label><input type="radio" name="tree" value="cut" checked>Cutaway</label><label><input type="radio" name="tree" value="off">Off</label></fieldset>
+<div class="v" aria-label="Filming tools" role="group"><button id="cinema">Play story</button><button id="save">Save view</button></div>
+<details><summary>About</summary><div><p>Footprints, heights, lot lines, streets, trees, street lamps and wall materials come from DC open data. Roofs are the city's March 2025 aerial photo. Building fronts are informed guesses from each house's age, width, height and projecting bays, so no single house will match exactly. Paint colors are estimates unless you add an observation to the facade notebook. Parked cars, plantings, furnishings and interiors are illustrative.</p><p>City data and aerial photo: DC Office of the Chief Technology Officer and Office of Tax and Revenue (CC BY 4.0).</p><p>Photo materials, leaves and sky: <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com">Poly Haven</a> (CC0). Drawn with <a href="https://threejs.org">three.js</a> and N8AO.</p></div></details>
+</footer>
+<div id="watch" hidden><button id="stop">Exit story</button><span id="sceneName"></span></div><script src="facades.js"></script><script type="module" src="main.js"></script></body></html>

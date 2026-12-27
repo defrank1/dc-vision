@@ -1,0 +1,21 @@
+{
+  "name": "rezone-dc",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Rezone DC: 3D zoning map and photoreal block renders of Washington, DC",
+  "scripts": {
+    "map": "python3 -m http.server 8123 --directory site",
+    "study": "python3 -m http.server 8200 --directory study",
+    "test": "node tests/zoning.test.js && node tests/modules.test.js",
+    "test:fronts": "node tests/frontages.test.js",
+    "test:browser": "python3 tests/scenarios.py && python3 tests/settings.py && python3 tests/smoke.py && python3 tests/visual.py && python3 tests/places.py && python3 tests/frontages.py",
+    "check:files": "python3 tools/pack.py check site"
+  },
+  "dependencies": {
+    "clipper-lib": "6.4.2",
+    "n8ao": "1.9.4",
+    "postprocessing": "6.39.6",
+    "three": "0.170.0",
+    "three-r128": "npm:three@0.128.0"
+  }
+}

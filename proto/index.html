@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rezone DC</title>
+<meta name="claude:search" content="A 3D map of every lot and building in Washington, DC, for trying out zoning changes. Click a lot or select an area, pick a zoning district, and a building designed to fit the lot appears with its homes, floor area, height and required affordable homes beside what is there today and what is allowed now. Zoning sandbox, rezoning simulator, upzoning map, Height Act viewer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="map" aria-label="3D map of Washington, DC">
+  <canvas id="c" tabindex="0" aria-label="3D city. Drag to move, right-drag to turn, scroll to zoom."></canvas>
+  <div id="box" hidden></div>
+  <div id="load"><b>Rezone DC</b><span id="loadt">Loading the city</span><progress id="loadp" max="1" value="0"></progress></div>
+  <form id="find" role="search">
+    <input id="q" type="search" placeholder="Find an address" aria-label="Find an address" autocomplete="off" aria-controls="hits">
+    <ul id="hits" hidden></ul>
+  </form>
+  <p id="tip" role="status" hidden></p>
+  <div id="bar">
+    <button id="area" aria-pressed="false">Select an area</button>
+    <button id="over">Overview</button>
+    <button id="look">Look at lot</button>
+    <button id="street">Stand on street</button>
+    <label><input type="checkbox" id="limit">Legal limit</label>
+    <label><input type="checkbox" id="mark">New in red</label>
+    <label><input type="checkbox" id="zcol">Zoning colors</label>
+    <label><input type="checkbox" id="night">Night</label>
+    <label><input type="checkbox" id="trees" checked>Trees</label>
+    <label><input type="checkbox" id="fine" checked>Fine detail</label>
+  </div>
+  <div id="nav" role="group" aria-label="Camera">
+    <button data-n="in" aria-label="Zoom in">+</button><button data-n="out" aria-label="Zoom out">&minus;</button>
+    <button data-n="l" aria-label="Turn left">&#8634;</button><button data-n="r" aria-label="Turn right">&#8635;</button>
+    <button data-n="up" aria-label="Tilt toward the horizon">&#8963;</button><button data-n="dn" aria-label="Tilt toward the ground">&#8964;</button>
+  </div>
+</main>
+<aside id="panel">
+  <h1>Rezone DC</h1>
+  <section id="sel">
+    <h2 id="name">Click a lot</h2>
+    <p id="facts">Pick a lot on the map, then choose a new zone for it.</p>
+    <ul id="flags"></ul>
+    <div class="row"><button id="add" aria-pressed="false">Add more lots</button><button id="merge" disabled>Combine into one site</button></div>
+  </section>
+  <section>
+    <label for="zone" class="hd">Rezone to</label>
+    <select id="zone" disabled></select>
+    <p id="zd" class="small"></p>
+    <table id="tab"><thead><tr><th scope="col" id="tabh">This lot</th><th scope="col">Today</th><th scope="col">Allowed now</th><th scope="col">Rezoned</th></tr></thead><tbody></tbody></table>
+    <p id="why"></p>
+    <div class="row three"><button id="undo" disabled>Undo</button><button id="restore" disabled>Restore</button><button id="hold" disabled>Hold to see today</button></div>
+  </section>
+  <section id="looks" hidden>
+    <h2>Design</h2>
+    <div class="row"><div><label for="style">Building</label><select id="style"></select></div><div><label for="col">Material or color</label><select id="col"></select></div></div>
+  </section>
+  <section id="scen">
+    <h2>Scenario</h2>
+    <fieldset><legend>What gets built when you rezone an area</legend><div class="seg">
+      <label><input type="radio" name="built" value="all" checked><span>All</span></label><label><input type="radio" name="built" value="agg"><span>Aggressive realistic</span></label><label><input type="radio" name="built" value="mod"><span>Moderate realistic</span></label></div></fieldset>
+    <fieldset><legend>Landmarks and contributing historic buildings</legend><div class="seg">
+      <label><input type="radio" name="hist" value="stay" checked><span>Stay</span></label><label><input type="radio" name="hist" value="go"><span>Go</span></label></div></fieldset>
+    <label for="hw">Lift the Height Act and zoning heights together</label>
+    <div class="row wide"><select id="hw"><option value="">Nowhere</option><option value="dt">Downtown zones</option><option value="metro">Within a half mile of Metro</option><option value="out">Outside the L&rsquo;Enfant city</option><option value="all">Whole city</option><option value="pick">Only lots I select</option></select>
+    <select id="hh" aria-label="Lifted height limit" disabled><option value="160">to 160 ft</option><option value="200">to 200 ft</option><option value="250">to 250 ft</option></select></div>
+  </section>
+  <section id="opts">
+    <h2>Options</h2>
+    <label class="ck"><input type="checkbox" id="iz" checked>Use the inclusionary zoning bonus (20% more floor area)</label>
+    <label class="ck"><input type="checkbox" id="shops" checked>Shops on the ground floor in mixed-use and downtown zones</label>
+    <div id="areaopts" hidden>
+      <label class="ck"><input type="checkbox" id="keepb" checked>Keep buildings with over 60% of the new floor area</label>
+    </div>
+    <label class="num" for="per">Floor area per home, sq ft <input id="per" type="number" min="400" max="3000" step="10" value="930" inputmode="numeric"></label>
+  </section>
+  <section id="total" hidden><h2>All your changes</h2><p id="tot"></p></section>
+  <details><summary>How the scenarios work</summary><ul>
+    <li><b>All</b> builds every eligible lot. It is the theoretical maximum.</li>
+    <li><b>Aggressive realistic</b> builds house lots at the pace the <a href="https://www.dcpolicycenter.org">D.C. Policy Center</a> estimated for allowing small multifamily buildings, 4,500 homes in ten years, spread over the city's 53,938 single-family lots. <b>Moderate realistic</b> uses the rate seen in Portland's inner neighborhoods, about 3.5 homes per 1,000 lots a year. Both show ten years.</li>
+    <li>Lots with the most room to grow over today's building go first. That ranking is my simplification of a land-value test.</li>
+    <li>On apartment, mixed-use and downtown lots, the realistic settings build only where today's floor area is under 35% (aggressive) or 20% (moderate) of what the new zone allows. Those cutoffs are my rules of thumb.</li>
+    <li>These settings apply when you rezone more than one lot. A single lot you pick is always built.</li></ul></details>
+  <details><summary>Sixplexes and fourplexes</summary><ul>
+    <li>These are proposals, not current zones. The sixplex follows positions from <a href="https://ggwash.org">Greater Greater Washington</a> and DC YIMBYs: six homes by right, no floor area ratio, lot minimum, setback or parking minimum, and 70% lot coverage. A 5 ft rear yard stays.</li>
+    <li>The fourplex keeps a 1,400 sq ft minimum lot and buildings under five homes, both from the D.C. Policy Center handbook. Its 60% coverage and 20 ft rear yard are my assumptions.</li>
+    <li>My assumptions: a sixplex covers at most 2,900 sq ft of ground even on a big lot, is no wider than 46 ft, keeps the block's front line where it can, and has homes of at least 600 sq ft including halls.</li></ul></details>
+  <details><summary>Lifting the Height Act</summary><ul>
+    <li>The switch raises both limits at once, because lifting only the federal law would leave most zoning heights where they are. Floor area ratio rises in proportion.</li>
+    <li>It moves mixed-use, downtown and special-purpose zones, and apartment zones of 60 ft and up. House, sixplex and industrial zones don't change.</li>
+    <li>Above 130 ft, floors cover at most 60% of the site and 15,000 sq ft per tower. If a full 130 ft block would hold more, that is drawn instead. These are my assumptions.</li>
+    <li>The L'Enfant city is the boundary in the city's own historic data. Downtown means today's D zones.</li></ul></details>
+  <details><summary>What this does and doesn't know</summary><ul>
+    <li>Each new building is one plausible design drawn to fit its lot, not a proposal or a zoning opinion. Sizes follow the <a href="https://dcoz.dc.gov/page/zoning-regulations-2016-unofficial-version">Zoning Regulations of 2016</a> as posted October 1, 2025, plus the RA-1 changes effective July 10, 2026 and the alley-lot changes effective July 17, 2026.</li>
+    <li>"Pending" zones come from Zoning Commission notices for Cleveland Park, Woodley Park and Wisconsin Avenue. I found no final order for them as of December 18, 2026. Their stated floor area ratios include the affordable housing bonus.</li>
+    <li>The <a href="https://code.dccouncil.gov/us/dc/council/code/sections/6-601.05">Height Act</a> cap applies to every lot unless you lift it. Street width is measured between lot lines, so check any lot close to a cutoff.</li>
+    <li>Special-purpose zones such as the Yards, Walter Reed, St. Elizabeths, Hill East, Barry Farm and Capitol Gateway use their own limits. Where limits vary by parcel inside a zone, the highest is used and the page says so. Zone suffixes such as /DC or /TS can add rules it leaves out.</li>
+    <li>Alley lots allow 25 ft and two stories in most zones, or 30 ft and three stories in denser mixed-use zones. I assume one home per alley lot in house zones and 5 ft yards.</li>
+    <li>Not modeled: PUDs, parking, courts, transition setbacks next to lower zones, downtown sub-area rules, credits, flood rules, side-street setbacks and lots split between zones.</li>
+    <li>Required affordable homes follow the Inclusionary Zoning rules, or IZ Plus where the new zone allows more floor area. The Zoning Commission can decide IZ Plus does not apply.</li>
+    <li>My other assumptions: floors are 9.5 ft, or 14 ft for ground-floor shops and 11 ft in zones with a story limit. Buildings over 85 ft use Type I construction. Deep buildings get a courtyard. Sites over 80,000 sq ft are split into made-up blocks. The 60% cutoff is also an assumption.</li>
+    <li>Floor area per home starts at 930 sq ft, the median for 326 apartment buildings of 20 or more units built since 2015 in the city's assessment records. It counts halls and lobbies, and doesn't apply to sixplexes.</li>
+    <li>Parks, schools, embassies, public buildings and cemeteries stay in an area rezoning. Building code, financing, historic review and tenant protections are not here.</li></ul></details>
+  <details><summary>Where the data comes from</summary><ul>
+    <li>Lots, zoning, historic districts, addresses and assessments: DC GIS and the Office of Tax and Revenue, through <a href="https://opendata.dc.gov">Open Data DC</a>, downloaded December 23, 2026.</li>
+    <li>Building outlines come from the city's building footprint layer. Heights come from a March 2024 lidar flight. Each building is a flat-topped block at its median roof height, or near its taller part where a low wing covers most of the outline. About 2,250 larger buildings had no usable reading, many of them new or inside the federal security zone, and use an estimate.</li>
+    <li>Close up, streets, sidewalks, crosswalks, alleys and front steps come from the city's 2023 base map, and street trees from the Urban Forestry inventory with its measured height and spread. Trees are drawn a little smaller than recorded so they hide less. Trees in yards and parks are not in that inventory.</li>
+    <li>Close up, today's houses are drawn from each footprint, height, year built, row or detached type and roof material on record. Doors, window layout, porches, cornices, dormers and roof shapes are informed guesses, so no single house will match exactly.</li>
+    <li>Sun shadows assume a clear mid-afternoon. They are for looks, not a shadow study.</li>
+    <li>Ground and roofs from farther away: the city's 2025 aerial photo. Wall colors follow the wall material in assessment records. Windows are drawn, not real.</li>
+    <li>Today's floor area is from assessments where that is consistent with the building's size, and otherwise is outline times floors, marked "est." when you pick a single site. Homes today are the city's address-based unit counts.</li></ul></details>
+  <details><summary>About the designs</summary><ul>
+    <li>All of the new building designs are original to this map. They draw on DC rowhouses and warehouses, on recent Navy Yard and Union Market buildings, and on small apartment buildings in Copenhagen, Paris and Germany.</li>
+    <li>Detached-house blocks get mostly gables, brick with corner rooms and the Shelf. Rowhouse blocks get mostly DC rowhouses, with some folded timber and Shelf buildings. Taller sites get the steel, wave and arched warehouse designs.</li>
+    <li>If the map feels slow, turn off Trees or Fine detail at the bottom. It also does this by itself on slower devices.</li>
+    <li>Far-off new buildings are drawn as plain blocks until you move closer.</li></ul></details>
+  <details><summary>Moving around</summary><ul>
+    <li>Drag to move, right-drag or Ctrl-drag to turn and tilt, scroll or pinch to zoom.</li>
+    <li>W A S D or arrow keys move, Q and E turn, R and F tilt, Esc leaves street view or area selection.</li>
+    <li>Shift-click adds or removes a lot. Shift-drag selects an area.</li></ul></details>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="zoning.js"></script>
+<script src="near.js"></script>
+<script src="landmarks.js"></script>
+<script src="buildings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

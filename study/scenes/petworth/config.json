@@ -1,0 +1,229 @@
+{
+ "name": "petworth",
+ "title": "500 block of Randolph Street NW",
+ "short": "Petworth",
+ "note": "A 1912 rowhouse block as it stands today.",
+ "center": [
+  398255,
+  141276
+ ],
+ "sites": [
+  {
+   "lots": [
+    "529 Randolph Street NW"
+   ],
+   "style": "shelf",
+   "col": 0,
+   "hue": 2
+  },
+  {
+   "lots": [
+    "533 Randolph Street NW"
+   ],
+   "style": "fold",
+   "col": 0,
+   "hue": 4
+  },
+  {
+   "lots": [
+    "547 Randolph Street NW",
+    "549 Randolph Street NW"
+   ],
+   "style": "twin",
+   "col": 1,
+   "hue": 6
+  },
+  {
+   "lots": [
+    "532 Shepherd Street NW"
+   ],
+   "style": "row",
+   "col": 3,
+   "hue": 3
+  },
+  {
+   "lots": [
+    "3935 7th Street NW"
+   ],
+   "style": "corner",
+   "col": 0,
+   "hue": 8
+  }
+ ],
+ "views": [
+  {
+   "id": "randolph-st-nw",
+   "label": "Randolph St",
+   "st": [
+    24,
+    -56,
+    -1.12,
+    0.13
+   ]
+  },
+  {
+   "id": "pair",
+   "label": "Mid-block",
+   "st": [
+    -27,
+    -56.4,
+    0.98,
+    0.13
+   ]
+  },
+  {
+   "id": "shepherd-st-nw",
+   "label": "Shepherd St",
+   "st": [
+    4,
+    48.2,
+    -1.95,
+    0.12
+   ]
+  },
+  {
+   "id": "alley",
+   "label": "Alley",
+   "st": [
+    42,
+    -2.5,
+    -1.5,
+    0.05
+   ]
+  },
+  {
+   "id": "top",
+   "label": "From above",
+   "at": {
+    "x": -15,
+    "y": -20,
+    "d": 165,
+    "yaw": -0.45,
+    "pitch": 0.55
+   }
+  }
+ ],
+ "noteplan": "Illustration: five new three-story buildings, 30 homes, on six of the block's lots.",
+ "story": [
+  {
+   "at": 0,
+   "label": "Randolph Street NW  \u00b7  Today",
+   "a": {
+    "st": [
+     34,
+     -56,
+     -1.3,
+     0.09
+    ]
+   },
+   "b": {
+    "st": [
+     25,
+     -56,
+     -1.16,
+     0.12
+    ]
+   }
+  },
+  {
+   "at": 4,
+   "label": "The block from above  \u00b7  Today",
+   "a": {
+    "x": -14,
+    "y": -24,
+    "d": 150,
+    "yaw": -0.62,
+    "pitch": 0.58,
+    "focus": [
+     -8,
+     -34,
+     34
+    ]
+   },
+   "b": {
+    "x": -8,
+    "y": -30,
+    "d": 96,
+    "yaw": -0.42,
+    "pitch": 0.46,
+    "focus": [
+     -8,
+     -34,
+     34
+    ]
+   }
+  },
+  {
+   "at": 7.6,
+   "plan": true,
+   "label": "Five new buildings, 30 homes  \u00b7  Illustration",
+   "a": {
+    "x": -8,
+    "y": -30,
+    "d": 96,
+    "yaw": -0.42,
+    "pitch": 0.46,
+    "focus": [
+     -8,
+     -34,
+     34
+    ]
+   },
+   "b": {
+    "x": -8,
+    "y": -30,
+    "d": 88,
+    "yaw": -0.34,
+    "pitch": 0.46,
+    "focus": [
+     -8,
+     -34,
+     34
+    ]
+   }
+  },
+  {
+   "at": 11,
+   "plan": true,
+   "label": "Randolph Street NW  \u00b7  Two sixplexes in the row",
+   "a": {
+    "st": [
+     25,
+     -56,
+     -1.16,
+     0.12
+    ]
+   },
+   "b": {
+    "st": [
+     17,
+     -56,
+     -0.95,
+     0.17
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "plan": true,
+   "until": 19,
+   "label": "Looking back up the street",
+   "a": {
+    "st": [
+     -29,
+     -56.4,
+     1.05,
+     0.12
+    ]
+   },
+   "b": {
+    "st": [
+     -23,
+     -56.4,
+     0.9,
+     0.15
+    ]
+   }
+  }
+ ]
+}
