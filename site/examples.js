@@ -10,7 +10,7 @@
       more: 'A brick bay front with a slate top floor. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
     { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes in stone', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-5, 21, 8, 1.5, 6.4, 2, 62], via: [-5, 20, 5], walk: [-7, 20.5, 1.68, .5, 7, 2, 66],
       more: 'A five-story apartment building with a stone front and one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
-    { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 7.2, 1, 56],
+    { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
       more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals.' }
   ];
   const R = () => root.rezone, wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * k * (k * (k * 6 - 15) + 10), nf = n => Math.round(n).toLocaleString('en-US'), calm = () => root.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -116,6 +116,7 @@
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) mine(n, e => { P.delete(e.pointerId); gap = 0; }); mine('click', () => {}); mine('dblclick', () => {});
   mine('wheel', e => { e.preventDefault(); stopMove(false); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -60, 60) * .0025)); });
   root.addEventListener('keydown', e => { if (cur && move && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key) && !(e.target.closest && e.target.closest('#sexp button'))) { stopMove(true); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.getElementById('nav').addEventListener('click', e => { const n = cur && orb && e.target.dataset.n; if (!n) return; e.stopImmediatePropagation(); stopMove(false); if (n === 'in' || n === 'out') zoom(n === 'in' ? .8 : 1.25); else turn(n === 'l' ? -40 : n === 'r' ? 40 : 0, n === 'up' ? -14 : n === 'dn' ? 14 : 0); }, true);
   root.addEventListener('resize', () => { if (cur) setTimeout(put, 60); });
 
   // ---------- links ----------

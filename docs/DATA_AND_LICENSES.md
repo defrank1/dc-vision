@@ -108,3 +108,9 @@ Each layer below was checked against its own record on maps2.dcgis.dc.gov or the
 **What the licenses ask for.** CC BY 4.0: credit, a link to the license, and a note that the data was changed. The page has these under Appendix, Credits and licenses, and in Advanced under Where the data comes from. ODbL 1.0, © OpenStreetMap contributors: the two files in `site/landmarks`, the kind-of-front code in `site/shape` (partly chosen from OpenStreetMap building tags by `survey/look.py`), `cmp/parts.json`, `cmp/landmarks_named.json` and `proto/landmarks.json`. These stay open to reuse under ODbL, whatever license the owner picks for the code, and are credited on the page.
 
 This is a reading of published terms, not legal advice.
+
+## Added in Round 8
+
+- **Union Station model:** `site/landmarks/unionstation-opendc.bin`, adapted from Open DC (https://github.com/gregmiller00/open-dc), commit 49e8492ac799594fed99fb0a373fc2fc0ccbdb74, MIT. The notice is in `site/landmarks/NOTICE-open-dc.txt` and linked from the page. Its shape follows District of Columbia footprints and heights (CC BY 4.0, changed). Open DC marks the license of the District laser heights it used as unconfirmed on its side; our own check of that survey is in "License check".
+- **New fronts:** drawn by this project's own code. No photo or outside model was used.
+- **Evidence for the four examples:** District records and 2025 aerial, CC BY 4.0. See `docs/round-8/evidence.md`.
