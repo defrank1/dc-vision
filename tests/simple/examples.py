@@ -1,0 +1,47 @@
+"""Round 8: the four worked examples. The 3D picture itself is not drawn here (that is slow without a graphics card); everything else is real.
+  python3 tests/simple/examples.py [w h]"""
+import json, sys, time
+from ui import *
+W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (1440, 900)
+STUB = "()=>{const r=rezone.ren;if(!r.real){r.real=r.render;r.render=()=>{}}}"
+bad = []
+def ok(name, v, more=''):
+    print('PASS' if v else 'FAIL', name, more, flush=True); bad.extend([] if v else [name])
+def wait(g, js, s=120): g.wait_for_function(js, timeout=s * 1000)
+WANT = {'chevy-chase': (1, 6, 3), 'capitol-hill': (2, 5, 4), 'dupont-circle': (16, 31, 5), 'wisconsin-avenue': (0, 69, 6)}
+g = page(W, H); g.evaluate(STUB); wait(g, '!!rezone.far&&!!document.querySelector("[data-station]")')
+req = []; g.on('request', lambda r: req.append(r.url)); ok('nothing about examples is loaded or shown at the start', g.evaluate('!Examples.on&&!Examples.state.held') and g.locator('#sexp button').count() == 1)
+CAM = "JSON.stringify([rezone.V.x,rezone.V.y,rezone.V.d,rezone.V.pitch,rezone.V.yaw,rezone.V.st])"
+def st(): return g.evaluate("""()=>{const s=rezone.simple.state;return JSON.stringify([[...s.stations],s.miles,s.lots,s.drawn,s.type,s.share,s.respect,s.shown,s.undo,s.result&&[s.result.homes,s.result.was,s.result.sel.length],rezone.simple.bright,location.hash,rezone.simpleMap.origin&&1,[...document.querySelectorAll('#stabs [aria-checked=true]')].map(b=>b.dataset.tab).join()])}""")
+def calm(): wait(g, '!Examples.busy()&&!rezone.simple.state.busy'); g.wait_for_timeout(300)
+def click(sel): g.evaluate("s=>document.querySelector(s).click()", sel)
+# 1. a scenario of one's own, then all four twice, then out
+g.evaluate("()=>{document.querySelector('[data-station=\"Petworth\"],[data-station^=\"Georgia Ave\"]').click()}"); g.wait_for_timeout(500); click('#sshow'); wait(g, 'rezone.simple.state.shown&&!!rezone.simple.state.result&&!rezone.simple.state.busy'); click('#smark'); g.wait_for_timeout(1500)
+g.evaluate("()=>{Object.assign(rezone.V,{x:rezone.V.x+40,y:rezone.V.y-25,d:512,pitch:.61,yaw:.4});rezone.redraw()}"); g.wait_for_timeout(1500)
+before, cam, mem = st(), g.evaluate(CAM), []
+for lap in range(2):
+    for i, (was, new, fl) in WANT.items():
+        click('#sexp [data-x=list]') if g.locator('#sexp [data-ex]').count() == 0 else None; click(f'#sexp [data-ex="{i}"]'); wait(g, f'Examples.state.id==="{i}"'); calm(); r = g.evaluate('rezone.simple.state.result'); s = g.evaluate('Examples.state')
+        ok(f'{i} lap {lap + 1}: {was} to {new} homes, {fl} floors, one lot, preservation on', (r['was'], r['homes'], r['tall'], len(r['sel'])) == (was, new, fl, 1) and r['respect'] and not s['note'], g.inner_text('#sexp .exn').replace('\n', ' | '))
+        ok('  its own front is used, no tint', g.evaluate("""()=>{const e=Examples.LIST.find(q=>q.id===Examples.state.id),s=rezone.sites.get(e.lot);return !!s&&Examples.front(s)[0]===e.front[0]&&Simple.tint(rezone.V)===0}""")); 
+        mem.append(g.evaluate('[rezone.nb.children.length,rezone.sites.size,rezone.ren.info.memory.geometries]'))
+        if lap: continue
+        c0 = g.evaluate(CAM); click('[data-today="1"]'); a = g.evaluate('[rezone.peek,rezone.nb.visible,Examples.state.today]'); c1 = g.evaluate(CAM); h1 = g.evaluate('location.hash'); click('[data-today="0"]'); b = g.evaluate('[rezone.peek,rezone.nb.visible,Examples.state.today]'); ok('  Today and back, same camera', a == [True, False, True] and b == [False, True, False] and c0 == c1 == g.evaluate(CAM) and h1 == f'#example={i}&today', h1)
+        for k in range(20 if i == 'chevy-chase' else 2):
+            g.evaluate("()=>{const b=document.querySelector('[data-x=hold]');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:5}))}"); x = g.evaluate('rezone.peek'); g.evaluate("()=>{const b=document.querySelector('[data-x=hold]');b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:5}))}"); y = g.evaluate('rezone.peek')
+            if not x or y: break
+        ok('  Hold for before, pressed again and again', x and not y)
+        click('[data-view=sidewalk]'); g.wait_for_timeout(700); m = g.evaluate('Examples.state'); click('[data-x=skip]'); e = g.evaluate('Examples.state'); w = g.evaluate("Examples.LIST.find(q=>q.id===Examples.state.id).walk"); ok('  the move runs, and Skip lands exactly on the sidewalk view', m['moving'] and not e['moving'] and [e['cam'][q] for q in ('a', 'b', 'eye', 'ta', 'th', 'ti', 'fov')] == w and 'view=sidewalk' in g.evaluate('location.hash'))
+        p = g.evaluate("""async()=>{const s=rezone.ren.getSize(new THREE.Vector2()),q=rezone.ren.getPixelRatio(),c=await Examples.shoot(),t=rezone.ren.getSize(new THREE.Vector2());return [c.width,c.height,s.x===t.x&&s.y===t.y&&q===rezone.ren.getPixelRatio(),Contact.active]}"""); ok('  picture is 1920 by 1080 and the canvas goes back', p[:3] == [1920, 1080, True], p)
+click('[data-x=exit]'); wait(g, '!Examples.state.held'); g.wait_for_timeout(1500); ok('after eight openings the earlier scenario is back', st() == before, '' if st() == before else before + ' ' + st()); ok('and the camera, exactly', g.evaluate(CAM) == cam, g.evaluate(CAM) + cam if g.evaluate(CAM) != cam else ''); ok('no custom front is left on', g.evaluate('!Examples.on&&Examples.front({lots:[1400037]})===null')); ok('one lot drawn each time, nothing piles up', all(m[1] == 1 for m in mem) and max(m[0] for m in mem) <= 4 and mem[-1][2] <= mem[3][2] * 1.35, mem)
+click('#sundo'); g.wait_for_timeout(1500); ok('Undo still works', g.evaluate('rezone.simple.state.shown') is False)
+# 2. links: straight in, refreshed, by moving between them, and from Advanced
+close(g)
+for i in WANT:
+    g = page(W, H, hash=f'#example={i}&view=sidewalk'); g.evaluate(STUB); wait(g, f'Examples.state.id==="{i}"'); calm(); ok(f'link opens {i}', g.evaluate('Examples.state.view') == 'sidewalk' and g.evaluate('rezone.simple.state.result.homes') == WANT[i][1])
+    if i == 'chevy-chase': g.evaluate("location.hash='#example=dupont-circle'"); wait(g, 'Examples.state.id==="dupont-circle"'); calm(); ok('changing the address moves to another example', True); click('[data-x=exit]'); wait(g, '!Examples.state.held'); ok('leaving clears the link', 'example' not in g.evaluate('location.href'))
+    if g.err: ok('no errors', False, g.err[:3])
+    close(g)
+g = page(W, H, hash='#advanced'); g.evaluate(STUB); wait(g, 'rezone.sites.size>0'); g.wait_for_timeout(1500); A = "JSON.stringify([[...rezone.sites].map(([k,s])=>[k,s.zone,s.res&&s.res.homes]),[...rezone.sel],rezone.V])"; a0 = g.evaluate(A); ok('#advanced still opens Advanced', not g.evaluate("document.body.classList.contains('simple')"))
+g.evaluate("location.hash='#example=capitol-hill'"); wait(g, 'Examples.state.id==="capitol-hill"'); calm(); click('[data-x=exit]'); wait(g, "!Examples.state.held&&!document.body.classList.contains('simple')"); g.wait_for_timeout(1500); ok('work in Advanced is as it was', g.evaluate(A) == a0, '' if g.evaluate(A) == a0 else g.evaluate(A)[:300] + ' WAS ' + a0[:300]); ok('no errors', not g.err, g.err[:3]); close(g)
+print('All passed.' if not bad else f'{len(bad)} failed: {bad}'); sys.exit(bool(bad))
