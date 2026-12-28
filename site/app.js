@@ -413,7 +413,7 @@ const ov = new T.Group(), nb = new T.Group(); scene.add(ov, nb); let kitM = null
 const flat = P => P.map(p => [p[0], -p[1]]);
 function clearOv() { for (const m of ov.children) m.geometry.dispose(); ov.clear(); }
 const hash = k => { let h = k ^ 0x9e3779b9; h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); return (h ^ h >>> 16) >>> 0; };
-const mats = {}, HOUSEY = ['twin', 'corner', 'lean', 'eave', 'corner', 'twin', 'fold', 'shelf', 'shelf'], ROWY = ['row', 'fold', 'row', 'row', 'shelf', 'row', 'fold'], TALL = ['twinw', 'steel', 'wave'], MIDR = ['grid', 'twinw', 'grid', 'steel'];
+const mats = {}, HOUSEY = ['twin', 'porch', 'villa', 'eave', 'corner', 'porch', 'fold', 'villa', 'shelf'], ROWY = ['row', 'bay', 'recess', 'bay', 'shelf', 'stone', 'fold'], TALL = ['twinw', 'avenue', 'avenue', 'wave'], MIDR = ['avenue', 'twinw', 'avenue', 'grid'];
 // Pieces of a site that suit a small-building design: near-rectangular, up to 4 floors, house-width.
 function pieces(s) {
   const r = s.res, f = r.frame; if (r.rect) return [{ fr: f, q: r.rect, n: r.floors }]; if (r.shopSf || r.floors > 4 || r.z && r.z.pdr) return null; const out = [];
@@ -425,14 +425,21 @@ function pieces(s) {
 // Simple mode: masonry first, a small range of quiet colors, and the same choice for a lot whatever scale is picked.
 function calmLook(s, i) {
   const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], n = hash(h + 7) % 10, pick = L => L[hash(h) % L.length], red = [0, 1, 2, 4, 1, 3, 5, 0, 2, 3];
+  const own = self.Examples && Examples.front(s); if (own) return { st: own[0], h, col: own[1], p };   // the four curated examples, only while one is shown
+  const f8 = front8(p, P, n, pick, h); if (f8) return { st: f8, h, col: hash(h + 5) % Kit.PAL[f8].length, p };
   if (p) { const w = p.q.w; if (w > 8.2 && p.n === 3 && n < 4 && P.length < 3) return { st: pick(['lean', 'eave', 'corner']), h, col: hash(h + 3) % 2, p }; if (w <= 8.2 && n > 4) return { st: 'row', h, col: pick([0, 0, 3, 12, 14, 6]), p }; return { st: 'infill', h, col: pick(red), p }; }
   if (n < 8 || s.res.shopSf > 0) return { st: 'mason', h, col: pick(red), p }; if (n < 9) return { st: 'grid', h, col: pick([0, 1, 3]), p }; return { st: 'twinw', h, col: pick([0, 2]), p };
+}
+// Round 8: which of the new fronts suits this piece, by width, floors, side yards and room in front; null keeps an earlier design.
+function fits8(st, p) { const { w, v, gl, gr } = p.q, free = gl || gr, n = p.n; return st === 'porch' ? w > 8.2 && w < 13.5 && free && n <= 3 && n > 1 && v > 3.6 : st === 'villa' ? w > 8.2 && w < 15 && free && n <= 3 && n > 1 && v > 2.7 : st === 'bay' ? w > 4.9 && w < 13 && n > 1 : st === 'recess' ? w > 4.4 && w < 12 && n > 1 : st === 'stone' ? w > 5.8 && w < 10.6 && n > 2 : true; }
+function front8(p, P, n, pick, h) {
+  if (!p) return h % 10 < 7 ? 'avenue' : null; if (n === 9) return null; const free = (p.q.gl || p.q.gr) && p.q.w > 8.2 && p.n <= 3, L = (free ? ['porch', 'villa', 'porch', 'villa', 'porch'] : ['bay', 'recess', 'bay', 'stone', 'bay', 'recess', 'bay']), st = pick(L); return fits8(st, p) ? st : L.find(q => fits8(q, p)) || null;
 }
 function look(s, i = 0) {
   if (s.calm) return calmLook(s, i);
   if (s.court) { const h = hash(s.lots[0] * 31 + i * 977), st = Kit.COURT.includes(s.style) ? s.style : ['haus', 'haus', 'haus', 'grid', 'haus', 'twinw'][h % 6]; return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p: null }; }
   const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; let st = s.style;
-  if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf'].includes(q) || p.q.w > 6.5 && q === 'lean') && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
+  if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf', 'bay', 'recess', 'stone'].includes(q) || p.q.w > 6.5 && q === 'lean') && fits8(q, p) && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
   else if (!Kit.BIG.includes(st)) { const pool = s.res.floors >= 7 ? TALL : MIDR; st = pool[h % pool.length]; }
   return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p };
 }
@@ -447,8 +454,8 @@ function drawCourt(B, s) {
 }
 // One new building with its real front, its yard and its doors.
 function drawSite(B, G, s, zc) {
-  const r = s.res; B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * p.q.v, F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * p.q.v]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
-      else { const kind = edges(s); s.doors = []; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+  const r = s.res; B.bare = !!(self.Examples && Examples.front(s)); B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n, H: r.height / FT, homes: r.homes || r.units || 0 }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * (p.q.v - B.reach), F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * (p.q.v - B.reach)]); if (!i) s.out = Object.entries(B.out).filter(e => e[1]).map(([k, q]) => [k, ...[q[0], q[1]].map(x => [F.o[0] + F.t[0] * (p.q.u + x) + F.n[0] * (p.q.v - q[2]), F.o[1] + F.t[1] * (p.q.u + x) + F.n[1] * (p.q.v - q[2])])]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+      else { const kind = edges(s); s.doors = []; s.out = null; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
 }
 let stale = false, newTrees = [];   // changed while Before was held: built when it is let go
 function buildNew() {
@@ -931,7 +938,7 @@ function stats(runs=0){
 }
 $('measure').onclick=()=>{ const q=stats(20), M=n=>(n/1e6).toFixed(2)+' million', k=$('bview').value;
   $('measured').textContent=[(k?VIEWS[k].name:'Current view')+(q.settled?'':' (still loading, so measure again)'),`${q.frameMs} ms per frame (${Math.round(1000/q.frameMs)} per second), or ${q.shadowFrameMs} ms when shadows are redrawn`,`${M(q.main.triangles)} triangles in ${nf(q.main.calls)} draw calls, plus ${M(q.passes.triangles)} in ${nf(q.passes.calls)} for shadows`,`${nf(q.buildings)} buildings loaded, ${nf(q.detailed)} in full detail`,`About ${nf(q.geometryMB)} MB of shapes and ${nf(q.textureMB)} MB of images`,`${q.size.join(' × ')} pixels on ${q.gpu}`].join('\n'); };
-self.rezone = { Motion, get full() { const b = native(); return [Math.floor($('map').clientWidth * b), Math.floor($('map').clientHeight * b)]; }, tileLog, get resized() { return resized; }, redraw, quality: () => { Motion.need = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
+self.rezone = { Motion, place, fit: () => fit(), get peek() { return peek; }, get full() { const b = native(); return [Math.floor($('map').clientWidth * b), Math.floor($('map').clientHeight * b)]; }, tileLog, get resized() { return resized; }, redraw, quality: () => { Motion.need = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);
 }
 if (Look.sync) Look.sync();

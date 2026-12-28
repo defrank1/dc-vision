@@ -1,0 +1,130 @@
+// Round 8: four worked examples. Each is one real lot run through the same scenario engine as everything else in Simple; only the choice of front and the
+// cameras are set by hand. Nothing here loads or runs until someone opens one. Links: #example=<id>, with &view=sidewalk and &today if wanted.
+(root => {
+  // o, t, n: a corner of the lot, the street's direction and the way into the lot, EPSG:26985. w: width of the front. Cameras: a along the street from the
+  // middle of the front, b out from the lot line, eye height; then what they look at: along, height, into the lot; and the lens.
+  const LIST = [
+    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes in one house', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [12, 14, 8, -1, 4.2, 5, 54], walk: [12, 15.5, 1.68, -1, 5, 5, 52],
+      more: 'A three-story building the size of a large house, with one shared porch. The 1931 house here today has one home. Moderate is a Simple mode setting, not a zoning district.' },
+    { id: 'capitol-hill', name: 'Capitol Hill', what: 'Five homes in a rowhouse', adr: '1112 C St SE', lot: 7004083, type: 'medium', front: ['bay', 0], o: [400789.2, 135367], t: [1, 0], n: [0, 1], w: 6.8, block: [7, 11.5, 8, .5, 5, 1, 66], via: [7, 11.5, 2], walk: [6, 18, 1.68, .3, 5.4, 1, 56],
+      more: 'A brick bay front with a slate top floor. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
+    { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes in stone', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-5, 21, 8, 1.5, 6.4, 2, 62], via: [-5, 20, 5], walk: [-7, 20.5, 1.68, .5, 7, 2, 66],
+      more: 'A five-story apartment building with a stone front and one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
+    { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
+      more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals.' }
+  ];
+  const R = () => root.rezone, wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * k * (k * (k * 6 - 15) + 10), nf = n => Math.round(n).toLocaleString('en-US'), calm = () => root.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let box = null, card = null, open_ = false, cur = null, was = null, chain = Promise.resolve(), ticket = 0, view = 'block', today = false, orb = null, move = null, note = '', loading = false, result = null, hold = null, info = false;
+  const SECONDS = 9;
+
+  // ---------- cameras ----------
+  // A view is kept as a point looked at and a camera around it, so dragging turns about the building and never through it.
+  const spot = (e, a, b) => { const [X0, Y0] = root.Stage.X.origin(), m = e.w / 2; return [e.o[0] - X0 + e.t[0] * (m + a) - e.n[0] * b, e.o[1] - Y0 + e.t[1] * (m + a) - e.n[1] * b]; };
+  const from = (e, c) => ({ a: c[0], b: c[1], eye: c[2], ta: c[3], th: c[4], ti: c[5], fov: c[6] });
+  // From one view to the other, bent through `via` where a straight line would pass through a tree.
+  const blend = (p, q, k, m) => { const o = {}; for (const i in p) o[i] = mix(p[i], q[i], k); if (m) ['a', 'b', 'eye'].forEach((i, j) => o[i] = (1 - k) * (1 - k) * p[i] + 2 * k * (1 - k) * m[j] + k * k * q[i]); return o; };
+  // The card covers part of the map, so the view turns a little to bring the building to the middle of what is left. Saved pictures use the plain view.
+  function pose(e, c, plain) {
+    const [x, y] = spot(e, c.a, c.b), [tx, ty] = spot(e, c.ta, -c.ti), d = Math.hypot(tx - x, ty - y); let yaw = Math.atan2(tx - x, ty - y), pitch = Math.atan2(c.th - c.eye, d), fov = c.fov;
+    if (!plain) { const m = document.getElementById('map').getBoundingClientRect(), k = card.getBoundingClientRect(), W = m.width, H = m.height, low = k.width > W * .8, free = low ? W : W - (k.right - m.left), asp = (low ? W / Math.max(120, k.top - m.top) : free / H), half = v => Math.tan(v * Math.PI / 360);
+      const want = half(fov) * Math.min(1.5, Math.max(1, 1.5 / asp)) * (low ? H / Math.max(120, k.top - m.top) : 1); fov = clamp(2 * Math.atan(want) * 180 / Math.PI, 20, 96); const h = half(fov); if (low) pitch -= Math.atan((1 - (k.top - m.top) / H) * h); else yaw -= Math.atan((k.right - m.left) / H * h); }
+    return { x, y, yaw, pitch, eye: c.eye, fov, near: .3 };
+  }
+  const put = () => { if (!cur || !orb) return; const V = R().V, [x, y] = spot(cur, 0, 0); Object.assign(V, { x, y, d: 90, pitch: .5, yaw: Math.atan2(cur.n[0], cur.n[1]) }); V.st = pose(cur, orb); R().redraw(); };
+  function stopMove(end) { if (!move) return; const m = move; move = null; if (end) { orb = { ...m.to }; put(); } paint(); }
+  // One slow move between the two views, along the street and down to eye level. Any key, click or drag ends it at once.
+  function go(v, quick) {
+    if (!cur) return; if (move) { stopMove(true); if (v === view) return; } const to = from(cur, cur[v === 'block' ? 'block' : 'walk']), a = { ...orb }; view = v; link();
+    if (quick || calm()) { orb = to; put(); paint(); return; }
+    const me = move = { to }; let t0 = null; const step = now => { if (move !== me) return; t0 = t0 ?? now; const k = clamp((now - t0) / 1000 / SECONDS, 0, 1); orb = blend(a, to, ease(k), cur.via); put(); if (k >= 1) { move = null; paint(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); paint();
+  }
+
+  // ---------- in and out ----------
+  const link = () => { if (cur) history.replaceState(null, '', `#example=${cur.id}${view === 'sidewalk' ? '&view=sidewalk' : ''}${today ? '&today' : ''}`); };
+  function show(t) { today = t; if (cur) R().simpleMap.before(t); link(); paint(); }
+  const queue = f => chain = chain.then(f, f);
+  async function enter(id, o = {}) {
+    const e = LIST.find(q => q.id === id); if (!e) return; const me = ++ticket; move = null; open_ = true; note = ''; loading = true; if (hold) hold(false);
+    await queue(async () => {
+      if (me !== ticket) return; const r = R();
+      if (!was) { const adv = !document.body.classList.contains('simple'); if (adv) r.toSimple(); for (let i = 0; !r.simple && i < 200; i++) await wait(50); const { st, ...v } = r.V; was = { adv, V: v, st: st ? { ...st } : null, hash: adv ? '#advanced' : /example=/.test(location.hash) ? '' : location.hash, back: null, dup: LIST.some(q => r.sites.has(q.lot)) }; }
+      if (today) { r.simpleMap.before(false); today = false; }
+      E.on = true; cur = e; result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
+      try { const back = await r.simple.scene(null, { lots: new Set([e.lot]), type: e.type, share: 'All', respect: true }); if (!was.back) was.back = back; result = r.simple.state.result; if (!result || !result.homes) throw Error('no building'); }
+      catch (x) { console.warn('Example', x); note = 'This example did not load. Check your connection and try again.'; }
+      if (me !== ticket) return; if (was.dup) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
+      const t0 = performance.now(); let q = 0; while (me === ticket && q < 4 && performance.now() - t0 < 30000) { await wait(150); q = r.N.busy() || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles ? 0 : q + 1; }
+      if (me === ticket) { loading = false; paint(); }
+    });
+  }
+  async function exit() {
+    ticket++; move = null; open_ = false; if (hold) hold(false);
+    await queue(async () => {
+      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; cur = null; orb = null; result = null; loading = false; note = '';
+      if (w.back) await w.back(); if (w.dup) r.simpleMap.redo(); Object.assign(r.V, w.V); r.V.st = w.st; was = null; history.replaceState(null, '', location.pathname + location.search + w.hash); r.simpleMap.highlight(r.simple.bright); paint(); r.redraw(); if (w.adv) await r.toAdvanced();
+    });
+  }
+
+  // ---------- picture ----------
+  // Drawn by the map itself at 1920 by 1080, without the card, then the canvas goes straight back to its own size.
+  async function shoot(o = {}) {
+    if (!cur) return null; stopMove(true); const r = R(), { ren, cam, V, N, scene } = r, max = ren.capabilities.maxTextureSize, keep = V.st, sizes = o.size ? [o.size] : [[1920, 1080], [1280, 720]]; let out = null;
+    for (const [w, h] of sizes) { if (Math.max(w, h) > max) continue;
+      try { ren.setPixelRatio(1); ren.setSize(w, h, false); if (ren.domElement.width !== w) throw Error('size'); cam.aspect = w / h; V.st = pose(cur, orb, true); r.place(); N.dome.position.copy(cam.position); N.trees(true); N.changed(); N.maps(); root.Contact.render(ren, scene, cam, V); if (ren.getContext().isContextLost()) throw Error('lost');
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(ren.domElement, 0, 0); if (o.credit !== false) { const f = Math.round(h / 60), a = `DC Vision · ${cur.adr} · ${today ? 'Today' : 'Illustrative scenario, not a proposal'}`, b = 'City data and air photo: DC, CC BY 4.0. Fronts are drawings, not surveys.'; x.fillStyle = 'rgba(20,22,24,.72)'; x.fillRect(0, h - f * 2, w, f * 2); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = `600 ${f}px system-ui,sans-serif`; x.fillText(a, f, h - f); x.font = `${f * .86}px system-ui,sans-serif`; x.textAlign = 'right'; x.fillText(b, w - f, h - f); }
+        out = c; } catch (e) { console.warn('Picture', w, h, e); }
+      V.st = keep; root.Contact.set(false); root.Contact.set(true); r.fit(); r.place(); N.trees(true); r.redraw(); if (out) break; }
+    return out;
+  }
+  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
+  async function share() { link(); try { await navigator.clipboard.writeText(location.href); note = 'Link copied.'; } catch (e) { note = 'Copy the address from the address bar.'; } paint(); }
+
+  // ---------- card ----------
+  const seg = (name, L, now, k) => `<div class="sseg" role="radiogroup" aria-label="${name}">${L.map(([v, t]) => `<button type="button" role="radio" data-${k}="${v}" aria-checked="${v === now}" tabindex="${v === now ? 0 : -1}">${t}</button>`).join('')}</div>`;
+  const four = () => `<div class="exl">${LIST.map(e => `<button type="button" data-ex="${e.id}" ${cur === e ? 'aria-current="true"' : ''}><b>${e.name}</b><span>${e.what}</span></button>`).join('')}</div>`;
+  function paint() {
+    if (!box) return; const act = document.activeElement, f = act && box.contains(act) ? Object.entries(act.dataset)[0] : null; card.classList.toggle('ex', !!cur);
+    if (!cur) box.innerHTML = `<button type="button" class="exo" data-x="list" aria-expanded="${open_}">Explore examples</button>${open_ ? four() : ''}`;
+    else { const t = result;
+      box.innerHTML = `<div class="exh"><h2>${cur.name}</h2><button type="button" class="lnk" data-x="exit">Exit examples</button></div><p class="exw">${cur.what}, ${cur.adr}</p>
+      ${note && !t ? '' : t ? `<p class="exn"><b>+${nf(t.homes - t.was)} homes</b><span>${nf(t.was)} today, ${nf(t.homes)} with new homes · ${t.tall} floors</span></p>` : '<p class="exn"><b>Loading</b><span>Drawing the block</span></p>'}
+      ${seg('Show', [['1', 'Today'], ['0', 'With new homes']], today ? '1' : '0', 'today')}${seg('View', [['block', 'Block view'], ['sidewalk', 'Sidewalk view']], view, 'view')}
+      <div class="exb">${move ? '<button type="button" data-x="skip">Skip to the end</button>' : '<button type="button" data-x="hold" aria-pressed="false">Hold for before</button>'}<button type="button" data-x="save" ${t ? '' : 'disabled'}>Save image</button><button type="button" data-x="share">Copy link</button></div>
+      <p class="sm" role="status" aria-live="polite">${note || (loading && t ? 'Adding detail' : '')}</p>
+      <details ${info ? 'open' : ''}><summary>About this example</summary><p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
+      <h3>Other examples</h3>${four()}`; }
+    if (f) { const n = box.querySelector(`[data-${f[0]}="${f[1]}"]`); if (n) n.focus({ preventScroll: true }); }
+  }
+  function mount(el, c) {
+    box = el; card = c; paint();
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.x !== 'skip' && move && !d.view) stopMove(true); if (d.ex) { if (!cur || cur.id !== d.ex) enter(d.ex); } else if (d.today) show(d.today === '1'); else if (d.view) go(d.view); else if (d.x === 'list') { open_ = !open_; paint(); } else if (d.x === 'exit') exit(); else if (d.x === 'skip') stopMove(true); else if (d.x === 'save') save(); else if (d.x === 'share') share(); });
+    box.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') info = e.target.open; }, true);
+    box.addEventListener('keydown', e => { const b = e.target.closest('[role=radio]'); if (b && /^Arrow/.test(e.key)) { e.preventDefault(); e.stopPropagation(); const o = [...b.parentNode.children].find(q => q !== b), k = Object.entries(o.dataset)[0]; o.click(); const n = box.querySelector(`[data-${k[0]}="${k[1]}"]`); if (n) n.focus(); } });
+    hold = v => { const b = box.querySelector('[data-x=hold]'); if (!cur || hold.v === v) return; hold.v = v; R().simpleMap.before(v || today); if (b) { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Today' : 'Hold for before'; } };
+    box.addEventListener('pointerdown', e => { const b = e.target.closest('[data-x=hold]'); if (b) { try { b.setPointerCapture(e.pointerId); } catch (x) { /* synthetic press */ } hold(true); } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(n, () => hold(false)); box.addEventListener('focusout', () => hold(false));
+    box.addEventListener('keydown', e => { if (e.target.dataset && e.target.dataset.x === 'hold' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); hold(true); } }); box.addEventListener('keyup', () => hold(false));
+    card.addEventListener('click', e => { if (cur && e.target.id === 'sadv') { e.stopImmediatePropagation(); exit().then(() => R().toAdvanced()); } }, true);
+  }
+
+  // ---------- turning about the building ----------
+  const cv = document.getElementById('c'), P = new Map(); let gap = 0;
+  const turn = (dx, dy) => { const c = orb, x = c.a - c.ta, y = c.b + c.ti, d = Math.hypot(x, y), h = Math.atan2(x, y) - dx * .005, az = clamp(h, -1.2, 1.2); orb = { ...c, a: c.ta + Math.sin(az) * d, b: Math.max(2, Math.cos(az) * d - c.ti), eye: clamp(c.eye + dy * d * .006, 1.68, Math.max(9, d * 1.1)) }; put(); };
+  const zoom = k => { const c = orb, x = c.a - c.ta, y = c.b + c.ti, d = Math.hypot(x, y), n = clamp(d * k, 11, 95) / d; orb = { ...c, a: c.ta + x * n, b: Math.max(2, y * n - c.ti), eye: c.eye <= 1.7 ? c.eye : clamp(c.eye * n, 1.68, 95) }; put(); };
+  const mine = (n, f) => cv.addEventListener(n, e => { if (!cur || !orb) return; e.stopImmediatePropagation(); f(e); }, { capture: true, passive: false });
+  mine('pointerdown', e => { stopMove(false); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* synthetic press */ } P.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; });
+  mine('pointermove', e => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) turn(dx, dy); else { const [a, b] = [...P.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; } });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) mine(n, e => { P.delete(e.pointerId); gap = 0; }); mine('click', () => {}); mine('dblclick', () => {});
+  mine('wheel', e => { e.preventDefault(); stopMove(false); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -60, 60) * .0025)); });
+  root.addEventListener('keydown', e => { if (cur && move && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key) && !(e.target.closest && e.target.closest('#sexp button'))) { stopMove(true); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.getElementById('nav').addEventListener('click', e => { const n = cur && orb && e.target.dataset.n; if (!n) return; e.stopImmediatePropagation(); stopMove(false); if (n === 'in' || n === 'out') zoom(n === 'in' ? .8 : 1.25); else turn(n === 'l' ? -40 : n === 'r' ? 40 : 0, n === 'up' ? -14 : n === 'dn' ? 14 : 0); }, true);
+  root.addEventListener('resize', () => { if (cur) setTimeout(put, 60); });
+
+  // ---------- links ----------
+  const asked = () => { const q = new URLSearchParams(location.hash.slice(1)), id = q.get('example'); return id && LIST.some(e => e.id === id) ? { id, view: q.get('view'), today: q.has('today') } : null; };
+  async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id) enter(q.id, q); }
+  root.addEventListener('hashchange', follow);
+
+  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on && s.lots[0] === cur.lot ? E.study || cur.front : null, study: null,
+    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
+  follow();
+})(window);

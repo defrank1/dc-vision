@@ -2,6 +2,13 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-8 · December 28, 2026
+
+- New homes drawn as buildings that belong on their block: porch houses, brick bay fronts, stone apartments, and shops with real shopfronts.
+- Explore examples: four worked scenes with Today and With new homes, two views, a share link each and Save image.
+- Union Station is now a detailed model from the Open DC project.
+- Zoning rules, protected land and all home counts are unchanged.
+
 ## simple-5 · December 27, 2026
 
 - Streets, trees and detailed houses no longer disappear after slow movement.

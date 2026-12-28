@@ -104,6 +104,7 @@
   function build() {
     card = el(`<section id="scard" aria-label="Rezone DC, Simple">
       <header><h1>Rezone DC</h1><button type="button" id="sadv">Advanced</button></header>
+      <div id="sexp"></div>
       <div id="sbody"><div id="ssum" hidden><span></span><button type="button" class="lnk" id="sedit">Edit</button></div><div id="sarea"><h2 id="sq1">Where?</h2><div id="stabs"></div><div id="swhere"></div></div>
       <h2>Allow up to what scale?</h2><div id="sgroup"></div><div id="stypes" role="radiogroup" aria-label="Building scale"></div>
       <h2>How much changes?</h2><div id="sshare"></div><p class="sm" id="spct"></p></div>
@@ -111,7 +112,7 @@
       <button type="button" id="sshow">Show changes</button><p id="sres" role="status" aria-live="polite"></p>
       <div id="sdiff" hidden><span></span><div><button type="button" class="lnk" id="szoom"></button><button type="button" class="lnk" id="sdone">Show all changes</button></div></div><div class="srow" id="sbright" hidden><span id="sbl">Highlight changes</span><button type="button" id="smark" class="sw" role="switch" aria-labelledby="sbl"></button></div><div id="sback" hidden><button type="button" id="sbefore">Hold for before</button><button type="button" id="sundo">Undo</button><button type="button" id="sreset">Reset</button></div></div>
       <footer><span>Illustrative scenario</span><button type="button" id="sapp">Appendix</button></footer></section>`);
-    $('map').append(card);
+    $('map').append(card); if (root.Examples) root.Examples.mount($('sexp'), card);
     card.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
       if (d.tab) { tab = d.tab; if (map.drawing && tab !== 'draw') map.draw(false); if (tab === 'draw' && !map.drawing) map.draw(true); whereKey = ''; paint(); }
@@ -225,12 +226,12 @@
         <li>Metro stations and Metrobus lines: WMATA, through Open Data DC, December 27, 2026. Bus streets are this map’s own list: main streets, only where a current Metrobus line runs along them. They are not an official transit network or Comprehensive Plan corridors.</li>
         <li>Place Type names: draft Future Land Use Map, March 2026, field PT_Update.</li>
         <li>Far-off buildings are plain blocks at recorded heights. Doors, colors and materials are guesses.</li></ul>
-      <h3>Credits and licenses</h3><ul><li>Data © City of Washington, DC and WMATA, through <a href="https://opendata.dc.gov" target="_blank" rel="noopener">Open Data DC</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. It has been combined, simplified and changed for this map. The 2024 laser survey is public domain (CC0).</li><li>Capitol and Washington Monument shapes, and building names and types: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</li><li>Materials, sky and leaves: Poly Haven and ambientCG (CC0). Software: three.js (MIT), Clipper (Boost).</li><li>An independent project. Not made or endorsed by the District government or WMATA.</li></ul></div>`;
+      <h3>Credits and licenses</h3><ul><li>Data © City of Washington, DC and WMATA, through <a href="https://opendata.dc.gov" target="_blank" rel="noopener">Open Data DC</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. It has been combined, simplified and changed for this map. The 2024 laser survey is public domain (CC0).</li><li>Capitol and Washington Monument shapes, and building names and types: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</li><li>Union Station: adapted from <a href="https://github.com/gregmiller00/open-dc" target="_blank" rel="noopener">Open DC</a>, <a href="landmarks/NOTICE-open-dc.txt" target="_blank" rel="noopener">MIT license</a>.</li><li>Materials, sky and leaves: Poly Haven and ambientCG (CC0). Software: three.js (MIT), Clipper (Boost).</li><li>An independent project. Not made or endorsed by the District government or WMATA.</li></ul></div>`;
   }
 
   root.Simple = {
     // Red on new buildings. On: at every zoom, softer up close. Off: natural color.
-    tint: V => !bright ? 0 : V.st ? .4 : .4 + .4 * Math.max(0, Math.min(1, (V.d - 230) / 450)),
+    tint: V => !bright || root.Examples && root.Examples.on ? 0 : V.st ? .4 : .4 + .4 * Math.max(0, Math.min(1, (V.d - 230) / 450)),
     START: { x: 396325, y: 138060, d: 1500, pitch: .62, yaw: .25 },
     open(m) {
       map = m; on = true; if (!card) build(); card.hidden = false;
@@ -254,14 +255,14 @@
       const L = map.far.within(inside, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); if (!L.length) { message = 'No lots in that box.'; paint(); return; } L.forEach(k => st.drawn.add(k)); tab = 'draw'; moved();
     },
     // For the speed check: show one fixed scenario, and hand back a function that puts everything here as it was.
-    async scene(ok) {
+    async scene(ok, spec) {
       const was = { st: copy(st), last: last && copy(last), hist: hist.slice(), tab, group, editing, diff, draw: map.drawing }, idle = async () => { const t0 = performance.now(); while (need || pending || progress || map.busy()) { await new Promise(r => setTimeout(r, 60)); if (performance.now() - t0 > 120000) throw Error('the scenario did not finish loading'); } }, quiet = s => { stop(); pending = liveEdit = false; st = copy(s); group = S.types[st.type].group; area(); result = null; message = ''; commit.quiet = pending = true; if (tally()) ready(); else work(); if (washSig !== sig) work(); };
       const back = async () => { leave(); if (was.last) { quiet(was.last); await idle(); } else { stop(); pending = liveEdit = false; map.show(new Map(), false); drawnSig = ''; }
         last = was.last; hist = was.hist; tab = was.tab; whereKey = ''; if (!was.last || keyOf(was.st) !== sig || ['type', 'share', 'respect'].some(k => st[k] !== was.st[k])) { st = copy(was.st); area(); result = null; map.showWash(true); if (keys.size) { work(); await idle(); } else { map.clearWash(); washSig = ''; } }
         group = was.group; editing = was.editing; if (was.diff) { diff = was.diff; map.only(diff.set); map.highlight(true); } if (was.draw) map.draw(true); paint(); };
-      try { if (pending || need) await idle(); leave(); if (map.drawing) map.draw(false); quiet({ ...fresh(), stations: new Set(['Georgia Ave-Petworth']), type: 'large', share: 'Some', shown: true }); while (need || pending || progress) { if (ok) ok(); await new Promise(r => setTimeout(r, 60)); } if (!result || !st.shown) throw Error(message || 'the scenario did not load'); return back; } catch (e) { await back(); throw e; }
+      try { if (pending || need) await idle(); leave(); if (map.drawing) map.draw(false); quiet({ ...fresh(), ...(spec || { stations: new Set(['Georgia Ave-Petworth']), type: 'large', share: 'Some' }), shown: true }); while (need || pending || progress) { if (ok) ok(); await new Promise(r => setTimeout(r, 60)); } if (!result || !st.shown) throw Error(message || 'the scenario did not load'); return back; } catch (e) { await back(); throw e; }
     },
-    aim,
+    aim, get bright() { return bright; },
     compare, close() { leave(); stop(); pending = false; on = false; card.hidden = true; if (look && look.open) look.close(); washSig = ''; },
     get state() { return { ...st, stations: activeStations(), corridors: [...st.corridors], lots: st.lots.size, drawn: st.drawn.size, area: keys.size, result: result && { ...result, sel: result.sel.slice() }, busy: !!(need || pending || progress), engine: engine && engine.where, undo: hist.length, middle, message }; }
   };
