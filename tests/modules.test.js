@@ -40,4 +40,4 @@ console.log('Zoning choices: passed');
 
 // --- packs and the host's file limit
 let files = 0; (function walk(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) e.isDirectory() ? walk(q + '/' + e.name) : files++; })(root);
-assert.ok(files <= 472, files + ' files. Pack a layer to stay clear of the 512-file limit.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, ${512 - files} free`);
+assert.ok(files <= 500, files + ' files. The old host stopped at 512. GitHub Pages does not, but fewer files still start faster.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, ${512 - files} free`);

@@ -1,10 +1,11 @@
 // Landmarks. Two jobs, both undone completely when the layer is switched off:
 // 1. overrides.json: buildings that were given windows they do not have become plain stone, low basins or nothing. A stopgap, not a model.
-// 2. models: real reusable geometry that takes over one building of the map: the US Capitol and the Washington Monument from OpenStreetMap (ODbL).
+// 2. models: real reusable geometry that takes over one building of the map: the US Capitol and the Washington Monument from OpenStreetMap (ODbL), Union Station from Open DC (MIT).
 (root => {
   const T = root.THREE, STONE = 12, IN = 2600, OUT = 3300, FULL = 1100;   // a model loads within 2.6 km of the camera's focus and goes at 3.3 km; the drawn detail is only there within 1.1 km
   // `always`: a skyline landmark, 12 triangles, there whenever its tile is.
-  const MODELS = { monument: { file: 'landmarks/monument-osm.json', tile: '264_90', index: 90, always: true }, capitol: { file: 'landmarks/capitol-osm.json', tile: '266_90', index: 3647, colonnade: { part: 'way/507459321', count: 36 }, taper: { part: 'way/507832690', to: .3 }, roofs: { 'way/657315658': '#aab5b1' },
+  // `mesh`: a finished two-level mesh in one gzipped file (tools: build.py of the Open DC pilot; format in its header). Kept to its own, shorter distances so the opening view never asks for it. Until it is there, or if it fails, the plain station with our own front stays.
+  const MODELS = { station: { file: 'landmarks/unionstation-opendc.bin', tile: '266_91', index: 1168, mesh: true, in: 1800, out: 2300, full: 900 }, monument: { file: 'landmarks/monument-osm.json', tile: '264_90', index: 90, always: true }, capitol: { file: 'landmarks/capitol-osm.json', tile: '266_90', index: 3647, colonnade: { part: 'way/507459321', count: 36 }, taper: { part: 'way/507832690', to: .3 }, roofs: { 'way/657315658': '#aab5b1' },
     // Where the measured outline steps out for a portico: [part, first and last wall of the front, the two return walls, columns, pediment].
     // Column counts: Society of Architectural Historians, "United States Capitol" (sah-archipedia.org/buildings/DC-01-CH01). Eight on the three east fronts, ten on the wings' other fronts. The west center is described as sets of double columns flanking two single ones; four pairs is my reading of that.
     porticoes: [['way/657315658', 12, 16, 11, 17, 8, 0], ['way/657315658', 39, 43, 38, 44, 'ddddssdddd', 0], ['way/311181726', 4, 6, 3, 7, 10, 0], ['way/311181726', 11, 12, 10, 13, 10, 0], ['way/311181726', 22, 28, 21, 29, 8, 1], ['way/311181727', 31, 31, 30, 32, 10, 0], ['way/311181727', 25, 26, 24, 27, 10, 0], ['way/311181727', 8, 14, 7, 15, 8, 1]] } };
@@ -129,26 +130,36 @@
     tube(R, y0, y0 + .8); flat(R, R * .8, y0 + .8); tube(R * .82, y0 + .8, y1 - 1.6); flat(R, R * .8, y1 - 1.6); tube(R, y1 - 1.6, y1);
     for (let i = 0; i < count; i++) { const a = i / count * 2 * Math.PI, x = cx + Math.cos(a) * R * .945, z = cy + Math.sin(a) * R * .945, r = .5; for (let j = 0; j < 8; j++) { const u = j / 8 * 2 * Math.PI, v = (j + 1) / 8 * 2 * Math.PI, q = (e, y, k) => [x + Math.cos(e) * r * k, y, -(z + Math.sin(e) * r * k)]; K.quad(q(u, y0 + .8, 1), q(v, y0 + .8, 1), q(v, y1 - 1.6, .86), q(u, y1 - 1.6, .86), c, 0); } }
   }
+  async function unpackMesh(r) {
+    let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const v = new DataView(b); if (v.getUint32(0, false) !== 0x55534d31) throw Error('not a landmark mesh'); const n = v.getUint32(4, true), d = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))); let o = 8 + n;   // "USM1"
+    d.levels = d.levels.map(({ vertices: q, triangles: c }) => { const l = { q, xyz: new Int16Array(b, o, q * 3), idx: new Uint16Array(b, o + q * 6, c * 3), pal: new Uint8Array(b, o + q * 6 + c * 6, q) }; o += q * 7 + c * 6 + q % 2; return l; }); return d;
+  }
+  function meshGeometry(d, low) {
+    const { q, xyz, idx, pal } = d.levels[low ? 1 : 0], [X0, Y0] = X.origin(), ox = d.origin[0] - X0, oy = d.origin[1] - Y0, C = d.palette.map(rgb), p = new Float32Array(q * 3), c = new Uint8Array(q * 4), g = new T.BufferGeometry();
+    for (let i = 0; i < q; i++) { p[i * 3] = xyz[i] * d.unit + ox; p[i * 3 + 1] = xyz[i + 2 * q] * d.unit; p[i * 3 + 2] = -(xyz[i + q] * d.unit + oy); c.set(C[pal[i]], i * 4); }
+    g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('col', new T.BufferAttribute(c, 4)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(q * 2), 2)); g.setAttribute('zcol', new T.BufferAttribute(new Uint8Array(q * 3), 3, true)); g.setIndex(new T.BufferAttribute(new Uint32Array(idx), 1)); return g;
+  }
   function place(t, w, k, d, low) {
-    const M = MODELS[k], q = w.models.get(k), m = new T.Mesh(X.Kit.geometry(build(t, M, d, low)), stone(t)); m.geometry.computeBoundingSphere(); m.layers.enable(1); m.name = d.name; q.mesh = null;
+    const M = MODELS[k], q = w.models.get(k), m = new T.Mesh(M.mesh ? meshGeometry(d, low) : X.Kit.geometry(build(t, M, d, low)), stone(t)); m.geometry.computeBoundingSphere(); m.layers.enable(1); m.name = d.name; q.mesh = null;
     if (!Stage.own(t, M.index, m, 0, m.geometry.index.count, m.geometry.index.array.slice(), 'landmarks')) { m.geometry.dispose(); return; }
     Object.assign(q, { mesh: m, low, d }); X.scene.add(m); X.hideOld(t); sync(); X.changed(); X.redraw();
   }
   function load(t, w, k) {
-    const M = MODELS[k]; w.models.set(k, { mesh: null }); if (!files.has(k)) files.set(k, fetch(M.file).then(r => { if (!r.ok) throw Error(M.file + ' ' + r.status); return r.json(); }).catch(e => { files.delete(k); throw e; }));
-    files.get(k).then(d => { const q = w.models.get(k); if (q && work.get(t) === w && !q.mesh) place(t, w, k, d, lite() || dist(t, M) > FULL); }).catch(e => console.warn('Landmark model did not load, plain stone stays:', e.message));
+    const M = MODELS[k]; w.models.set(k, { mesh: null }); if (!files.has(k)) files.set(k, fetch(M.file).then(r => { if (!r.ok) throw Error(M.file + ' ' + r.status); return M.mesh ? unpackMesh(r) : r.json(); }).catch(e => { files.delete(k); throw e; }));
+    files.get(k).then(d => { const q = w.models.get(k); if (q && work.get(t) === w && !q.mesh) place(t, w, k, d, lite() || dist(t, M) > (M.full || FULL)); }).catch(e => console.warn('Landmark model did not load, plain stone stays:', e.message));
   }
   const dist = (t, M) => { const f = X.focus(), r = t.b[M.index].r[0]; return Math.hypot(r[0] + t.gx - f[0], r[1] + t.gy - f[1]); };
   function unload(t, w, k) { const q = w.models.get(k); w.models.delete(k); if (!q || !q.mesh) return; Stage.disown(t, MODELS[k].index); X.scene.remove(q.mesh); q.mesh.geometry.dispose(); }
   function frame() {
     for (const k in MODELS) { const M = MODELS[k]; for (const [t, w] of work) {
-      if (X.tileName(t) !== M.tile) continue; const far = dist(t, M), q = w.models.get(k); if (!q) { if (M.always || far < IN) load(t, w, k); continue; } if (!q.mesh || M.always) continue;
-      const low = lite() || far > (q.low ? FULL : FULL + 200);
-      if (far > OUT) { unload(t, w, k); X.hideOld(t); sync(); X.changed(); X.redraw(); } else if (low !== q.low) { const d = q.d; unload(t, w, k); w.models.set(k, { mesh: null }); place(t, w, k, d, low); }
+      if (X.tileName(t) !== M.tile) continue; const far = dist(t, M), q = w.models.get(k); if (!q) { if (M.always || far < (M.in || IN)) load(t, w, k); continue; } if (!q.mesh || M.always) continue;
+      const low = lite() || far > (M.full || FULL) + (q.low ? 0 : 200);
+      if (far > (M.out || OUT)) { unload(t, w, k); X.hideOld(t); sync(); X.changed(); X.redraw(); } else if (low !== q.low) { const d = q.d; unload(t, w, k); w.models.set(k, { mesh: null }); place(t, w, k, d, low); }
     } }
   }
   const claims = t => new Set(listOf(t).map(e => e.index));
   const layer = Stage.add({ name: 'landmarks', label: 'Landmark treatments', on: true, init(x) { X = x; }, claims, attach, drop, frame, sync,
-    credit: 'US Capitol and Washington Monument shapes: \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. The monument\u2019s taper is computed from published dimensions. The Capitol\u2019s columns, porticoes, windows, moldings and colors are our own coarse drawing. The Union Station front is also our own drawing, from its National Register description. Other landmarks in plain stone are placeholders. RFK Stadium is shown as it stood in March 2025 and has since been demolished.' });
+    credit: 'US Capitol and Washington Monument shapes: \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. The monument\u2019s taper is computed from published dimensions. The Capitol\u2019s columns, porticoes, windows, moldings and colors are our own coarse drawing. Union Station: adapted from <a href="https://github.com/gregmiller00/open-dc" target="_blank" rel="noopener">Open DC</a>, \u00a9 2026 Open DC contributors, <a href="landmarks/NOTICE-open-dc.txt" target="_blank" rel="noopener">MIT license</a>; its shape follows District of Columbia footprints and heights (DC OCTO, CC BY 4.0, changed). From farther away the station front is our own drawing, from its National Register description. Other landmarks in plain stone are placeholders. RFK Stadium is shown as it stood in March 2025 and has since been demolished.' });
   root.Landmarks = { ready, models: MODELS, stats: () => [...work.values()].flatMap(w => [...w.models].map(([k, q]) => [k, q.mesh ? q.mesh.geometry.index.count / 3 : 0])), get data() { return D; } };
 })(window);
