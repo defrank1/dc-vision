@@ -1,4 +1,4 @@
-REZONE DC, SIMPLE 4 PROTOTYPE
+REZONE DC, SIMPLE 5 RELEASE CANDIDATE
 
 This runs on your computer only. The live map has not been changed.
 
@@ -10,20 +10,17 @@ OPEN IT
 5. Go to  http://127.0.0.1:8123/site/index.html
    (If the Terminal window shows a different number after the colon, use that number.)
 
-TRY THIS
-1. In a wide window, choose "Georgia Ave-Petworth", click "Show changes" and drag the map around. It softens slightly while moving and sharpens when you stop.
-2. Click "Appendix", find "Movement" and click "Check the speed". Leave the map alone for about a minute, then copy the result.
-3. Choose "Large", click "Why?", then "Highlight only these".
-4. Click "Advanced". Hold Shift and drag a box over Pennsylvania Ave SE, pick a zone, and see that the median stays empty.
+THE ONE TEST TO RUN
+1. Make the Chrome window as wide as you use it. Keep the tab in front.
+2. Click "Appendix", find "Movement" and click "Check the speed".
+3. Leave the map alone for a little over a minute. Your own map comes back afterwards.
+4. Click "Copy result" and send it back.
 
 TO STOP
 Click the Terminal window and press Control-C.
 
 MORE
-SIMPLE-4.md                  what changed, test figures, cautions (read this one)
-SIMPLE-3.md                  the reveal, preservation switch and fronts
-SIMPLE-2.md                  the ceiling rule and the shares
-SIMPLE-MODE.md               the first prototype's notes, still right about the files
-Comparisons                  pictures and the count table
-TEST-RESULTS-SIMPLE.md       what passed
-site/simple/table.js         the editable table
+SIMPLE-5.md                what changed and why (read this one)
+TEST-RESULTS-SIMPLE.md     what passed and what was not tested
+release/RELEASE.md         how to publish, how to go back, and what is still open
+Comparisons                one picture

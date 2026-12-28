@@ -1,7 +1,14 @@
 node_modules
-__pycache__
-bl
-tests/out
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env*
+*.pem
+*token*.txt
 build/
-node_modules
-build
+bl/
+tests/out/
+# for checking only, never shared
+**/flagged-district-lots.csv
+**/transit-cache/

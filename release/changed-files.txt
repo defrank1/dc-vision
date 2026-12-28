@@ -1,0 +1,25 @@
+Compared with the live map, version 1798313260-a05b (Round 7F)
+
+CHANGED
+app.js
+buildings.js
+canopy/all.bin
+canopy/all.json
+compare.js
+contact.js
+index.html
+look-panel.js
+look.js
+near.js
+street/street.js
+style.css
+
+NEW
+simple/engine.js
+simple/far.bin
+simple/far.js
+simple/land.json
+simple/simple.js
+simple/table.js
+simple/transit.js
+simple/transit.json

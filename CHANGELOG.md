@@ -1,0 +1,33 @@
+# Versions
+
+Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
+
+## simple-5 · December 27, 2026
+
+- Streets, trees and detailed houses no longer disappear after slow movement.
+- Automatic quality lowers only the 3D resolution while the map moves, and sharpens again after it stops.
+- A one-minute speed check that says whether its result is valid.
+- Parks and medians in Advanced get a thin gray outline, not red.
+- First version for GitHub. Metro and bus lists are rebuilt from licensed open data. Corridors are now called Bus streets and Metrobus routes, and some reach farther than before.
+- Credits and licenses are on the page.
+
+## simple-4 · December 27, 2026
+
+- One rule keeps parks, medians and streets clear in both modes.
+- Fewer pixels while moving. The headline can show only the difference.
+
+## simple-3 · December 27, 2026
+
+- Public parks and medians stay clear in Simple. Buildings rise with full detail.
+
+## simple-2 · December 27, 2026
+
+- Scale is a ceiling. Historic preservation switch. A clearer card.
+
+## simple-1 · December 26, 2026
+
+- First Simple mode.
+
+## round-7f · December 26, 2026
+
+- Street markings, and new buildings that meet the ground. The version that was live on claude.ai.

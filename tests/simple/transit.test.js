@@ -1,6 +1,6 @@
 const d=require('../../site/simple/transit.json'),t=require('../../site/simple/transit.js'),a=require('node:assert/strict')
 let stations=Object.keys(d.metro),corridors=Object.keys(d.corridors)
-a.equal(stations.length,98);a.equal(corridors.length,88)
+a.equal(stations.length,98);a.equal(corridors.length,85)
 function check(s){for(let k of s)a.ok(k>=0&&k%100000<d.layout[Math.floor(k/100000)][2]);return s}
 let active=0
 for(let name of stations){

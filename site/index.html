@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="version" content="simple-5">
 <title>Rezone DC</title>
 <meta name="claude:search" content="A 3D map of every lot and building in Washington, DC, for trying out zoning changes. Click a lot or select an area, pick a zoning district, and a building designed to fit the lot appears with its homes, floor area, height and required affordable homes beside what is there today and what is allowed now. Zoning sandbox, rezoning simulator, upzoning map, Height Act viewer.">
+<meta name="description" content="A 3D map of every lot and building in Washington, DC, for trying out zoning changes.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <link rel="stylesheet" href="style.css">
@@ -120,7 +122,7 @@
     <li>Floor area per home starts at 930 sq ft, the median for 326 apartment buildings of 20 or more units built since 2015 in the city's assessment records. It counts halls and lobbies, and doesn't apply to sixplexes.</li>
     <li>Parks, schools, embassies, public buildings and cemeteries stay in an area rezoning. Building code, financing, historic review and tenant protections are not here.</li></ul></details>
   <details><summary>Where the data comes from</summary><ul>
-    <li>Lots, zoning, historic districts, addresses and assessments: DC GIS and the Office of Tax and Revenue, through <a href="https://opendata.dc.gov">Open Data DC</a>, downloaded December 23, 2026.</li>
+    <li>Lots, zoning, historic districts, addresses and assessments: DC GIS and the Office of Tax and Revenue, through <a href="https://opendata.dc.gov">Open Data DC</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, downloaded December 23, 2026 and changed for this map. This is an independent project, not made or endorsed by the District government or WMATA.</li>
     <li>Building outlines come from the city's building footprint layer. Heights come from a March 2024 lidar flight. Each building is a flat-topped block at its median roof height, or near its taller part where a low wing covers most of the outline. About 2,250 larger buildings had no usable reading, many of them new or inside the federal security zone, and use an estimate.</li>
     <li>Streets, sidewalks, crosswalks and alleys use the 2023 city base map. The canopy combines street trees with additional estimates from the earlier DC model. Tree shape and spread are approximate. Clear sightline hides trees in front of the selected address in street view. Turn it off to see the fuller canopy.</li>
     <li>Building shapes and roofs come from the city's 2013 3D survey for about 127,000 buildings. Where 2024 laser heights disagree, or a building is newer, the map uses a simpler shape. Front porches are located from the 2024 laser survey. The kind of front, such as stone, glass or brick, is chosen from each building's use, age and name. Doors, window layout, cornices and most colors are informed guesses, so no single building will match exactly. Building names and types: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
@@ -149,7 +151,7 @@
     <div class="row wide"><select id="bview"><option value="">The current view</option></select><button id="measure">Measure</button></div>
     <p id="measured" class="small" aria-live="polite"></p>
   </details>
-  <p id="build" class="small">Simple 4 prototype on Round 7F, December 27, 2026</p>
+  <p id="build" class="small">Simple 5 on Round 7F, December 27, 2026</p>
 </aside>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/clipper.js"></script>

@@ -126,8 +126,8 @@
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && PRESETS[s.preset]) { state.preset = s.preset; for (const k in SW) if (s.on && k in s.on) state.on[k] = !!s.on[k]; if (['auto', 'high', 'light'].includes(s.quality)) state.quality = s.quality; } } catch (e) { /* start fresh */ } }
   const Look = root.Look = { GL, GL2, PRESETS, SW, state, u, uniforms, EXTRA, roofs, pilot, equip, get pilotArea() { return want; }, cloud: { value: .6 }, aniso: 4, apply, load,
     init(o) { redraw = o.redraw; changed = o.changed; Look.aniso = o.aniso; apply(); },
-    dark: false, night(b) { Look.dark = b; apply(); }, set(k, v) { state.on[k] = v; save(); apply(); }, all(v) { for (const k in SW) state.on[k] = v; save(); apply(); }, preset(k) { state.preset = k; save(); apply(); }, quality(q) { state.quality = q; Look.easy = false; save(); u.lite.value = +Look.light(); changed(); redraw(); },
-    // Lighter when asked for, or when Automatic finds the device is struggling.
-    easy: false, light() { return state.quality === 'light' || state.quality === 'auto' && Look.easy; }, ease() { Look.easy = true; u.lite.value = +Look.light(); changed(); redraw(); } };
+    dark: false, night(b) { Look.dark = b; apply(); }, set(k, v) { state.on[k] = v; save(); apply(); }, all(v) { for (const k in SW) state.on[k] = v; save(); apply(); }, preset(k) { state.preset = k; save(); apply(); }, quality(q) { state.quality = q; save(); u.lite.value = +Look.light(); changed(); redraw(); },
+    // Lighter only when a person asks for it. Automatic never turns into it: it lowers the 3D resolution while moving and nothing else.
+    light() { return state.quality === 'light'; } };
   load();
 })(window);

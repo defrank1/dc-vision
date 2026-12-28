@@ -169,7 +169,7 @@
   const props = new Map(); let shown = '';
   const wanted = s => !!(on && mats && s.res && s.res.fps && Stage.fineSet.has(s.lots[0])), yardOf = s => { const p = props.get(s.lots[0]); return !!(p && p.res === s.res && p.m && wanted(s)); };
   function toss(k) { const p = props.get(k); if (!p) return; props.delete(k); for (const n in p.m || {}) { X.scene.remove(p.m[n].m); p.m[n].m.geometry.dispose(); } }
-  function siteShow() { let ch = false; if (!props.size) return; const map = root.rezone, there = map && map.nb.children.length > 0; for (const [k, p] of [...props]) { const s = X.sites.get(p.id); if (!s || s.res !== p.res) { toss(k); ch = true; continue; } const v = there && yardOf(s); for (const n in p.m || {}) if (p.m[n].m.visible !== v) { p.m[n].m.visible = v; ch = true; } } if (ch) { X.changed(); X.redraw(); } }
+  function siteShow() { let ch = false; if (!props.size) return; const map = root.rezone, there = map && map.nb.visible && map.nb.children.length > 0; for (const [k, p] of [...props]) { const s = X.sites.get(p.id); if (!s || s.res !== p.res) { toss(k); ch = true; continue; } const v = there && yardOf(s); for (const n in p.m || {}) if (p.m[n].m.visible !== v) { p.m[n].m.visible = v; ch = true; } } if (ch) { X.changed(); X.redraw(); } }
   // where the new building's doors are drawn; another design moves them, and the walk with them
   const doorsOf = s => (s.doors || []).map(d => d.map(v => typeof v === 'number' ? v.toFixed(1) : v)).join(';');
   function* proposals(low) {

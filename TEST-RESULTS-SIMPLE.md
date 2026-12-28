@@ -1,3 +1,25 @@
+# Simple 5: test results, December 27, 2026
+
+Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.
+
+| Check | Result |
+|---|---|
+| Old failure in Simple 4, 130 ms pictures: Fine detail off, streets 5 to 0, trees 3,150 to 1,350 to 0 | REPRODUCED |
+| `tests/simple/detail.py` at 3439 x 1323 and 1728 x 1323, Petworth, 1/2 mile, Large, Some, preservation on: three such runs, Before held 20 times (10 rapid, 9 slow, 1 long), scenario change, undo. Same streets, trees, houses and new buildings, and the same picture from the same camera | PASS |
+| Fine detail off by hand stays off, also through Before. Sharpest stays Sharpest | PASS |
+| `tests/simple/speed.py`, 3439 x 1323 with drawing skipped: a valid run, only pixels differ, needs and fixes, cancelled while loading and part-way, detail lost, setting changed, tab hidden, streets or buildings missing, an error, a resize. Camera, settings, scenario and controls come back | PASS |
+| The speed check at 3439 x 1323 with real drawing | RAN, correctly NOT VALID here: about 10 s a picture, so the area had not finished loading. Streets, trees and new buildings stayed throughout |
+| `tests/simple/motion.py`: size rules, extra step when slow, sharp again about a quarter second after stopping | PASS |
+| `tests/simple/land.py`: no red on medians or parks, with nothing chosen yet, RA-5, after undo and after Restore; partly protected lots; all earlier rules | PASS |
+| `tests/simple/simple.py` and `rules.test.js`: the Simple baseline, including +5,567 vs today and +890 vs Medium | PASS |
+| `planning.py`: the same ten documented differences from the older 173 and no others; all 173 match with the land list emptied | PASS |
+| Advanced: zoning, modules, frontages, scenarios, settings, smoke, compare, swap, leaks, idle, toggles, proposals | PASS |
+| `tests/simple/closeup.py`: from close up, Before matches today's street and letting go matches the proposal, 0.0% of the picture different | PASS |
+| Found late and fixed: Advanced's Before left new front yards showing (toggles failed, 2.45% of the picture). After the fix toggles, swap, motion and `detail.py` were run again. The other tests above ran before it | PASS |
+| `release/make-7F.py`: rebuilt 7F, 464 files, all matching the live map's checksums | PASS |
+
+Not tested: speed on an M1, any real graphics card, Safari or Firefox, and the site on its host.
+
 # Simple 4: test results, December 27, 2026
 
 Run in a workspace with no graphics card. Nothing here is a speed test of a real computer.

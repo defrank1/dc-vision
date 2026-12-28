@@ -1,0 +1,9 @@
+[
+ {"path": "flagged-district-lots", "why": "built on the draft DC 2050 land use map, whose page states no license"},
+ {"path": "(^|/)(Metro-delta|DC-vacant|.*Draft-Plan).*\\.csv$", "why": "audit file, for checking only"},
+ {"path": "(^|/)(stripes|messages|stripecond)\\.json$", "why": "DDOT paint survey, no terms stated: for checking only"},
+ {"path": "(^|/)(signs|bussigns)\\.json$", "why": "DDOT sign points, not in the open data catalog: for checking only"},
+ {"path": "(^|/)roof-(?!pilots)[a-z0-9_-]+\\.webp$", "why": "retired roof tests, kept out to save space. The aerial itself is CC BY 4.0"},
+ {"path": "(^|/)\\.env|\\.pem$|(^|/)id_(rsa|ed25519)|token\\.txt$|\\.p12$", "why": "credentials do not belong in the repository"},
+ {"path": "(^|/)\\.DS_Store$", "why": "a Mac system file"}
+]

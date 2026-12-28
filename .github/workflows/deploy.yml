@@ -1,0 +1,79 @@
+# Every push to main is checked. If the checks pass, the site folder (and nothing else) goes to GitHub Pages,
+# and the version named in site/index.html gets a tag and a release if it does not have one yet.
+# To go back: Actions > Check and deploy > Run workflow, and type an older version such as simple-5.
+name: Check and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Leave empty for the latest. Or type an older version to put back, such as simple-5'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.version && format('refs/tags/{0}', inputs.version) || github.sha }}
+      - name: Files, credentials and licenses
+        if: ${{ !inputs.version }}
+        run: python3 tools/check_site.py
+      - name: Zoning and housing rules
+        if: ${{ !inputs.version }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node tests/zoning.test.js
+          node tests/modules.test.js
+          node tests/simple/transit.test.js
+          node tests/simple/rules.test.js
+          node tests/round7f/proposals.test.js
+      - name: Open the site in a browser, at its real web path
+        if: ${{ !inputs.version }}
+        run: |
+          python3 -m venv .venv && .venv/bin/pip install -q playwright==1.63.0
+          .venv/bin/playwright install --with-deps chromium
+          .venv/bin/python tests/site_smoke.py
+      - name: Pack the site folder
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: check
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+  release:
+    needs: deploy
+    if: ${{ !inputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag this version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py tag

@@ -20,7 +20,7 @@ A joined site is refused if it takes in a park lot or if a park or street would 
 ## 2. What the audits changed
 - The supplied baseline (24,440 / 8,554 / +119,312) reproduces exactly. Simple 4 gives 24,438 / 8,553 / **+119,291**.
 - 21 vacant District lots are now kept clear: 20 with a playground, court or field in DC's 2023 survey on more than 20% of the lot, and the Wharf promenade. No draft-plan figure is used or shipped.
-- Of the 72 lots the draft plan flags, 5 are among those 21. The other 67 are unresolved and left as they were; 20 of them can still get a building. That includes the wooded Potomac Ave NW strips (74 and its neighbors), where no trail or facility is recorded. Key 52 gets no building anyway. See `docs/simple/flagged-district-lots.csv`.
+- Of the 72 lots the draft plan flags, 5 are among those 21. The other 67 are unresolved and left as they were; 20 of them can still get a building. That includes the wooded Potomac Ave NW strips (74 and its neighbors), where no trail or facility is recorded. Key 52 gets no building anyway. See a table kept out of this repository, because the draft plan states no license.
 - The largest exclusions were checked against the layers. Two cautions. Tilden St NW (1301570, 1,593 homes) and 15th St SE (6901855, 998) are ownership only. Some reservation-only lots are places the city plans to build, such as four lots zoned for Hill East, so they may be over-protected in both modes.
 - The road layer includes some private lanes, so a few house lots off MacArthur Blvd NW lose their driveway arm.
 

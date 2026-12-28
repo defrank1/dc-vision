@@ -3,7 +3,7 @@
 Coordinates are EPSG:26985 (Maryland State Plane, meters) unless noted. City data was downloaded December 23, 2026.
 
 ## City of Washington, DC (opendata.dc.gov)
-The assessment tables and 2025 aerial photo are published under CC BY 4.0. Other DC layers were taken from the same city service; confirm the license of each before public release.
+The assessment tables and 2025 aerial photo are published under CC BY 4.0. See "License check" at the end for every layer.
 
 | Data | Used for |
 |---|---|
@@ -32,7 +32,7 @@ Zoning text: Title 11 DCMR, compilation dated October 1, 2025, plus Zoning Commi
 | postprocessing | Zlib | test dependency |
 | Overpass font | loaded from Google Fonts | both pages |
 
-The project's own code has no license file. The owner should add one before sharing it publicly.
+The project's own code has no open license. Until the owner chooses one, all rights are reserved.
 
 ## Personal information
 `site/addr.json` and the tiles hold addresses, tax lot numbers and property facts from public city records. No owner names or sale prices are included.
@@ -82,3 +82,29 @@ All material pictures were downloaded free from Poly Haven (CC0) on December 24,
 
 ## Round 7F
 `site/street/marks.bin` holds line positions measured from the District's 2025 orthophoto (`Ortho_2025`, flown March 27, 2025) and facts from DDOT's Roadway Block, Roadway SubBlock, Bicycle Lanes, Markings Condition Assessment, Pavement Marking and Parking Blockface layers (DC Open Data, CC BY 4.0). No picture is stored. The orthophoto's own item page states no license, so confirm it before a wider public release. DDOT's paint survey (`Roadway_QAQC`) states no terms: it was used only for checking and nothing from it is included. The eight detailed test roofs of Round 7B are left out of this release for the same reason. Those roofs use the plain citywide finish.
+
+
+## License check, December 27, 2026
+
+Each layer below was checked against its own record on maps2.dcgis.dc.gov or the full Open Data DC catalog (opendata.dc.gov/data.json, 1,941 entries). Where notes above say a layer still needs confirming, this section replaces them.
+
+| Source | License |
+|---|---|
+| Building Footprints; Buildings 3D; Buildings 3D 2013; Address Points; Points of Interest; Owner Polygons; Reservations; District Land; Federal Land; DC Parks; National Parks; the three assessment (CAMA) tables | CC BY 4.0 |
+| Planimetrics 2023: roads, sidewalks, curbs, barriers, water, bridges, recreation | CC BY 4.0 |
+| Zoning Boundaries 2016; Planned Unit Development; Historic Landmarks; Historic Districts; L'Enfant Plan; Historical Data on DC Buildings; Existing Land Use | CC BY 4.0 |
+| Urban Forestry Street Trees; Street Lights; Roadway Block and SubBlock; Bicycle Lanes; Bike Lane Projects; Signed Bike Routes; Pavement Marking; Markings Condition Assessment; Parking Blockface; Streetcar Route | CC BY 4.0 |
+| 2025 aerial photo (Ortho 2025) | CC BY 4.0. Earlier notes said it states no license. The layer's own record and the catalog both do |
+| 2024 laser survey: surface, height and terrain models | CC0, public domain |
+| Metro Stations Regional; Metro Bus Lines (WMATA, through Open Data DC) | CC BY 4.0 |
+
+**Replaced.** `site/simple/transit.json` used to come from the "moveDC and WMATA Transit Priority Network" layer on the DC 2050 website. That layer states no license. It is now built by `tools/transit_build.py` from Metro Stations, Metro Bus Lines and Roadway Block. The street and route names in `tools/transit_lists.json` are this project's own list of what to offer. The site no longer calls them moveDC streets.
+
+**Left out of the repository and its history**
+- The old transit file, and a table of District lots based on the draft DC 2050 land use map. Neither source states a license.
+- DDOT's paint survey and sign points. They were used only to check results and were never in the site.
+- Credentials of any kind. The Mapillary token stays on the owner's Mac.
+
+**What the licenses ask for.** CC BY 4.0: credit, a link to the license, and a note that the data was changed. The page has these under Appendix, Credits and licenses, and in Advanced under Where the data comes from. ODbL 1.0, © OpenStreetMap contributors: the two files in `site/landmarks`, the kind-of-front code in `site/shape` (partly chosen from OpenStreetMap building tags by `survey/look.py`), `cmp/parts.json`, `cmp/landmarks_named.json` and `proto/landmarks.json`. These stay open to reuse under ODbL, whatever license the owner picks for the code, and are credited on the page.
+
+This is a reading of published terms, not legal advice.

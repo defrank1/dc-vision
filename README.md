@@ -1,12 +1,28 @@
-# Rezone DC · Visual edition 02
+# Rezone DC
 
-> **Latest: Round 7F, the live version from December 26, 2026.** Start with `ROUND-07F.md`. It adds street markings and repairs how new buildings meet the ground.
->
-> **Before that: Round 7D.** See `ROUND-07D.md`. It adds close-up depth, two showcase blocks, landmark fixes and a speed test. Not published.
->
-> **Round 7B/7C.** See `ROUND-07BC.md` for the new light, shadows, materials, glass and roofs. It is built on Round 6.1 and has not been published.
->
-> **Round 6.1.** See `ROUND-06.1.md` for changes, `docs/PACKING.md` for adding data, and `docs/round-06.1/BASELINE.md` for performance.
+A movable 3D map of every lot and building in Washington, DC, for trying out zoning changes. It runs in the browser, with no server and no account.
+
+- **Simple:** pick a Metro station, bus street or area, choose a scale, and see new buildings rise with a homes count.
+- **Advanced:** pick lots and zones, with the full zoning rules, scenarios and market settings.
+
+It is an illustration, not zoning advice or a forecast. It is an independent project, not made or endorsed by the District government or WMATA.
+
+| To do this | Read |
+|---|---|
+| Open it on your computer | Run `python3 start.py`, then add `site/index.html` to the address it shows |
+| Update the live website, or go back to an older version | [docs/GITHUB.md](docs/GITHUB.md) |
+| See what changed in each version | [CHANGELOG.md](CHANGELOG.md) |
+| Check where data comes from and what may be reused | [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md) |
+
+Only the `site` folder is published. Everything else is source, data scripts, tests and notes.
+
+**License.** The project's own code and designs have no open license yet, so all rights are reserved. Data, textures and libraries keep their own licenses.
+
+---
+
+# Background
+
+The notes below were written during the December 2026 development rounds.
 
 **Start here: [HANDOFF-ROUND-03.md](HANDOFF-ROUND-03.md).** Earlier round: [docs/ROUND-02.md](docs/ROUND-02.md).
 
@@ -20,7 +36,7 @@ There are two working products and one render path:
 |---|---|---|
 | `site/` | **Citywide map.** Every lot and building in DC. Pick lots or an area, choose a zone, and see buildings designed to fit, with homes, floor area, height and affordable-housing numbers. | Working |
 | `study/` | **Block studies.** Capitol Hill, Petworth and Brookland at much higher visual quality, with a Today / Rezoned switch. The test bed for the look of the whole project. | Working |
-| `bl/` | **Blender renders** of the same block model, for stills and video. | Working for stills; no video made yet |
+| `bl/` | **Blender renders** of the same block model, for stills and video. Not in this repository. | Worked for stills |
 
 The sandbox now borrows tree geometry, foliage and sky from the study. The study still has richer materials and lighting.
 

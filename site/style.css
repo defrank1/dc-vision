@@ -72,3 +72,4 @@ body:not(.simple) #scard{display:none}body.simple #find{left:auto;right:14px;wid
 @media(max-height:860px) and (min-width:761px){#schips{max-height:70px}#scard h2{margin:8px 0 4px}#sgo{padding-top:8px}}
 #sdiff{margin:8px 0;padding:8px 10px;border-radius:8px;background:#0000000d;font-size:14px;line-height:1.35}#sdiff>div{display:flex;gap:16px;flex-wrap:wrap}#sdlg #sonly{margin:10px 0 4px}
 #sres span{display:block}#spant{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace}
+#chk{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100% - 28px);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:8px;font-size:15px}#chk button{min-height:36px;padding:4px 12px}#smove select{min-height:36px}#smove .sm{font-size:13px;color:var(--mut)}#smove .lnk{padding:0 2px;min-height:0}

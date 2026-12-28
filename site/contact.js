@@ -24,10 +24,10 @@
         ao=mix(ao,1.,.45*smoothstep(.45,.9,l)); vec3 k=mix(vec3(ao),vec3(1.)-(1.-ao)*vec3(1.,.97,.90),.7);
         gl_FragColor=vec4(q.rgb*k,1.); }`, { ...D, c: { value: null }, t: { value: null }, amt: { value: 1 }, far_: { value: 100 }, h: { value: new T.Vector2() } });
   }
-  // The set for the size used just before is kept, so going from full size to the moving size and back does not build targets each time.
+  // The set for full size is kept while moving (otherwise the one used just before), so going from full size to the moving size and back does not build targets each time.
   let spare = null;
   function size(ren) {
-    const s = ren.getDrawingBufferSize(new T.Vector2()); if (rt && s.x === W && s.y === H) return; const cur = rt && { rt, a, b, W, H }, hit = spare && spare.W === s.x && spare.H === s.y ? spare : null; if (spare && !hit) toss(spare); spare = cur; if (hit) { ({ rt, a, b, W, H } = hit); return; } rt = null; W = s.x; H = s.y;
+    const s = ren.getDrawingBufferSize(new T.Vector2()); if (rt && s.x === W && s.y === H) return; const cur = rt && { rt, a, b, W, H }, hit = spare && spare.W === s.x && spare.H === s.y ? spare : null; let keep = cur; if (spare && !hit) { const F = root.rezone && root.rezone.full, full = q => F && q.W === F[0] && q.H === F[1]; if (cur && full(spare) && !full(cur)) { keep = spare; toss(cur); } else toss(spare); } spare = keep; if (hit) { ({ rt, a, b, W, H } = hit); return; } rt = null; W = s.x; H = s.y;
     const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, generateMipmaps: false, stencilBuffer: false };
     rt = new T.WebGLMultisampleRenderTarget(W, H, o); rt.samples = Math.min(4, ren.capabilities.maxSamples || 4); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
     const h = { ...o, depthBuffer: false }; a = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h); b = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h);
