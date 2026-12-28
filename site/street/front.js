@@ -160,7 +160,7 @@
   const VARY = { federal: [.5, .3, .22, .6], victorian: [.62, .3, .08, .5], 'old-flat': [.5, .3, .1, .3], porchrow: [.24, .28, .07, .2], 'porchrow-raised': [.18, .3, .05, .25], 'porch-semi': [.16, .28, .05, .18], 'brick-semi': [0, .2, .06, .12], 'colonial-row': [0, .24, .06, .14], 'new-row': [.0, .3, .12, .35], 'porch-detached': [0, .2, .02, .15], 'lawn-detached': [0, .15, .02, .1], 'garden-flat': [0, .2, .03, .1], apartment: [0, .35, .05, .3], new: [0, .45, .1, .4], other: [0, .2, .05, .15] };
   const SHOP = /^Store|Restaurant|^Commercial|Theater|Fast Food|^Commercial-Bank|Mixed Use/i, HOME = /^Residential|^Cooperative|^Condominium|Tourist Homes|Dormitory/i;
   // Local corrections, by address, for a record that leaves out what a building is. Delete a line to undo it. Sources: docs/round-8/evidence.md.
-  const FIXES = { '1625 Q STREET NW': { use: 'Residential-Apartment (Walkup)' } };   // 16 condominiums: the tax lot has no use of its own, so its front had no door
+  const FIXES = { '1625 Q STREET NW': { use: 'Residential-Apartment (Walkup)', walkTo: 1 } };   // 16 condominiums: the tax lot has no use of its own, so its front had no door. walkTo: where the city's mapped walk meets the front, m from its middle
   const fixed = l => { const f = l && FIXES[l.adr]; return f && !l.use ? Object.assign(Object.create(l), f) : l; };
   function kindOf(lot, code, A, h, pl, pr) {
     if (SHOP.test(lot.use)) return 'shop'; if (!HOME.test(lot.use) || /Garage/.test(lot.use)) return 'other';
@@ -224,6 +224,7 @@
       const R = [...near].map(k => { const p = x.s.polys[k][0].map(p => [(p[0] - o[0]) * a[0] + (p[1] - o[1]) * a[1], (p[0] - o[0]) * f[0] + (p[1] - o[1]) * f[1]]), us = p.map(r => r[0]), vs = p.map(r => r[1]); return { u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) }; }).filter(r => r.u1 - r.u0 < 5.5 && r.u0 > spanA - 1.2 && r.u1 < spanB + 1.2);
       if (R.length) { R.sort((p, r) => abs(p.v0 - vF) - abs(r.v0 - vF)); stair = R[0]; du = snapTo((stair.u0 + stair.u1) / 2); cue = 'stairs'; } }
     if (du === null && obs.entrance) { const s = obs.entrance === 'left' ? slots[0] : slots[slots.length - 1]; du = obs.entrance === 'left' ? s[0] : s[1]; cue = 'observed'; }
+    if (du === null && lot.walkTo != null) { du = lot.walkTo; cue = 'leadwalk'; if (bay && du > bay.u0 && du < bay.u1) dv = bay.v; }
     if (du === null && Z.lead) { const inn = Z.lead.filter(l => l.how === 'in' && l.u > spanA && l.u < spanB), out = Z.lead.filter(l => l.how === 'out' && l.u > spanA && l.u < spanB), c = inn.length === 1 || inn.length && /apartment|flat/.test(kind) ? inn.sort((p, r) => abs(p.u) - abs(r.u))[0] : out.length === 1 ? out[0] : null; if (c) { const s = snapTo(c.u); if (abs(s - c.u) < (Math.min(c.u - L0, L1 - c.u) < .8 ? 1.4 : .7)) { du = s; cue = 'leadwalk'; } } } // one set on the lot line serves both doors beside it
     const photo = !q.look ? null : (q.look[0] - o[0]) * a[0] + (q.look[1] - o[1]) * a[1]; if (du === null && photo !== null && photo > spanA && photo < spanB) { const s = snapTo(photo); if (abs(s - photo) < (kind === 'detached' ? 1.1 : .8)) { du = s; cue = 'photo'; } }
     if (du === null && bay && slots.length === 1) { const s = slots[0], wide = s[1] - s[0]; du = wide < 1.3 ? (s[0] + s[1]) / 2 : s[0] < bay.u0 ? s[0] + .25 : s[1] - .25; cue = dv ? 'centre' : 'recess'; }
