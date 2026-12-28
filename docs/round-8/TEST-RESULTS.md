@@ -6,7 +6,7 @@ Run on a machine without a graphics card, so speed on a real Mac was not measure
 |---|---|
 | 12 candidate sites against Simple 5 | Identical homes, floors and shop area |
 | Zoning, protected land, transit, frontages | Passed |
-| Advanced planning results against the recorded baseline | 173 of 173 match, both modes tested |
+| Advanced planning results against the recorded baseline | 173 of 173 match, with two detail settings |
 | New fronts on 294 sampled lots | No taller than allowed plus a parapet, bays within 1.75 m of the wall, way to every door open |
 | Examples, desktop and phone widths | Four twice then out: scenario, camera and settings exactly restored; 20 presses of Before; links direct, by navigation and from Advanced; 1920 by 1080 picture and canvas size restored |
 | Parks and streets, movement and sharpness, close-up detail, swap, toggles, leaks | Passed |
