@@ -4,11 +4,13 @@ For Andrew. Open the DC Vision project in Claude and write what you want. These 
 
 | Say this | What happens | What comes back |
 |---|---|---|
-| `Plan issue 7` | It reads the code. Nothing changes | A one-page plan and any question for you |
-| `Build approved issue 7` | Work on a separate branch | A draft pull request with test results |
-| `Review PR 12` | Someone who did not build it tests it and reads the changes | Problems, worst first |
-| `Prepare preview for PR 12` | GitHub builds a marked copy | A download link and what to look at |
+| `Plan issue 14` | It reads the code. Nothing changes | A one-page plan and any question for you |
+| `Build approved issue 14` | Work on a separate branch | A draft pull request with test results |
+| `Review PR 15` | Someone who did not build it tests it and reads the changes | Problems, worst first |
+| `Prepare preview for PR 15` | GitHub builds a marked copy | A download link and what to look at |
 | `Release approved SHA abc1234` | **The live site changes** | Whether it is live, and how to go back |
+
+The numbers are examples. GitHub shows the real ones beside each [issue](https://github.com/defrank1/dc-vision/issues) and [pull request](https://github.com/defrank1/dc-vision/pulls).
 
 New idea? `Write an issue for: <your idea>`. Then `Plan` it.
 
@@ -25,10 +27,10 @@ Then go through the [visual checklist](TESTING.md#fifteen-minutes-with-your-own-
 ## If your usage runs out, or a conversation ends
 Nothing is lost once it is on GitHub. In a new conversation:
 
-`Read CLAUDE.md, then PR 12 and its "Where this stands" section. Tell me where it stands and carry on.`
+`Read CLAUDE.md, then PR 15 and its "Where this stands" section. Tell me where it stands and carry on.`
 
 ## Two people at once
-Give each person a different issue. Before starting: `Which files does each open pull request own? Does issue 8 overlap?` If it does, one waits. Never have two conversations build the same issue. To take over: `Take over PR 12. The other conversation has stopped.`
+Give each person a different issue. Before starting: `Which files does each open pull request own? Does issue 14 overlap?` If it does, one waits. Never have two conversations build the same issue. To take over: `Take over PR 15. The other conversation has stopped.`
 
 ## If the live site looks wrong
 `The live site looks wrong. Put back round-8.` Or do it yourself: [Go back](RELEASE.md#go-back).

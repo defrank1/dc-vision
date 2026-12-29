@@ -3,6 +3,7 @@
 # and the safety checks really do fail on a broken copy.
 # With the label "preview": builds the marked preview, checks it and offers it as a download for 14 days.
 # With the label "full-checks": the longer browser checks. Use it before a release.
+# Adding any label starts all of this again and stops what was running, so add both labels at once.
 # Two are left out and run by hand instead, with the reasons in docs/workflow/TESTING.md: tests/simple/simple.py and tests/round7e/toggles.py.
 # Only people with rights to this repository can add labels, and code from a fork never gets the last two.
 name: Candidate

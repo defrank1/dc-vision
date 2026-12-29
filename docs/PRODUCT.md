@@ -5,7 +5,7 @@ Each statement is marked: **[Owner]** Andrew said it. **[Code]** read in the cod
 ## Purpose
 - **[Owner]** Show beautiful contemporary housing beside recognizable Washington buildings. Missing-middle homes among detached houses, and larger apartments among rowhouses, are central.
 - **[Owner]** Easy for ordinary residents, with sophisticated tools for planning professionals. **[Code]** Simple is the first; Advanced is the second.
-- **[Owner]** An illustration, not zoning advice or a forecast.
+- **[Code]** An illustration, not zoning advice or a forecast. This is what the [README](../README.md) tells visitors.
 
 The older [project overview](PROJECT_OVERVIEW.md) says the tool is for its owner's videos, and that public use and phones do not matter. The points above, given December 29, 2026, replace that.
 
@@ -49,7 +49,7 @@ Deferred **[Owner]**: a new public name, collaboration features, RFK and alley h
 ## Open questions
 - Should Advanced protect a landmark that is picked on its own? Today it can be rezoned, with a warning, even when historic buildings are set to stay (`site/app.js`, `rezone`). The same is true of a joined site, read from the code and not run. The control's label does not say so.
 - Should Advanced also keep clear the 289 unbuilt federal lots that Simple does?
-- Which six neighborhoods for 9B?
+- Which six neighborhoods for 9B? The project's description lists Chevy Chase, North Cleveland Park, Capitol Hill, Woodley Park, Dupont Circle and Wisconsin Avenue as showcases. Andrew to confirm that 9B means these.
 - What license should the project's own code have? Until Andrew picks one, all rights are reserved.
 - 67 District lots flagged as possible parks are undecided. See [SIMPLE-4.md](../SIMPLE-4.md).
 - History from the earlier conversation is still to come from Andrew. Gaps here are gaps, not decisions.

@@ -27,7 +27,7 @@ A check that did not run is **NOT RUN**, never passed. Do not edit an expected n
 | Risk | Check | On every pull request? |
 |---|---|---|
 | Protected-land list shortened or changed | `tests/simple/pinned.test.js` | Yes |
-| Building on any protected lot or landmark, Simple, every scale | `pinned.test.js`; partly protected lots at Large in `rules.test.js` | Yes |
+| Building on any protected lot or landmark, or the protected part of a lot, Simple, every scale | `pinned.test.js`, against the outlines in `land.json` | Yes |
 | Building on parks or streets, Advanced, with undo, joined lots and old plans | `tests/simple/land.py`, at sample places | `full-checks` |
 | Preservation switch, Simple | `rules.test.js`, `tests/core_use.py` for the start; clicks in `simple.py` | Yes; clicks by hand |
 | A larger scale or share only adds | `rules.test.js`, Petworth and Dupont | Yes |
@@ -52,7 +52,7 @@ By a separate read-only session, on a cloud computer without a graphics card.
 - **Fails on GitHub, passes in a Claude cloud session:** `tests/round7e/toggles.py`, on the same app files. [The run](https://github.com/defrank1/dc-vision/actions/runs/52460188413/job/162287055528), commit `2e13776`: 16 of 18 checks passed. "Fine detail off: same as Round 7D there" and "let go: the proposal again" each differed by 0.0005%, about 2 pixels in 400,000. The test allows none for those two and up to 4 for the rest. The cause is not established. The test was not loosened; it moved to the hand-run list. On GitHub, `core_use.py` still checks Before in Advanced for what is shown and hidden, not for the picture.
 - **Pass whatever happens:** `center.py` and `closeup.py` never report failure. Read their output; do not rely on a green result.
 - **Not run:** `smoke`, `visual`, `places`, `frontages.py`, `look`, `depth`, the rest of `round7d` and `round7e` including `swap` and `leaks`, and the zoning test on every lot. `depth` has a recorded failure on H Street from Round 7D.
-- **Three faults put in on purpose got past every check GitHub ran then:** 300 parks dropped from the list, a changed scale rule that moved Petworth's total, and Before leaving new buildings on. `pinned.test.js` and `core_use.py` were added for these, and each was seen to fail on its fault. `core_use.py` first gave one false alarm on GitHub: it counted houses as missing during Before in Advanced when the closer street drawing had taken over from the map's own. Corrected, and it still fails when today's houses really do not come back.
+- **Three faults put in on purpose got past every check GitHub ran then:** 300 parks dropped from the list, a changed scale rule that moved Petworth's total, and Before leaving new buildings on. `pinned.test.js` and `core_use.py` were added for these, and each was seen to fail on its fault. `core_use.py` first gave one false alarm on GitHub: it counted houses as missing during Before in Advanced when the closer street drawing had taken over from the map's own. Corrected, and it still fails when today's houses really do not come back. The independent review then found a fourth fault that got through, building on the protected part of a partly protected lot. `pinned.test.js` now fails on that too.
 
 **The live site.** The same day, all 476 files at the public address matched `round-8` (`verify_live.py round-8 --all`), and `site_smoke.py` passed against it.
 
@@ -60,9 +60,10 @@ By a separate read-only session, on a cloud computer without a graphics card.
 In order of harm if missed. The order is a judgment.
 1. Speed, and anything else that needs a real graphics card.
 2. Whether a picture still looks right. Checks compare a scene with itself, before and after a switch. None compares with an approved picture.
-3. What Advanced does with a landmark. Waiting for Andrew: see [open questions](../PRODUCT.md#open-questions).
-4. Safari, Firefox, touch and a real phone. Advanced at phone width.
-5. Whether the zoning table matches the law.
+3. Whether the closer street drawing of a house is really visible while Before is held. `core_use.py` assumes it is; only the hand-run `toggles.py` would notice if not.
+4. What Advanced does with a landmark. Waiting for Andrew: see [open questions](../PRODUCT.md#open-questions).
+5. Safari, Firefox, touch and a real phone. Advanced at phone width.
+6. Whether the zoning table matches the law.
 
 ## Fifteen minutes with your own eyes
 On your Mac, in your usual browser. Open the preview and the live site in two tabs of one window, so the size is the same. Leave the light setting alone. Note anything odd with its link and a screenshot. You need not work out why.

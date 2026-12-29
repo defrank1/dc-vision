@@ -30,4 +30,6 @@ python3 tests/site_smoke.py https://defrank1.github.io/dc-vision/
 ## Go back
 On GitHub: **Actions**, **Check and deploy**, **Run workflow**, type a version such as `simple-5`, **Run workflow**. This changes only the website. The next push to `main` publishes the latest again, so also undo the change on `main` through a pull request. Then run `verify_live.py` with the version you went back to.
 
+`simple-1` to `simple-4` open without corridor streets, because their old transit file could not be shared.
+
 Going back skips the checks, because older versions passed their own. As of December 29, 2026 the tags `round-7f`, `simple-1` to `simple-5` and `round-8` exist. Going back has **not** been rehearsed on the live site.

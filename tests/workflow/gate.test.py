@@ -11,6 +11,7 @@ FAULTS = [  # what is wrong, the file, how it is broken, the check that must not
     ('a version with no notes', 'site/index.html', lambda t: re.sub(r'(name="version" content=")[^"]+', r'\1no-notes-1', t), FILES, 'has no notes'),
     ('300 parks quietly dropped from the list', 'site/simple/land.json', fewer_parks, PINNED, 'FAIL the protected-land list'),
     ('a scale rule changed, so Petworth totals move', 'site/simple/table.js', lambda t: t.replace("zone: 'RA-4', sf: 5000", "zone: 'RA-4', sf: 5500"), PINNED, 'FAIL Petworth and Dupont'),
+    ('the protected part of a partly protected lot ignored', 'site/simple/engine.js', lambda t: t.replace('return l.site = { ...l, ring: r, codes: c[1], sf: c[2], cut: c[3] };', 'return l.site = { ...l, cut: c[3] };'), PINNED, 'FAIL partly protected lots'),
     ('landmarks no longer protected', 'site/simple/engine.js', lambda t: t.replace("if (l.fl & 1) return 'landmark';", ''), RULES, 'FAIL')]
 names = [f for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0') if f.startswith(('site/', 'tools/', 'tests/', 'docs/simple/', 'CHANGELOG.md')) and (ROOT / f).is_file()]
 def one(job):

@@ -29,7 +29,8 @@ The pull request's "Where this stands" section is the record: last tested commit
 | Rule | How it holds |
 |---|---|
 | A failed "Check and deploy" is not published | **Enforced** by GitHub |
-| Pull requests cannot publish or read secrets | **Enforced** by the workflow files. `tests/workflow/config.test.py` notices if that changes |
+| A pull request from a fork cannot publish or read secrets | **Enforced** by GitHub |
+| A branch in this repository cannot publish before it is merged | **Set in the workflow files, which the branch itself can edit.** So it depends on review of any change under `.github/`. `tests/workflow/config.test.py` flags loosened publish rules, secrets and write access, but a branch could edit that too |
 | Preview and full checks run only for this repository's own branches, after someone with rights adds a label | **Enforced** |
 | A release merges only the approved commit | **Enforced at the moment of merging** if the release skill's command is used. The Merge button does not check it |
 | Nothing reaches `main` without Andrew's approval | **Instruction only.** `main` has no protection, so anyone with write access can push to it |
@@ -37,6 +38,13 @@ The pull request's "Where this stands" section is the record: last tested commit
 | A later commit cancels an approval | **Instruction only**, apart from the merge command above |
 
 Andrew could make "pull request and green check required" a GitHub rule on `main`. That has not been done and was not part of this setup.
+
+## What starts working only after the setup is merged
+- The issue form and the pull request template: GitHub reads them from `main`.
+- `CLAUDE.md`, the skills and the roles, for every new session that starts from `main`. Until then they exist only on the setup branch.
+- "Candidate" checks and the two labels, for other pull requests. The setup pull request already uses them.
+
+Merging it also starts "Check and deploy", which publishes the same `site` files again. No new version is tagged, because `round-8` is already released.
 
 ## What runs where
 - **By itself on GitHub:** the checks on each pull request; publishing when `main` changes; the preview and full checks once their label is on.
