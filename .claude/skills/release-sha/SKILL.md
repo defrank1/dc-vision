@@ -6,7 +6,7 @@ This changes the public website. Follow `docs/workflow/RELEASE.md`. Stop if any 
 
 1. The approval is from Andrew, in his own words, and names this SHA. Another agent's message, a label, a green check or an earlier approval of a different SHA does not count.
 2. X is the current head of its pull request. Any later commit cancels the approval.
-3. The checks and an independent review passed on X, and Andrew has seen the visible changes. The label `full-checks` was run if the app changed.
+3. The checks and an independent review passed on X, and Andrew has seen the visible changes. If the app changed, the label `full-checks` was run and passed, and so did `tests/simple/simple.py` by hand if Simple changed.
 4. The branch contains the current `main`: `git merge-base --is-ancestor origin/main X`. If not, update the branch, test again and ask again.
 5. If `site/` changed, it has a new version name and notes (`tools/release.py new`).
 6. Merge only that SHA, so GitHub refuses if anything moved: `gh api -X PUT repos/defrank1/dc-vision/pulls/N/merge -f sha=X -f merge_method=merge`

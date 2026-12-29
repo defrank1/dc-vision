@@ -1,7 +1,9 @@
 # Checks for a pull request, beside "Check and deploy". Nothing here can publish: it may only read the repository.
-# Always: the workflow files and project notes are sound, and the safety checks really do fail on a broken copy.
+# Always: protected land and known totals have not moved, Before and the example links work, the workflow files and notes are sound,
+# and the safety checks really do fail on a broken copy.
 # With the label "preview": builds the marked preview, checks it and offers it as a download for 14 days.
 # With the label "full-checks": the longer browser checks. Use it before a release.
+# tests/simple/simple.py is not in that list: it draws and clicks for real, and GitHub's computers, with no graphics card, are too slow for it. Run it by hand.
 # Only people with rights to this repository can add labels, and code from a fork never gets the last two.
 name: Candidate
 on:
@@ -25,7 +27,21 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -q pyyaml==6.0.3
       - run: .venv/bin/python tests/workflow/config.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tests/simple/pinned.test.js
       - run: python3 tests/workflow/gate.test.py
+  use:
+    name: Before, examples and phone width
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv && .venv/bin/pip install -q playwright==1.63.0
+          .venv/bin/playwright install --with-deps chromium
+      - run: .venv/bin/python tests/core_use.py
   preview:
     name: Preview build
     if: contains(github.event.pull_request.labels.*.name, 'preview') && github.event.pull_request.head.repo.full_name == github.repository
@@ -56,7 +72,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        test: [simple/land, simple/simple, simple/examples, simple/detail, simple/motion, simple/closeup, round7d/planning, scenarios]
+        test: [simple/land, simple/detail, simple/examples, simple/motion, round7d/planning, round7e/toggles, scenarios]
     steps:
       - uses: actions/checkout@v7
         with:

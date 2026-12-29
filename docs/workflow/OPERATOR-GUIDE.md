@@ -20,7 +20,7 @@ New idea? `Write an issue for: <your idea>`. Then `Plan` it.
 3. Type `python3 start-preview.py` and press Return. The map opens with a red PREVIEW label. If your Mac says it needs developer tools for Python, accept once and repeat.
 4. Press Control-C in Terminal to stop.
 
-Then go through the [visual checklist](TESTING.md#ten-minutes-with-your-own-eyes).
+Then go through the [visual checklist](TESTING.md#fifteen-minutes-with-your-own-eyes).
 
 ## If your usage runs out, or a conversation ends
 Nothing is lost once it is on GitHub. In a new conversation:

@@ -1,0 +1,17 @@
+// node tests/simple/pinned.test.js   What must not move by accident: the protected-land list, every protected lot and landmark at every scale, and all 140 Petworth and Dupont results.
+// If one of these should change, change the number here in the same pull request and say why. Never copy in a new number just to get a pass.
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), crypto = require('crypto'), S = path.resolve(__dirname, '../../site') + '/';
+const E = require(S + 'simple/engine.js'), B = require(S + 'simple/table.js'), types = Object.keys(B.types); let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) bad++; };
+// 1. the list itself, version round-8
+const land = JSON.parse(fs.readFileSync(S + 'simple/land.json')), WANT = { park: 2183, reserve: 319, way: 505, federal: 289, partly: 1224 }, HASH = '921053219735e29c';
+const have = { ...Object.fromEntries(Object.entries(land.stay).map(([k, v]) => [k, v.length])), partly: Object.keys(land.clip).length }; ok('the protected-land list has the recorded number of lots', Object.keys({ ...WANT, ...have }).every(k => WANT[k] === have[k]), JSON.stringify(have));
+const sum = crypto.createHash('sha256').update(JSON.stringify([Object.keys(land.stay).sort().map(k => [k, [...land.stay[k]].sort((a, b) => a - b)]), Object.keys(land.clip).sort().map(k => [k, land.clip[k]])])).digest('hex').slice(0, 16); ok('and they are the same lots, with the same outlines', sum === HASH, sum);
+// 2. every protected lot and every landmark, all scales
+const c = JSON.parse(fs.readFileSync(S + 'city.json')); c.X0 = Math.round((c.base[0] + c.base[2]) / 2 / c.ts) * c.ts; c.Y0 = Math.round((c.base[1] + c.base[3]) / 2 / c.ts) * c.ts; E.place(c); E.land(land);
+const shut = new Set(Object.values(land.stay).flat()); let n = 0, marks = 0; const open = [];
+c.tiles.forEach((t, i) => { for (const l of E.parse(i, JSON.parse(fs.readFileSync(`${S}tiles/${t[0]}_${t[1]}.json`)), c).lots) { const p = shut.has(l.k), m = !!(l.fl & 1); if (!p && !m) continue; if (p) n++; if (m) marks++; if (types.some(ty => [true, false].some(on => !E.assess(l, ty, on).why))) open.push(l.k); } });
+ok('no protected lot can be built on at any scale, preservation on or off', n === shut.size && !open.some(k => shut.has(k)), `${n} lots`); ok('no landmark can be replaced at any scale, preservation on or off', marks === 949 && !open.some(k => !shut.has(k)), `${marks} lots`);
+// 3. the results people compare: every scale, share and setting against the saved table. rules.test.js works them out and writes them side by side
+const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pinned-')), 'm.csv'); try { execFileSync(process.execPath, [path.join(__dirname, 'rules.test.js'), f], { stdio: 'ignore' }); } catch (e) { ok('rules.test.js passes', false, 'run it to see why'); }
+if (fs.existsSync(f)) { const rows = fs.readFileSync(f, 'utf8').trim().split('\n').slice(1).map(r => r.split(',')), off = rows.filter(r => r.slice(5, 8).join() !== r.slice(8, 11).join()); ok('Petworth and Dupont match the saved table: eligible lots, changed lots, homes', rows.length === 140 && !off.length, off.length ? off.slice(0, 4).map(r => r.join(',')).join(' | ') : rows.length + ' results'); fs.rmSync(path.dirname(f), { recursive: true }); }
+console.log(bad ? 'FAILED ' + bad : 'All passed.'); process.exit(bad ? 1 : 0);

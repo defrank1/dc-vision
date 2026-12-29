@@ -35,8 +35,10 @@ npm ci --ignore-scripts                 # once, for the Node checks
 python3 tools/check_site.py             # files, keys, licenses, web paths: 1 second
 npm test                                # zoning engine: about 15 seconds
 node tests/simple/rules.test.js         # parks, preservation, scale, Petworth and Dupont: about 20 seconds
+node tests/simple/pinned.test.js        # protected land and known totals have not moved: about 25 seconds
 node tests/simple/transit.test.js       # stations and streets
 python3 tests/site_smoke.py             # opens the site in a browser (needs the packages in TESTING.md)
+python3 tests/core_use.py               # Before, examples, phone width: about a minute, same packages
 python3 tools/preview.py --serve        # a marked preview of the last commit, at the live web path
 ```
 

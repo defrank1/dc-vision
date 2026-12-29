@@ -18,7 +18,7 @@ GitHub Pages gives a repository one site, and ours is the live one. A separate a
 ## Publish
 Whatever lands on `main` is published by `.github/workflows/deploy.yml`, if its checks pass. More in [GITHUB.md](../GITHUB.md).
 
-Before: Andrew names the exact commit; its checks passed; someone independent reviewed it; it contains the current `main`; if `site/` changed it has a new version name (`python3 tools/release.py new <name> "<what changed>"`) and the `full-checks` label was run. **A later commit cancels the approval.** The steps are in `.claude/skills/release-sha/SKILL.md`.
+Before: Andrew names the exact commit; its checks passed; someone independent reviewed it; it contains the current `main`; if `site/` changed it has a new version name (`python3 tools/release.py new <name> "<what changed>"`) and the longer checks in [TESTING.md](TESTING.md) passed. **A later commit cancels the approval.** The steps are in `.claude/skills/release-sha/SKILL.md`.
 
 ## Is the live site the right one?
 ```bash

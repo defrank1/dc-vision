@@ -12,60 +12,83 @@ Run browser checks from the repository root with `.venv/bin/python`.
 | When | What | Started by |
 |---|---|---|
 | Every pull request | "Check and deploy": files and licenses, zoning, housing rules, transit, new fronts, one browser visit | GitHub |
-| Every pull request | "Candidate": workflow setup and notes, and proof that the checks fail on a broken copy | GitHub |
+| Every pull request | "Candidate": protected land and known totals, Before, example links, phone width, the workflow files and notes, and proof that the checks fail on a broken copy | GitHub |
 | When there is something to look at | Preview build and its check | Label `preview` |
 | Before a release that changes the app | The longer browser checks | Label `full-checks` |
+| Before a release that changes Simple | `tests/simple/simple.py`, over 15 minutes. GitHub's computers are too slow for its real clicks: tried December 29, 2026, it timed out waiting for a button, with no wrong result before that | By hand, in a Claude cloud session |
 | When you change that part | The suites in `tests/round7d/all.sh` and `tests/round7e/all.sh` | By hand |
+
+"Candidate" runs on pull requests only. When `main` changes, only "Check and deploy" decides whether the site is published, so do not merge while "Candidate" is red.
 
 A check that did not run is **NOT RUN**, never passed. Do not edit an expected number or picture to get a pass. If it should change, say why in the pull request and let Andrew decide.
 
 ## What protects what
 | Risk | Check | On every pull request? |
 |---|---|---|
-| Building on parks, medians or streets, Simple | `tests/simple/rules.test.js` | Yes |
-| The same, Advanced, with undo, joined lots and old plans | `tests/simple/land.py` | `full-checks` |
-| Preservation switch and landmarks | `rules.test.js`; clicks in `simple.py` | Rules yes, clicks `full-checks` |
-| A larger scale or share only adds | `rules.test.js` | Yes |
-| Petworth and Dupont totals | `rules.test.js`; `site_smoke.py` for Dupont | Yes |
-| Before, Simple | `simple.py`, `closeup.py`, `detail.py` | `full-checks` |
-| Before, Advanced | `tests/round7e/toggles.py` | By hand |
-| Streets, trees or houses disappearing | `tests/simple/detail.py` | `full-checks` |
-| Example links | `tests/simple/examples.py` | `full-checks` |
-| Phone layout | Parts of `simple.py` and `examples.py` | `full-checks` |
+| Protected-land list shortened or changed | `tests/simple/pinned.test.js` | Yes |
+| Building on any protected lot or landmark, Simple, every scale | `pinned.test.js`; partly protected lots at Large in `rules.test.js` | Yes |
+| Building on parks or streets, Advanced, with undo, joined lots and old plans | `tests/simple/land.py`, at sample places | `full-checks` |
+| Preservation switch, Simple | `rules.test.js`, `tests/core_use.py` for the start; clicks in `simple.py` | Yes; clicks by hand |
+| A larger scale or share only adds | `rules.test.js`, Petworth and Dupont | Yes |
+| Petworth and Dupont totals | `pinned.test.js`: all 140 results against `docs/simple/simple-3.csv` | Yes |
+| Before, both modes | `core_use.py` for what is shown and hidden; `detail.py` and `toggles.py` for the picture | Yes; pictures `full-checks` |
+| Streets, trees or houses disappearing | `tests/simple/detail.py`, Petworth in Simple | `full-checks` |
+| Example links | `core_use.py`; more in `examples.py` | Yes |
+| Phone layout | `core_use.py`, main controls in Simple; more in `simple.py`. Advanced has none | Yes |
 | Advanced planning results | `tests/round7d/planning.py`, 173 recorded results | `full-checks` |
 | Missing files, broken web paths, outside requests | `check_site.py`, `site_smoke.py` | Yes |
-| Speed | **Nothing automatic can answer this.** See [issue 7](https://github.com/defrank1/dc-vision/issues/7) | No |
+| Speed | **No automatic check can answer this.** See [issue 7](https://github.com/defrank1/dc-vision/issues/7) | No |
 
-Recorded results belong to the version and settings they were made with: [Simple 2 to 5](../../TEST-RESULTS-SIMPLE.md), [Round 8](../round-8/TEST-RESULTS.md), [7D](../round-07d/TEST-RESULTS.md), [7E](../round-07e/TEST-RESULTS.md), [7F](../round-07f/TEST-RESULTS.md). `tests/fine.test.js` cannot run: it needs an old commit that is not in this repository.
+If a pinned number should change, change it in the same pull request and say why.
 
-## Run on `round-8` (`a4dd4da`), December 29, 2026
-In a cloud computer without a graphics card. No app file changed since, so these describe the live version.
+Recorded results belong to the version and settings they were made with: [Simple 2 to 5](../../TEST-RESULTS-SIMPLE.md), [Round 8](../round-8/TEST-RESULTS.md), [7D](../round-07d/TEST-RESULTS.md), [7E](../round-07e/TEST-RESULTS.md), [7F](../round-07f/TEST-RESULTS.md).
 
-| Check | Result |
-|---|---|
-| `check_site.py`, `zoning.test.js`, `modules.test.js`, `transit.test.js`, `rules.test.js`, `proposals.test.js`, `frontages.test.js`, `round7e/front.test.js` | PASS |
-| `site_smoke.py` | PASS |
-| `simple/land.py` | PASS, 26 checks |
-| `simple/examples.py` | PASS, 47 checks |
-| `simple/simple.py` | 45 checks passed, then stopped by hand at 10 minutes. **Not a complete run** |
+## Audit of `round-8` (`a4dd4da`), December 29, 2026
+By a separate read-only session, on a cloud computer without a graphics card.
+
+- **Passed:** `check_site.py`, `zoning`, `modules`, `transit`, `rules`, `proposals`, `frontages` and `front` Node tests, `site_smoke`, `detail`, `land`, `examples` at desktop and phone width, `motion`, `center`, `speed`, `closeup`, `scenarios`, `settings`, `planning`, `toggles`, `simple`.
+- **Cannot pass as they stand:** `tests/fine.test.js` needs an old commit that is not in this repository. `npm run check:files` applies the old host's 472-file limit; the site has 476 and GitHub Pages has no such limit. `tools/check_places.py` was not completed, for want of a package.
+- **Pass whatever happens:** `center.py` and `closeup.py` never report failure. Read their output; do not rely on a green result.
+- **Not run:** `smoke`, `visual`, `places`, `frontages.py`, `look`, `depth`, the rest of `round7d` and `round7e` including `swap` and `leaks`, and the zoning test on every lot. `depth` has a recorded failure on H Street from Round 7D.
+- **Three faults put in on purpose got past every check GitHub ran then:** 300 parks dropped from the list, a changed scale rule that moved Petworth's total, and Before leaving new buildings on. `pinned.test.js` and `core_use.py` were added for these, and each was seen to fail on its fault.
 
 ## Not covered
-- Speed, and anything else that needs a real graphics card.
-- Safari, Firefox and a real phone.
-- Whether a picture still looks right. The checks compare a scene with itself, before and after a switch. None compares with an approved picture.
-- Whether the zoning table matches the law.
+In order of harm if missed. The order is a judgment.
+1. Speed, and anything else that needs a real graphics card.
+2. Whether a picture still looks right. Checks compare a scene with itself, before and after a switch. None compares with an approved picture.
+3. What Advanced does with a landmark. Waiting for Andrew: see [open questions](../PRODUCT.md#open-questions).
+4. Safari, Firefox, touch and a real phone. Advanced at phone width.
+5. Whether the zoning table matches the law.
 
-## Ten minutes with your own eyes
-Same window size and the same views each time. Compare the preview with the live site side by side.
-1. **First look.** Opens in Simple. Preservation is on. Nothing is blank or flickering.
-2. **Petworth, ½ mile, Large, Some.** Hold Before, let go. Same camera, and everything comes back.
-3. **Preservation off, then on.** The first result returns exactly. Landmarks never change.
-4. **Medium, then Large.** Nothing that was new at Medium disappears.
-5. **A park and a median,** such as Pennsylvania Ave SE by Eastern Market. Nothing new stands on them.
-6. **Drag slowly for 20 seconds, then stop.** Streets, trees and houses stay. The picture sharpens.
-7. **Explore examples.** All four, both views, Today and With new homes. Do the new homes belong on that block?
-8. **Stand on a street** of rowhouses, then of detached houses. Doors, roofs and trees look right.
-9. **Advanced.** Rezone one lot. Hold to see today. Undo.
-10. **Your phone.** The card fits, buttons work, the map moves.
+## Fifteen minutes with your own eyes
+On your Mac, in your usual browser. Open the preview and the live site in two tabs of one window, so the size is the same. Leave the light setting alone. Note anything odd with its link and a screenshot. You need not work out why.
 
-Write down the place and what you saw. A screenshot with the address bar showing helps most.
+**Examples.** Add each ending to the address: `#example=chevy-chase`, `#example=capitol-hill`, `#example=dupont-circle`, `#example=wisconsin-avenue`.
+- [ ] Homes go from 1 to 6, 2 to 5, 16 to 31 and 0 to 69.
+- [ ] **Today** and **With new homes** keep the camera still, and only one building changes.
+- [ ] In the sidewalk view, the door, steps and ground floor look right.
+- [ ] The new building belongs beside its neighbors. Only you can judge this.
+
+**Petworth, in Simple.** Georgia Ave-Petworth, ½ mile, Medium, Some, preservation On. Then Large. Do not move the map.
+- [ ] Medium reads +4,677 homes, and Large reads +5,567.
+- [ ] Every lot that changed at Medium is still changed at Large.
+- [ ] Hold **Hold for before**: today returns at once. Let go: the same new buildings return.
+
+**Preservation and parks.**
+- [ ] After a reload, preservation is On without your touching it.
+- [ ] At Dupont Circle, turn it Off and On. The first set of buildings comes back.
+- [ ] Along Pennsylvania Ave SE near Eastern Market, in both modes, nothing new stands on a park, triangle or median.
+
+**Streets and trees.**
+- [ ] In Petworth, move slowly, then quickly, for a minute. Streets, trees and houses stay. A softer picture while moving is expected.
+- [ ] Stop. It sharpens, and nothing is missing.
+
+**Advanced.**
+- [ ] Rezone one ordinary house and press **Hold to see today**. The old house returns, with no new yard or fence left behind.
+- [ ] Press **Undo**. The street is as it was.
+
+**Your phone.**
+- [ ] Simple opens, the buttons are in reach, and the map follows your finger. One example works.
+
+**Speed, on the M1.** Simple, Appendix, Movement, **Check the speed**. Large window, tab in front.
+- [ ] Copy the whole result, including whether it says valid, into [issue 7](https://github.com/defrank1/dc-vision/issues/7).

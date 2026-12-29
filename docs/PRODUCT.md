@@ -25,7 +25,7 @@ Earlier choices about particular fronts are in [DESIGN_DECISIONS.md](DESIGN_DECI
 | Behavior | Simple | Advanced |
 |---|---|---|
 | Historic preservation **[Code]** | A visible switch, on at the start and after Reset | A choice, on at the start |
-| Individual landmarks **[Code]** | Always stay | Stay in an area rezoning while preservation is on. Can be replaced when it is off, or when one lot is picked by hand |
+| Individual landmarks **[Code]** | Always stay | Stay in an area rezoning while "Stay" is chosen. Can be replaced with "Go", or when one lot is picked by hand, with a warning. **[Open]** |
 | Contributing buildings **[Code]** | Stay while preservation is on | The same as landmarks |
 | Mapped parks, reservations, medians and streets **[Code]** | Always clear | Always clear |
 | Federal land with nothing built, in no park layer **[Code]** | Always clear | Can be rezoned |
@@ -47,6 +47,8 @@ Status is in the issues. The order is:
 Deferred **[Owner]**: a new public name, collaboration features, RFK and alley housing.
 
 ## Open questions
+- Should Advanced protect a landmark that is picked on its own? Today it can be rezoned, with a warning, even when historic buildings are set to stay (`site/app.js`, `rezone`). The same is true of a joined site, read from the code and not run. The control's label does not say so.
+- Should Advanced also keep clear the 289 unbuilt federal lots that Simple does?
 - Which six neighborhoods for 9B?
 - What license should the project's own code have? Until Andrew picks one, all rights are reserved.
 - 67 District lots flagged as possible parks are undecided. See [SIMPLE-4.md](../SIMPLE-4.md).

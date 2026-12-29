@@ -3,14 +3,16 @@
 import concurrent.futures as cf, json, pathlib, re, shutil, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FILES, RULES = [sys.executable, 'tools/check_site.py'], ['node', 'tests/simple/rules.test.js']
-def no_land(t): d = json.loads(t); d['stay'] = {k: [] for k in d['stay']}; return json.dumps(d)
+PINNED = ['node', 'tests/simple/pinned.test.js']
+def fewer_parks(t): d = json.loads(t); d['stay']['park'] = d['stay']['park'][:-300]; return json.dumps(d)
 FAULTS = [  # what is wrong, the file, how it is broken, the check that must notice, what that check must say
     ('a key left in the code', 'site/app.js', lambda t: t + '\n// ' + 'AKIA' + 'A' * 16, FILES, 'key or token'),
     ('an address that breaks on GitHub Pages', 'site/index.html', lambda t: t.replace('href="style.css"', 'href="/style.css"'), FILES, 'would break'),
     ('a version with no notes', 'site/index.html', lambda t: re.sub(r'(name="version" content=")[^"]+', r'\1no-notes-1', t), FILES, 'has no notes'),
-    ('parks and medians no longer protected', 'site/simple/land.json', no_land, RULES, 'FAIL'),
+    ('300 parks quietly dropped from the list', 'site/simple/land.json', fewer_parks, PINNED, 'FAIL the protected-land list'),
+    ('a scale rule changed, so Petworth totals move', 'site/simple/table.js', lambda t: t.replace("zone: 'RA-4', sf: 5000", "zone: 'RA-4', sf: 5500"), PINNED, 'FAIL Petworth and Dupont'),
     ('landmarks no longer protected', 'site/simple/engine.js', lambda t: t.replace("if (l.fl & 1) return 'landmark';", ''), RULES, 'FAIL')]
-names = [f for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0') if f.startswith(('site/', 'tools/', 'tests/', 'CHANGELOG.md')) and (ROOT / f).is_file()]
+names = [f for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0') if f.startswith(('site/', 'tools/', 'tests/', 'docs/simple/', 'CHANGELOG.md')) and (ROOT / f).is_file()]
 def one(job):
     (what, path, change, cmd, says), tmp = job; c = pathlib.Path(tempfile.mkdtemp(dir=tmp))
     for f in names: (c / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / f, c / f)
