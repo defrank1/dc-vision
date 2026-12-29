@@ -10,7 +10,7 @@
     golden: { name: 'Golden hour', az: 262, el: 13, sun: [1.30, .86, .50], sky: [.235, .255, .315], gnd: [.13, .105, .08], hor: '#e8d3b4', zen: '#6f94bb', haze: .075, cloud: .55, soft: 1.5, expo: 1.1 },
     overcast: { name: 'Bright overcast', az: 200, el: 58, sun: [.10, .10, .10], sky: [.80, .82, .85], gnd: [.20, .195, .185], hor: '#dfe3e5', zen: '#c3cad0', haze: .095, cloud: 0, soft: 6, expo: 1 },
     // Round 9A.1: low sun a little past southwest, a position the sun really has here on a few afternoons around mid-October and late February.
-    late: { name: 'Late afternoon', az: 242, el: 18, sun: [1.46, 1.09, .74], sky: [.225, .262, .335], gnd: [.150, .126, .098], hor: '#ead9bf', zen: '#5f8dbd', haze: .068, cloud: .6, soft: 1.3, expo: 1.06, glow: 1 },
+    late: { name: 'Late afternoon', az: 242, el: 18, sun: [1.42, 1.11, .80], sky: [.245, .272, .330], gnd: [.158, .135, .108], hor: '#ead9bf', zen: '#5f8dbd', haze: .068, cloud: .6, soft: 1.3, expo: 1.06, glow: 1 },
     night: { name: 'Night', az: 215, el: 42, sun: [.030, .036, .052], sky: [.024, .029, .044], gnd: [.020, .016, .011], hor: '#2b303d', zen: '#0a0f1c', haze: .07, cloud: 0, soft: 2.5, expo: 1.25 }
   };
   const SW = { light: 'Natural light and color', shade: 'Finer shadows', air: 'Sky and haze', surf: 'Photographic materials', glass: 'Glass reflections', roof: 'Cleaner roofs' };
@@ -64,7 +64,7 @@
     float skyFine(vec3 w,vec3 n){if(v91<.5||svO.w<=0.||lite>.5)return skyTop(w,n);vec3 a=w+n*svO.w*1.25-svO.xyz;vec3 q=vec3(dot(a.xz,svA.xy),a.y,dot(a.xz,svA.zw))/svO.w;vec3 e=min(q,svN.xyz-q)*svO.w;float k=smoothstep(.2,2.5,min(e.x,e.z))*smoothstep(-.1,1.5,e.y+(q.y<svN.y*.5?9.:0.));if(k<=0.)return skyTop(w,n);
       float y=clamp(q.y-.5,0.,svN.y-1.),i=min(floor(y),svN.y-2.);vec4 c=mix(skyCell(i,q.xz),skyCell(i+1.,q.xz),y-i);float g=clamp((.5*c.a+dot(n,c.rgb-.5)+.04)/(.54+.5*n.y),0.,1.);return k>.999?g:mix(skyTop(w,n),g,k);}
     // light sent back by the sunny street, pavement and houses opposite, felt most where the sky is hidden
-    vec3 back91(vec3 w,vec3 n,float g){return toL(textureLod(pbC,normalize(n+vec3(0.,-.25,0.)),7.).rgb)/max(expo,.5)*(1.-g)*.55*(1.-smoothstep(45.,75.,distance(w,pbP)));}
+    vec3 back91(vec3 w,vec3 n,float g){return toL(textureLod(pbC,normalize(n+vec3(0.,-.25,0.)),7.).rgb)/max(expo,.5)*(1.-g)*.85*(1.-smoothstep(45.,75.,distance(w,pbP)));}
     // sky from above, ground bounce from below, sun on top. Returns linear light.
     vec3 litL(vec3 a,vec3 n,vec3 w,float wrap,vec3 gn){float d=dot(n,sunD);d=max(wrap>0.?(d+wrap)/(1.+wrap):d*smoothstep(-.01,.14,dot(gn,sunD)),0.);float g=q_shade>.5?skyFine(w,gn):skyAt(w,gn),s=0.;gSun=1.;if(d>0.){gSun=shOn<.5?1.:q_shade>.5?sunFine(w,gn):sunAt(w+gn*.12);s=d*gSun;}
       float up=clamp(n.y*.5+.5,0.,1.);vec3 amb=mix(gndC*(.45+.55*g),skyC*g,up*up*(3.-2.*up));if(near91(w))amb+=back91(w,gn,g);return a*(amb+sunC*s);}
