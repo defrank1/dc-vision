@@ -10,28 +10,30 @@ Revised design studies. **Unapproved, conceptual, not code-compliant or permit-r
 ## Who edits what
 | Owner | Files under `src/` |
 |---|---|
-| Lead (architecture of 01 and 08) | `studies/d01.js`, `studies/d08.js`, `studies/shop.js` (shared shop and lobby parts), `studies/gallery.js`, `review.html` |
+| Lead (architecture of 01 and 08) | `studies/v01.js`, `studies/v08.js`, `studies/v-common.js` (shared shop and lobby parts), `studies/gallery.js`, `review.html` |
 | Rendering | `look.js`, `near.js`, `contact.js`, `buildings.js`, `show/build.js`, `probe.js`, `studies/materials.js`, `studies/kit.js`, `studies/common.js`, `studies/host.js`, speed page, new tests |
 | Landscape | `studies/landscape.js` |
 
 Need a change in someone else's file: ask its owner. Each person pushes to their own branch, started from the lead's. The lead merges.
 
 ## Shared agreements
-**One switch.** The new rendering is off for Round 8 and Round 9A, so those draw exactly as before. Late light is a new preset, `late`; `review` and `golden` stay as they were.
+**New designs have new names.** Round 9A's `d01.js` to `d10.js` stay as they are, as S01 to S10. Revised designs are V01, V08 and so on, so one page can show Round 8, 9A and 9A.1 from the same camera. Changes to shared kit files must leave the S designs drawing exactly as before.
+
+**One switch.** The new rendering is on for ids starting with V and off for everything else, so Round 8 and 9A draw exactly as before. Late light is a new preset, `late`; `review` and `golden` stay as they were.
 
 **Coordinates.** Meters. x runs along the front, y is up, z is toward the street, front line at z = 0, building behind at negative z. In `examples.js`, `n` points into the building.
 
 **Material codes.** Taken: 20 board, 21 beam, 22 flute, 23 seam, 24 satin, 26 room, 27 render. New, drawn by rendering:
 | Code | Name in `Mat9` | For | Surface coordinates |
 |---|---|---|---|
-| 25 | `glaze` | smooth glazed ceramic with fine vertical and horizontal joints | x across, y up |
-| 28 | `leaf` | planting; soft light through leaves | as code 12 |
-| 29 | `cloth` | awnings, curtains outside glass; light passes through | x across, y down the slope |
-| 30 | `paver` | stone or brick paving on the ground | x, z in meters |
+| 25 | `glaze` | shiny ceramic with fine joints | x across, y up |
+| 28 | `cloth` | awnings; light passes through | x across, y down the slope |
+| 29 | `stone` | fine-grained stone, precast, paving | meters |
+| 30 | `leaf` | planting; light through the leaves | as code 12 |
 | 31 | `shop` | a deep, lit, stocked room behind shop glass | as code 26 |
 Until a code is drawn, it must fall back to something plain rather than fail.
 
-**Rooms.** A design may set `look: { room, curtain, lamp }` beside `pal` in `Studies.add`. `room` is daytime brightness behind glass (1 = Round 9A), `curtain` the share of windows with linen drawn (0 to 1), `lamp` the share with a lamp on. Rendering makes these reach the shader.
+**Rooms.** `look: { room, linen, shop, lamp }` beside `pal` in `Studies.add`, all numbers around 1: daytime room brightness, how many windows have curtains, shop brightness, strength of lamps.
 
 **Landscape.** `landscape.js` defines `Land.villa(G, c, a)` and `Land.avenue(G, c, a)`. The design calls it at the end of `draw` if it exists, with the drawing tools `G`, the site `c`, and anchors `a`: `door` [x, z], `path` width, `beds` [[x0, x1, z0, z1], ...], `porches` [[x0, x1, y, z], ...], `shops` [{x0, x1, door, z}, ...], `awnings`. The landscape never moves a wall, an existing tree, a neighbor or the public sidewalk.
 
