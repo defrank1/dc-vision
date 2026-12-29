@@ -11,8 +11,9 @@ class S(http.server.ThreadingHTTPServer):
     def handle_error(self, *a): pass   # the browser drops downloads when a page is left
 s = S(('127.0.0.1', 0), functools.partial(H, directory=str(SITE))); threading.Thread(target=s.serve_forever, daemon=True).start(); url = f'http://127.0.0.1:{s.server_port}/'
 EXAMPLES = {'chevy-chase': (1, 6), 'capitol-hill': (2, 5), 'dupont-circle': (16, 31), 'wisconsin-avenue': (0, 69)}   # homes today and new, version round-8
-# what the map holds: is today showing, are the new buildings on, which lots have a proposal, and how many of today's buildings on those lots are hidden
-STATE = "()=>{const L=new Set([...rezone.sites.values()].flatMap(s=>s.lots));let off=0,all=0;for(const t of rezone.tiles.values())for(const b of t.b){const l=b.lot>=0&&t.lots[b.lot];if(!l||!L.has(l.k))continue;all++;if(b.det?b.doff:b.off)off++}return {today:rezone.peek,shown:rezone.nb.visible,off,all,lots:JSON.stringify([...rezone.sites].map(([k,s])=>[k,s.zone,s.res&&s.res.homes]).sort((a,b)=>a[0]-b[0]))}}"
+# what the map holds: is today showing, are the new buildings on, which lots have a proposal, and how many of today's buildings on those lots are hidden.
+# b.up: the street layer has a closer drawing of that building ready to stand in. It can arrive while Before is held, so then the building is showing, not missing
+STATE = "()=>{const L=new Set([...rezone.sites.values()].flatMap(s=>s.lots));let off=0,all=0,missing=0;for(const t of rezone.tiles.values())for(const b of t.b){const l=b.lot>=0&&t.lots[b.lot];if(!l||!L.has(l.k))continue;all++;if(b.det?b.doff:b.off){off++;if(!b.up)missing++}}return {today:rezone.peek,shown:rezone.nb.visible,off,all,missing,lots:JSON.stringify([...rezone.sites].map(([k,s])=>[k,s.zone,s.res&&s.res.homes]).sort((a,b)=>a[0]-b[0]))}}"
 with sync_playwright() as w:
     b = w.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); err = []
     def page(hash='', size=(1000, 640)):
@@ -20,7 +21,7 @@ with sync_playwright() as w:
     def before(g, button, mode):
         def press(kind): g.evaluate("([q,k])=>document.querySelector(q).dispatchEvent(new PointerEvent(k,{bubbles:true,pointerId:5}))", [button, kind]); g.wait_for_timeout(400); return g.evaluate(STATE)
         a = g.evaluate(STATE); h = press('pointerdown'); z = press('pointerup')
-        check(f'{mode}: Before hides the new buildings and brings back today', not a['today'] and a['shown'] and h['today'] and not h['shown'] and a['off'] == a['all'] > 0 and h['off'] == 0, f"{a['off']} of {a['all']} of today's buildings hidden, {h['off']} during Before"); check(f'{mode}: letting go gives the same proposal again', z == a and len(a['lots']) > 5, len(z['lots']))
+        check(f'{mode}: Before hides the new buildings and brings back today', not a['today'] and a['shown'] and h['today'] and not h['shown'] and a['off'] == a['all'] > 0 and h['missing'] == 0, f"{a['off']} of {a['all']} of today's buildings hidden, {h['missing']} missing during Before"); same = lambda s: {k: s[k] for k in ('today', 'shown', 'off', 'all', 'lots')}; check(f'{mode}: letting go gives the same proposal again', same(z) == same(a) and len(a['lots']) > 5, len(z['lots']))
     g = page(); check('preservation is on at the start', g.get_attribute('#shist', 'aria-checked') == 'true' and g.evaluate('rezone.simple.state.respect') is True)
     g.evaluate("()=>document.querySelector('[data-station=\"Dupont Circle\"]').click()"); g.wait_for_function("!document.getElementById('sshow').disabled"); g.evaluate("()=>document.getElementById('sshow').click()"); g.wait_for_function("/lots changed/.test(document.getElementById('sres').textContent)")
     g.evaluate("async()=>{let was='',same=0;while(same<8){await new Promise(r=>setTimeout(r,150));const V=rezone.V,q=[V.x,V.y,V.d,V.yaw,V.pitch].join();same=q===was&&!rezone.moving?same+1:0;was=q}}")   # the camera flies to the area first
