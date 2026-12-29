@@ -16,6 +16,7 @@ with sync_playwright() as p:
     while True:
         g.wait_for_timeout(3000); t = g.inner_text('#spd'); n = t.split('\n')[2] if t.startswith('Checking') and len(t.split('\n')) > 2 else ''
         if n and n != was: print(n, flush=True); was = n
+        if g.evaluate('!!Speed.failed'): print('FAILED', g.evaluate('Speed.failed')); sys.exit(1)
         if g.evaluate('!!Speed.result&&!Speed.running'): break
     r = g.evaluate('Speed.result'); r['errors'] = err; pathlib.Path(sys.argv[1]).write_text(json.dumps(r, indent=1)); print(g.evaluate('Speed.text()')); print('errors', err); b.close()
 s.shutdown(); sys.exit(bool(err) or not r['software'])

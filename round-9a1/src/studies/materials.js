@@ -67,7 +67,7 @@
       else{c=vec3(.76,.72,.64);if(h.y<.10)c=vec3(.20,.15,.11);}
       bool hit=false;{float k=4.6/d.z;if(k<m){vec3 p=o+d*k;float x=p.x-W*.27;if(abs(x)<min(.8,W*.2)&&(abs(p.y-.45)<.035||abs(abs(x)-min(.7,W*.17))<.03&&p.y<.45)){c=wood*1.45;h=p;hit=true;}else if(plant9(vec2(x+min(1.15,W*.24),p.y-1.0),.42,5.)>.5){c=vec3(.13,.21,.09);h=p;hit=true;}}}
       {float k=2.6/d.z;if(k<m){vec3 p=o+d*k;float P=min(1.3,W/3.),x=(fract((p.x-W*.5)/P+.5)-.5)*P,y=p.y-min(H-.9,2.55);float s=(1.-smoothstep(.13-e,.13+e,length(vec2(x,y))))*step(abs(p.x-W*.5),P*1.5);if(s>.02){c=mix(c,vec3(1.,.90,.74),s);lamp=s;}else if(abs(x)<.007&&y>0.&&abs(p.x-W*.5)<P*1.5)c=vec3(.10);}}
-      vec3 warm=vec3(1.,.82,.60),L=(skyC*mix(.5,1.,ao)+gndC)*(.12+.55*exp(-h.z*.42))*.85+warm*(.20+.14*glo);L*=mix(.72,1.,smoothstep(0.,.6,min(min(h.x,W-h.x),min(h.y,H-h.y))+(hit?.6:0.)));
+      vec3 warm=vec3(1.,.82,.60),L=(skyC*mix(.5,1.,ao)+gndC)*(.12+.55*exp(-h.z*.42))*.85+warm*(.27+.14*glo)*(.85+.45*exp(-abs(h.z-2.8)*.8));L*=mix(.72,1.,smoothstep(0.,.6,min(min(h.x,W-h.x),min(h.y,H-h.y))+(hit?.6:0.)));
       if(s_>0.){float nz=max(dot(sunD,n),.05);vec2 p=h.xy+vec2(dot(sunD,tu),sunD.y)*h.z/nz;L+=sunC*s_*slab9(p,vec2(.1),vec2(W-.1,H-.2),.06)*(m==t.y&&d.y<0.?sunD.y:.55*nz)*.85;}
       c=c*L+vec3(1.,.86,.66)*lamp*(.55+.45*glo);vec4 r=pane9(w,v,n,tu,q,252.,.075);return c*vec3(.95,.98,.96)*(1.-r.a)*.94+r.rgb*r.a*.92+sunC*pow(max(dot(reflect(v,n),sunD),0.),700.)*2.6*s_;}
     // A shop, open to the street: a lit ceiling, stock on the walls, a counter, a table of goods by the window. Five trades, by id: 0 books, 1 plants, 2 bakery, 3 wine and groceries, 4 clothes, then around again.
@@ -113,7 +113,7 @@
           else al*=1.+.03*(n9(vec2(q.x*3.,q.y*.35))-.5);
           float gl9=pow(1.-max(dot(n,e),0.),5.);spec9=mirror9(vW,reflect(-e,nn),6.)*(.018+.16*gl9);}
         else if(m==22.||m==25.){ // fired clay: matt and ribbed, or glazed and smooth
-          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.006,.023,f9.x),s=g*.94;nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
+          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.009,.028,max(f9.x*.5,D*.00105)),s=g*.94;nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
           if(!gz){float cs=max(dot(n,sunD),0.);al*=mix(clamp((.22+.60*cs)/max(cs,.2),.82,1.18),1.,see);}   // from far off, the tone the ribs would average to
           vec2 B=gz?vec2(.30,.90):vec2(.552,1.2),c_=q/B;if(gz)c_.x+=.5*mod(floor(c_.y),2.);vec2 cell=floor(c_),jd=(.5-abs(fract(c_)-.5))*B;float t1=h2(cell),t2=h2(cell.yx+4.);
           al*=.93+.14*t1;al=mix(al,al*vec3(1.05,.98,.92),(t2-.5)*.8);al*=1.+.07*(n9(q*vec2(9.,2.3))-.5)+.05*(n9(q*47.)-.5)*(1.-smoothstep(.004,.02,px));
@@ -130,7 +130,7 @@
         else if(m==32.){vec2 B=vec2(.60,.30),c_=q/B;c_.x+=.5*mod(floor(c_.y),2.);vec2 cell=floor(c_),jd=(.5-abs(fract(c_)-.5))*B;float t1=h2(cell);al*=.88+.22*t1;al=mix(al,al*vec3(1.05,.99,.92),h2(cell+9.)-.5);al*=1.+.12*(n9(q*7.)-.5)+.12*(n9(q*61.)-.5)*(1.-smoothstep(.004,.02,px));float jo=edge9(min(jd.x,jd.y),.004,px)*min(1.,.008/(px+.004));al*=1.-.55*jo;spec9=mirror9(vW,reflect(-e,n),6.)*(.012+.10*F9);}
         else if(m==30.){vec4 lf=texture2D(gardenTex,vU);if(hasFinish<.5||lf.a<.42)discard;al=toL(c*(lf.rgb*1.30+vec3(.06,.08,.045)));al=mix(vec3(dot(al,vec3(.3,.59,.11))),al,.84);float s_=sunFine(vW+n*.04,n);nn=normalize(vec3(n.x*.55,.75,n.z*.55));float bk=pow(max(dot(-e,sunD),0.),2.)*.5+.5*max(-dot(n,sunD),0.);
           vec3 L=sunC*s_*(.62*max(dot(nn,sunD)*.7+.3,0.)+vec3(.42,.52,.16)*bk*.8)+mix(gndC,skyC,.5+.5*nn.y)*mix(.55,1.35,sky9);gl_FragColor=fin(al*L*1.08,vec3(0.),vW,vec3(.13,.16,.26));if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
-        if((m==32.||m==29.)&&n.y>.7&&vW.y<1.2)spec9+=al*(skyC*.86+gndC*.75+sunC*.075)*(1.-clamp(sunFine(vW,n)*max(sunD.y,0.)*1.4,0.,1.));   // the lift the city's own sidewalks get in shade, so new paving matches the walk beside it
+        if((m==32.||m==29.)&&n.y>.7&&vW.y<1.2)spec9+=al*(skyC*.86+gndC*.75+sunC*.075)*(1.-clamp(sunFine(vW,n)*max(sunD.y,0.)*1.4,0.,1.))*smoothstep(.45,.95,sky9);   // the lift the city's own sidewalks get in shade, so new paving matches the walk beside it
         spec9*=mix(.40,1.,sky9);if(abs(n.y)<.3)al*=1.-.12*(1.-smoothstep(0.,.7,vW.y));c=toS(al);kl=1.;
       }else{
   `;
