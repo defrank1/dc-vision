@@ -64,7 +64,8 @@
     float skyFine(vec3 w,vec3 n){if(v91<.5||svO.w<=0.||lite>.5)return skyTop(w,n);vec3 a=w+n*svO.w*1.25-svO.xyz;vec3 q=vec3(dot(a.xz,svA.xy),a.y,dot(a.xz,svA.zw))/svO.w;vec3 e=min(q,svN.xyz-q)*svO.w;float k=smoothstep(.2,2.5,min(e.x,e.z))*smoothstep(-.1,1.5,e.y+(q.y<svN.y*.5?9.:0.));if(k<=0.)return skyTop(w,n);
       float y=clamp(q.y-.5,0.,svN.y-1.),i=min(floor(y),svN.y-2.);vec4 c=mix(skyCell(i,q.xz),skyCell(i+1.,q.xz),y-i);float g=clamp((.5*c.a+dot(n,c.rgb-.5)+.04)/(.54+.5*n.y),0.,1.);return k>.999?g:mix(skyTop(w,n),g,k);}
     // light sent back by the sunny street, pavement and houses opposite, felt most where the sky is hidden
-    vec3 back91(vec3 w,vec3 n,float g){return toL(textureLod(pbC,normalize(n+vec3(0.,-.25,0.)),7.).rgb)/max(expo,.5)*(1.-g)*.85*(1.-smoothstep(45.,75.,distance(w,pbP)));}
+    // light off the surroundings, for the share of the view that is not open sky. So it never looks up: a floor or a lawn in a gap gets what the street gives, not a second sky
+    vec3 back91(vec3 w,vec3 n,float g){return toL(textureLod(pbC,normalize(vec3(n.x,min(n.y,0.)-.25,n.z)),7.).rgb)/max(expo,.5)*(1.-g)*.85*(1.-smoothstep(45.,75.,distance(w,pbP)));}
     // sky from above, ground bounce from below, sun on top. Returns linear light.
     vec3 litL(vec3 a,vec3 n,vec3 w,float wrap,vec3 gn){float d=dot(n,sunD);d=max(wrap>0.?(d+wrap)/(1.+wrap):d*smoothstep(-.01,.14,dot(gn,sunD)),0.);float g=q_shade>.5?skyFine(w,gn):skyAt(w,gn),s=0.;gSun=1.;if(d>0.){gSun=shOn<.5?1.:q_shade>.5?sunFine(w,gn):sunAt(w+gn*.12);s=d*gSun;}
       float up=clamp(n.y*.5+.5,0.,1.);vec3 amb=mix(gndC*(.45+.55*g),skyC*g,up*up*(3.-2.*up));if(near91(w))amb+=back91(w,gn,g);return a*(amb+sunC*s);}
