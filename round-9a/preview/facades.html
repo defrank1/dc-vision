@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facade notebook · Rezone DC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#1f312e;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1440px;padding:32px 4vw;margin:auto}header,nav,.tools,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;margin-bottom:24px}small{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#7d452e}h1{font:normal 38px/1.1 Georgia;margin:4px 0 0}h2{font:normal 24px Georgia;margin:0 0 14px}
+a{color:#235f53}input,button,select,.upload{border:1px solid #bdc6bd;color:inherit;font:inherit;border-radius:5px;background:#fff;padding:9px 12px;cursor:pointer}
+input[type=text]{cursor:text}button:hover,.upload:hover{background:#e1eae3}button:focus-visible,.upload:focus-within,input:focus-visible,select:focus-visible{outline:3px solid #ba6c32}button[type=submit]{background:#125a50;color:white;border-color:transparent}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,365px);gap:24px}
+form{background:#fff;padding:22px;border-radius:9px;box-shadow:0 2px 12px #1626120b}form>label,.fields label{display:grid;font-size:14px;font-weight:600;gap:4px;margin-bottom:13px}form input[type=text],select{width:100%;min-width:0;font-weight:400}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.upload{position:relative;display:inline-flex;align-items:center;overflow:hidden}.upload input{opacity:0;position:absolute;inset:0;width:100%}.tools{margin:0 0 12px}#paper{background:#1d2b28;min-height:350px;display:grid;place-items:center;border-radius:7px;color:#e5e8df;overflow:hidden}#paper p{max-width:375px;padding:24px;font:normal 24px/1.45 Georgia}
+canvas{cursor:crosshair;max-width:100%;max-height:70vh;touch-action:none}#swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}#swatches label{cursor:pointer;display:flex;align-items:center;gap:8px;border:1px solid #dae1db;border-radius:6px;padding:7px}input[type=color]{border:0;padding:0;width:32px;height:29px}input[type=checkbox]{accent-color:#125a50}
+p{margin:9px 0 15px}#msg{color:#15584e;font-weight:600;font-size:14px;margin-bottom:0}.hint{font-size:14px;color:#51625c}#records{padding:18px 0;display:flex;flex-wrap:wrap;gap:8px}#records button{font-size:13px}#restore{margin-left:auto}.links{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.layout{grid-template-columns:1fr}main{padding:18px}header{gap:18px}#paper{min-height:220px}.tools{margin-top:5px}}
+#dimensions{background:#f5f3ed;padding:10px;margin:10px 0}summary{cursor:pointer;font-weight:600}#dimensions select{display:block;width:100%}</style>
+<script src="facades.js"></script></head><body><main>
+<header><div><small>Rezone DC &nbsp; / &nbsp; Field notes</small><h1>Facade notebook</h1></div>
+<nav><label class="upload">Import JSON<input type="file" id="importer" accept=".json"></label><button id="exporter">Export JSON</button><a href="./" target="_blank">Map ↗</a></nav></header>
+<div class="layout"><section>
+<div class="tools"><label class="upload">Open a photo<input type="file" accept="image/jpeg,image/png,image/webp" id="photo"></label>
+<label>Sample <select style="width:auto" id="field"><option>Wall</option><option>Trim</option><option>Sash</option><option>Door</option></select></label>
+</div>
+<div id="paper"><p id="blank">Choose a street photo, then click a sunlit patch of brick, trim or paint. The photo stays on this device.</p><canvas id="ref" hidden></canvas></div>
+<p class="hint">Each click takes the median color of a small patch. Avoid shadows, glare and mortar. Adjust the swatch to correct for lighting. Only checked colors override the model.</p>
+<small id="count"></small><div id="records"></div>
+</section>
+<form id="editor">
+<h2>Existing house</h2>
+<label>Street address<input type="text" id="address" placeholder="330 12th Street SE" required autocomplete="off"></label>
+<div id="swatches"></div>
+<label>Wall finish<select id="material"><option value="">Keep model</option><option value="brick">Exposed brick</option><option value="paint">Painted brick</option><option value="siding">Siding</option></select></label>
+<div class="fields"><label>Door side<select id="entrance"><option value="">Keep model</option><option value="left">Left</option><option value="right">Right</option></select></label>
+<label>Window head<select id="lintel"><option value="">Keep model</option><option value="flat">Flat</option><option value="arch">Arch</option><option value="jack">Jack arch</option></select></label></div>
+<details id="dimensions"><summary>Street geometry · Live map</summary>
+<div class="fields"><label>Full floors<select id="floors"><option value="">Estimate</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Entry wall bays<select id="bays"><option value="">Estimate</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<label>Porch position<select id="porch"><option value="">Estimate</option><option value="inside">Inside the footprint</option><option value="outside">Beyond the front wall</option><option value="none">No porch</option></select></label>
+<p class="hint">Exclude basements. Count the door and windows across the entry wall only. Leave the porch position on Estimate unless you know how the footprint was traced. Dimensions must fit the surveyed envelope.</p></details>
+<label>Source and date<input type="text" id="source" required placeholder="My photo, 2026-12-23"></label>
+<p class="hint">Use the exact map address. Choose left or right as seen from the street. Supported rowhouses can use a recessed entry. Photographs are easy to misread, so leave uncertain details unchanged.</p>
+<div class="buttons"><button type="submit">Save locally</button><button type="button" id="clear">New</button><button type="button" id="restore">Revert</button></div><p role="status" id="msg"></p>
+<p class="hint">Reload the map or study to see saved details. Export your notebook before switching computers or local ports.</p></form></div>
+</main><script src="notebook.js"></script></body></html>

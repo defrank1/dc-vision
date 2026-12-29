@@ -1,0 +1,15 @@
+// Round 9A, design review only. Pieces shared by the larger studies: an outdoor room lined in timber, a glazed room set back in a warm reveal, simple end walls.
+(({ Kit9, Mat9 }) => {
+  // outdoor room inside the building line: x0..x1 along the wall, floor y0, ceiling y1, dep deep. rail: height of the guard at the front.
+  Kit9.loggia = (Z, x0, x1, y0, y1, dep, p, o = {}) => { const w = x1 - x0, wd = p.wood, bm = p.beam || p.wood, z = -dep, zf = o.front || 0; Z.q([x0, y0, zf], [x1, y0, zf], [x1, y0, z], [x0, y0, z], p.deck || p.stone); Z.q([x0, y1, z], [x1, y1, z], [x1, y1, zf], [x0, y1, zf], bm, [z, x0, z, x1, zf, x1, zf, x0]);
+    Z.q([x0, y0, zf], [x0, y0, z], [x0, y1, z], [x0, y1, zf], wd, [0, y0, dep, y0, dep, y1, 0, y1]); Z.q([x1, y0, z], [x1, y0, zf], [x1, y1, zf], [x1, y1, z], wd, [0, y0, dep, y0, dep, y1, 0, y1]); Z.q([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], wd, [x0, y0, x1, y0, x1, y1, x0, y1]);
+    const ww = Math.min(w - .3, o.win || w * .78), wx = o.side === 1 ? x1 - .15 - ww : x0 + .15; Z.sub((a, b, c) => [a, b, c + z + .03]).win(wx, y0 + .03, ww, Math.min(2.42, y1 - y0 - .22), 0, p.metal, { fy: y0, fh: y1 - y0 + .02, div: ww > 2.6 ? [.34, .67] : ww > 1.6 ? [.5] : [], rw: ww + 1.4, rx: wx - .5, id: o.id });
+    if (o.rail !== 0) Z.rail([x0, zf - .05], [x1, zf - .05], y0, p.metal, o.rail || 1.05, { nopost: 1, flat: o.flat }); if (o.pot) Z.pot(o.side === 1 ? x0 + .4 : x1 - .4, y0, z + .9, p.potm || p.stone, 1.15); if (o.sit) { Z.chair(x0 + w * .42, y0, z + .8, .5, bm); Z.table(x0 + w * .42 + .7, y0, z + 1.0, .28, p.stone); } };
+  // glazed room, a hand's depth or more behind the front, with timber cheeks
+  Kit9.pane = (Z, x0, x1, y0, y1, dep, p, o = {}) => { const wd = p.beam || p.wood, z = -dep; Z.q([x0, y0, 0], [x0, y0, z], [x0, y1, z], [x0, y1, 0], wd, [0, y0, dep, y0, dep, y1, 0, y1]); Z.q([x1, y0, z], [x1, y0, 0], [x1, y1, 0], [x1, y1, z], wd, [0, y0, dep, y0, dep, y1, 0, y1]); Z.q([x0, y1, z], [x1, y1, z], [x1, y1, 0], [x0, y1, 0], wd, [z, x0, z, x1, 0, x1, 0, x0]); Z.q([x0, y0, 0], [x1, y0, 0], [x1, y0, z], [x0, y0, z], p.sill || p.metal); Z.win(x0, y0, x1 - x0, y1 - y0, z, p.metal, { fy: o.fy ?? y0, fh: o.fh, div: o.div, tr: o.tr, rw: o.rw || x1 - x0 + 1, id: o.id }); };
+  // the outline of a site as the map hands it over, or a plain rectangle
+  Kit9.outline = c => c.ring ? { ring: c.ring, kinds: c.kinds } : { ring: [[0, 0], [c.w, 0], [c.w, -c.d], [0, -c.d]], kinds: ['street', c.gr ? 'other' : 'party', 'other', c.gl ? 'other' : 'party'] };
+  Kit9.edge = (G, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], Z = G.sub((x, v, z) => [a[0] + t[0] * x - t[1] * z, v, a[1] + t[1] * x + t[0] * z]); Z.L = L; return Z; };
+  Kit9.party = (Z, L, H, p) => { Z.q([0, 0, 0], [L, 0, 0], [L, H, 0], [0, H, 0], p.back); Z.box(0, L, H, H + .06, -.3, .02, p.metal, 'x'); };
+  Kit9.plant = (G, x, z, w, d, y, p) => { for (const s of [-d / 2, d / 2]) G.screen(x - w / 2, x + w / 2, y, y + 1.5, z + s, p.wood, { pitch: .2 }); G.box(x - w / 2 + .3, x + w / 2 - .3, y, y + 1.2, z - d / 2 + .3, z + d / 2 - .3, p.stone); };
+})(window);

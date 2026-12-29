@@ -1,0 +1,155 @@
+{
+ "dstreet": {
+  "name": "1902 to 1912 D Street NE",
+  "neighborhood": "Kingman Park, not Capitol Hill",
+  "elements": [
+   {
+    "element": "Outlines, party lines, depth",
+    "status": "measured",
+    "basis": "DC building outlines 2025, 3D building survey 2013, laser survey 2024, CC BY 4.0"
+   },
+   {
+    "element": "Front wall line, 2.3 m behind the outline edge",
+    "status": "measured",
+    "basis": "The 2025 outline includes the porch. The 2013 3D survey puts the tall wall at north 136342.6 and the porch edge at 136340.3; the 2025 air photo and a jog in the outline at 1900 agree. Round 7A drew this row about 2.3 m too close to the street. Corrected here."
+   },
+   {
+    "element": "Front height 6.95 m, roof falling to the rear",
+    "status": "measured",
+    "basis": "DC building outlines 2025, 3D building survey 2013, laser survey 2024, CC BY 4.0; Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0"
+   },
+   {
+    "element": "Window and door positions and sizes, 1902 to 1912",
+    "status": "measured",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Read from rectified photos in Round 7A"
+   },
+   {
+    "element": "Ground floor windows, 1906 left and 1908 right",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Partly hidden, size taken from the others"
+   },
+   {
+    "element": "Wall, door and sash colors, shutters at 1908",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Colors may have changed since 2018"
+   },
+   {
+    "element": "Cornice with dentils and end brackets, parapet cap",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Heights measured, molding profile drawn"
+   },
+   {
+    "element": "Porch posts by house: iron, square wood, brick",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Scroll pattern of the iron posts is simplified"
+   },
+   {
+    "element": "Porch depth, floor and roof heights",
+    "status": "measured",
+    "basis": "DC building outlines 2025, 3D building survey 2013, laser survey 2024, CC BY 4.0; Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0"
+   },
+   {
+    "element": "Roof deck railing at 1902",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0"
+   },
+   {
+    "element": "Front walks: position and brick or concrete",
+    "status": "observed",
+    "basis": "DC air photo 2025"
+   },
+   {
+    "element": "Concrete sidewalk, grass strip, curb lines",
+    "status": "measured",
+    "basis": "DC sidewalk and road outlines; DC air photo 2025"
+   },
+   {
+    "element": "Iron fence and low stone edging",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0. Seen in front of 1904 to 1908 and assumed along the rest. Stone shapes are drawn"
+   },
+   {
+    "element": "Clipped golden shrubs by the 1906 walk",
+    "status": "observed",
+    "basis": "Farragutful, Kingman Park DC row houses 11 and 12, 2018-12-26, CC BY-SA 4.0; DC air photo 2025. Exact size drawn"
+   },
+   {
+    "element": "Other shrubs, ground cover, grass",
+    "status": "artistic",
+    "basis": "Kinds suggested by the photos, positions and sizes drawn"
+   },
+   {
+    "element": "Street trees",
+    "status": "inferred",
+    "basis": "Near mapped trees, moved onto the grass strip. Shapes drawn, shown in leaf"
+   },
+   {
+    "element": "Side fences, step count, handrails, rear walls, rooms behind glass",
+    "status": "inferred",
+    "basis": "Not visible in the photos"
+   },
+   {
+    "element": "Parked cars, porch chairs, mailboxes, lamps",
+    "status": "artistic",
+    "basis": "Chairs and lamps are suggested by the photos, cars by the air photo"
+   },
+   {
+    "element": "1900 and 1914 to 1922 D Street",
+    "status": "inferred",
+    "basis": "Same fourteen-house permit set, so the same design. Finishes are guesses except traces of 1900 and 1914 at the photo edges. 1922 is outside the measured photos"
+   }
+  ]
+ },
+ "hill": {
+  "name": "316 to 346 12th Street SE",
+  "neighborhood": "Capitol Hill",
+  "elements": [
+   {
+    "element": "Outlines, bays, heights",
+    "status": "measured",
+    "basis": "DC building outlines 2025, 3D building survey 2013, laser survey 2024, CC BY 4.0"
+   },
+   {
+    "element": "Year built",
+    "status": "recorded",
+    "basis": "DC property records"
+   },
+   {
+    "element": "Windows, doors, trim, cornices, wall colors, stoops",
+    "status": "estimated",
+    "basis": "No photo of these fronts was used. Style follows outline, height and year. Do not read any front as that address"
+   },
+   {
+    "element": "Brick sidewalk and planted tree boxes",
+    "status": "observed",
+    "basis": "DC air photo 2025; DC sidewalk outlines. The reference picture paves the strip between boxes and shows bare pits; the real strip is long planted beds with brick crossings"
+   },
+   {
+    "element": "Street trees: place, kind, size",
+    "status": "recorded",
+    "basis": "DC street tree records. Crown shapes drawn. Trees nearest the opening view step aside, but their shade stays"
+   },
+   {
+    "element": "Two front yard trees, at 326 and 336",
+    "status": "omitted",
+    "basis": "Mapped, and one shows red in the 2025 air photo. Left out because they would hide the row"
+   },
+   {
+    "element": "Street lamp",
+    "status": "recorded",
+    "basis": "DC streetlight records. Model drawn"
+   },
+   {
+    "element": "Front fences, hedges, garden plants, walks",
+    "status": "artistic",
+    "basis": "Typical of the area"
+   },
+   {
+    "element": "Parked cars",
+    "status": "artistic",
+    "basis": "The 2025 air photo shows this street empty for repaving"
+   }
+  ]
+ },
+ "textures": "Surface pictures come from the project block study. See docs/DATA_AND_LICENSES.md"
+}

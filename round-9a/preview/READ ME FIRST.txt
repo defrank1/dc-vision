@@ -1,0 +1,19 @@
+DC Vision, Round 9A design review (runs only on your Mac, nothing is published)
+
+1. Unzip the file by double-clicking it.
+2. Open the Terminal app. (Press Command-Space, type Terminal, press Return.)
+3. In Terminal, type:  python3
+   then press the space bar once. Do not press Return yet.
+4. In Finder, open the unzipped folder and drag the file called start.py
+   into the Terminal window. Its location appears after python3.
+5. Press Return. Your browser opens the review.
+
+If your Mac asks to install developer tools the first time, accept, wait for it
+to finish, then do steps 3 to 5 again.
+
+In the review: pick a place along the bottom, then a design. Today and Round 8
+are there too. Change the material, light and view, or press Walk past. Drag to
+turn, scroll to move closer. Mark Keep, Revise or Drop, press Copy my choices,
+and paste into the chat.
+
+To stop, click the Terminal window and press Control-C.
