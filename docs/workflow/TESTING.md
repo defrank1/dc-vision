@@ -16,7 +16,7 @@ Run browser checks from the repository root with `.venv/bin/python`.
 | When there is something to look at | Preview build and its check | Label `preview` |
 | Before a release that changes the app | The longer browser checks | Label `full-checks` |
 | Before a release that changes Simple | `tests/simple/simple.py`, over 15 minutes. GitHub's computers are too slow for its real clicks: tried December 29, 2026, it timed out waiting for a button, with no wrong result before that | By hand, in a Claude cloud session |
-| Before a release that changes Advanced or the street layer | `tests/round7e/toggles.py`. On GitHub's computers, December 29, 2026, two of its picture comparisons failed by about 2 pixels in 400,000, where the test allows none; the same app files passed in a Claude cloud session. Cause not established, and the test was not loosened | By hand, in a Claude cloud session |
+| Before a release that changes Advanced or the street layer | `tests/round7e/toggles.py`. It fails on GitHub's computers: see the audit below | By hand, in a Claude cloud session |
 | When you change that part | The suites in `tests/round7d/all.sh` and `tests/round7e/all.sh` | By hand |
 
 "Candidate" runs on pull requests only. When `main` changes, only "Check and deploy" decides whether the site is published, so do not merge while "Candidate" is red.
@@ -49,9 +49,12 @@ By a separate read-only session, on a cloud computer without a graphics card.
 
 - **Passed:** `check_site.py`, `zoning`, `modules`, `transit`, `rules`, `proposals`, `frontages` and `front` Node tests, `site_smoke`, `detail`, `land`, `examples` at desktop and phone width, `motion`, `center`, `speed`, `closeup`, `scenarios`, `settings`, `planning`, `toggles`, `simple`.
 - **Cannot pass as they stand:** `tests/fine.test.js` needs an old commit that is not in this repository. `npm run check:files` applies the old host's 472-file limit; the site has 476 and GitHub Pages has no such limit. `tools/check_places.py` was not completed, for want of a package.
+- **Fails on GitHub, passes in a Claude cloud session:** `tests/round7e/toggles.py`, on the same app files. [The run](https://github.com/defrank1/dc-vision/actions/runs/52460188413/job/162287055528), commit `2e13776`: 16 of 18 checks passed. "Fine detail off: same as Round 7D there" and "let go: the proposal again" each differed by 0.0005%, about 2 pixels in 400,000. The test allows none for those two and up to 4 for the rest. The cause is not established. The test was not loosened; it moved to the hand-run list. On GitHub, `core_use.py` still checks Before in Advanced for what is shown and hidden, not for the picture.
 - **Pass whatever happens:** `center.py` and `closeup.py` never report failure. Read their output; do not rely on a green result.
 - **Not run:** `smoke`, `visual`, `places`, `frontages.py`, `look`, `depth`, the rest of `round7d` and `round7e` including `swap` and `leaks`, and the zoning test on every lot. `depth` has a recorded failure on H Street from Round 7D.
 - **Three faults put in on purpose got past every check GitHub ran then:** 300 parks dropped from the list, a changed scale rule that moved Petworth's total, and Before leaving new buildings on. `pinned.test.js` and `core_use.py` were added for these, and each was seen to fail on its fault.
+
+**The live site.** The same day, all 476 files at the public address matched `round-8` (`verify_live.py round-8 --all`), and `site_smoke.py` passed against it.
 
 ## Not covered
 In order of harm if missed. The order is a judgment.
