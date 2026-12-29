@@ -56,6 +56,20 @@
       // linen on a track just inside: gathered at the sides, half across, or drawn as a sheer
       float cu=h2(vec2(id,37.)),has=step(1.-clamp(rm9.y*.62,0.,1.),h2(vec2(id,31.)));vec2 p=(o+d*(.13/d.z)).xy;float g0=min(.42,W*.13)*(.7+.5*a1),cov=0.;if(has>.5){float a=p.x,b=W-p.x;cov=cu<.66?max(step(a,g0),step(b,g0)):cu<.90?max(step(a1<.5?a:b,W*.40),step(a1<.5?b:a,g0)):.0;float sheer=cu>=.90?.55:0.;float fold=.5+.5*sin(p.x*(52.+14.*a3)+1.2*sin(p.y*.8+id)+.6*sin(p.x*17.)),fd=1.-smoothstep(9.,30.,D);vec3 lin=mix(vec3(.86,.83,.76),vec3(.72,.68,.58),step(.66,a3))*mix(.86,.68+.36*fold,fd);vec3 lt=lin*(vec3(dot(skyC,vec3(.333)))*vec3(1.05,1.,.92)*mix(.6,1.,ao)*.95+gndC*.75+sunC*s_*max(dot(sunD,n),0.)*.50)+lin*warm*on*glo*.10;c=mix(c,lt,max(cov*.94,sheer));}
       vec4 r=pane9(w,v,n,tu,q,id,mix(.17,.31,smoothstep(8.,32.,D)));return c*vec3(.93,.97,.94)*(1.-r.a)*mix(.95,.78,smoothstep(8.,32.,D))+r.rgb*r.a*mix(1.3,1.75,smoothstep(.15,.6,v.y))+sunC*pow(max(dot(reflect(v,n),sunD),0.),700.)*2.6*s_;}
+    // The residents' lobby, room 252: timber back wall, letterboxes, a bench, a rug, soft pendants. Always lit a little.
+    vec3 lobby91(vec3 w,vec2 q,float W,float H,vec3 n,vec3 tu,float ao,float s_,float D){
+      vec3 v,d,o,t;float m;box9(w,q,W,H,5.2,n,tu,v,d,o,t,m);vec3 h=o+d*m,c;float e=.004+D*.0011,lamp=0.;vec3 wood=vec3(.52,.36,.22),brass=vec3(.62,.46,.24);
+      if(m==t.y&&d.y>0.)c=vec3(.78,.75,.70);
+      else if(m==t.y){vec2 tl=h.xz/.6;c=vec3(.52,.50,.46)*(.93+.12*h2(floor(tl)))*(1.-.25*(1.-smoothstep(.006,.03,e))*step(.49,max(abs(fract(tl.x)-.5),abs(fract(tl.y)-.5))));if(abs(h.x-W*.5)<min(1.1,W*.3)&&abs(h.z-2.6)<1.7)c=vec3(.36,.22,.17);}
+      else if(m==t.z){float b=floor(h.x/.11);c=wood*(.86+.24*h2(vec2(b,3.)))*(1.-.45*(1.-smoothstep(.006,.03,e))*step(.44,abs(fract(h.x/.11)-.5)));float x=h.x-W*.70;   // letterboxes, brass, in three rows
+        if(abs(x)<min(.78,W*.22)&&h.y>.95&&h.y<1.72){vec2 g=vec2(x/.26,(h.y-.95)/.257),f_=abs(fract(g)-.5);c=brass*(.80+.25*h2(floor(g)));c*=1.-.6*(1.-smoothstep(.008,.035,e))*step(.455,max(f_.x,f_.y));}
+        if(h.y<.10)c=vec3(.20,.15,.11);}
+      else{c=vec3(.76,.72,.64);if(h.y<.10)c=vec3(.20,.15,.11);}
+      bool hit=false;{float k=4.6/d.z;if(k<m){vec3 p=o+d*k;float x=p.x-W*.27;if(abs(x)<min(.8,W*.2)&&(abs(p.y-.45)<.035||abs(abs(x)-min(.7,W*.17))<.03&&p.y<.45)){c=wood*1.45;h=p;hit=true;}else if(plant9(vec2(x+min(1.15,W*.24),p.y-1.0),.42,5.)>.5){c=vec3(.13,.21,.09);h=p;hit=true;}}}
+      {float k=2.6/d.z;if(k<m){vec3 p=o+d*k;float P=min(1.3,W/3.),x=(fract((p.x-W*.5)/P+.5)-.5)*P,y=p.y-min(H-.9,2.55);float s=(1.-smoothstep(.13-e,.13+e,length(vec2(x,y))))*step(abs(p.x-W*.5),P*1.5);if(s>.02){c=mix(c,vec3(1.,.90,.74),s);lamp=s;}else if(abs(x)<.007&&y>0.&&abs(p.x-W*.5)<P*1.5)c=vec3(.10);}}
+      vec3 warm=vec3(1.,.82,.60),L=(skyC*mix(.5,1.,ao)+gndC)*(.12+.55*exp(-h.z*.42))*.85+warm*(.20+.14*glo);L*=mix(.72,1.,smoothstep(0.,.6,min(min(h.x,W-h.x),min(h.y,H-h.y))+(hit?.6:0.)));
+      if(s_>0.){float nz=max(dot(sunD,n),.05);vec2 p=h.xy+vec2(dot(sunD,tu),sunD.y)*h.z/nz;L+=sunC*s_*slab9(p,vec2(.1),vec2(W-.1,H-.2),.06)*(m==t.y&&d.y<0.?sunD.y:.55*nz)*.85;}
+      c=c*L+vec3(1.,.86,.66)*lamp*(.55+.45*glo);vec4 r=pane9(w,v,n,tu,q,252.,.075);return c*vec3(.95,.98,.96)*(1.-r.a)*.94+r.rgb*r.a*.92+sunC*pow(max(dot(reflect(v,n),sunD),0.),700.)*2.6*s_;}
     // A shop, open to the street: a lit ceiling, stock on the walls, a counter, a table of goods by the window. Five trades, by id: 0 books, 1 plants, 2 bakery, 3 wine and groceries, 4 clothes, then around again.
     vec3 shop91(vec3 w,vec2 q,float W,float H,vec3 n,vec3 tu,float id,float ao,float s_,float D){
       float a1=h2(vec2(id,3.)),a2=h2(vec2(id,7.)),a3=h2(vec2(id,13.)),k_=mod(id,5.),Z=7.5+2.5*a1;vec3 v,d,o,t;float m;box9(w,q,W,H,Z,n,tu,v,d,o,t,m);vec3 h=o+d*m,c;float e=.004+D*.0011,lamp=0.;vec3 oak=vec3(.50,.36,.22),pal=k_<1.?vec3(.70,.66,.58):k_<2.?vec3(.35,.42,.38):k_<3.?vec3(.74,.70,.64):k_<4.?vec3(.56,.40,.31):vec3(.68,.67,.62);
@@ -85,12 +99,12 @@
       if(v91>.5){
         if(shop_>.5){m=31.;vec2 S=max(vC.gb*255./40.,vec2(.2));q=vec2(mod(vU.x*S.x+floor(vC.r*255.+.5)*3.1,7.2),vW.y);}
         if(abs(n.y)<.9){vec3 dx=dFdx(vR),dy=dFdy(vR),ts=normalize(cross(vec3(0.,1.,0.),n));vec3 raw=dx*dFdy(vU.y)-dy*dFdx(vU.y);if(abs(n.y)<.05)Tu=ts*(dot(raw,ts)*dt>=0.?1.:-1.);else Tu=normalize(raw*(dt<0.?-1.:1.)+1e-7);}   // measured from the camera: far from the map's origin the plain position is too coarse close up
-        if(m==26.||m==31.){float id=floor(vC.r*255.+.5),W=shop_>.5?7.2:max(vC.g*255./16.,.6),H=shop_>.5?4.1:max(vC.b*255./60.,1.),ao=skyFine(vW,n),s_=0.;if(dot(n,sunD)>0.)s_=sunFine(vW,n);gSun=s_;vec3 gc=m==31.?shop91(vW,q,W,H,n,Tu,id,ao,s_,D):home91(vW,q,W,H,n,Tu,id,ao,s_,D);
+        if(m==26.||m==31.){float id=floor(vC.r*255.+.5),W=shop_>.5?7.2:max(vC.g*255./16.,.6),H=shop_>.5?4.1:max(vC.b*255./60.,1.),ao=skyFine(vW,n),s_=0.;if(dot(n,sunD)>0.)s_=sunFine(vW,n);gSun=s_;vec3 gc=id==252.?lobby91(vW,q,W,H,n,Tu,ao,s_,D):m==31.?shop91(vW,q,W,H,n,Tu,id,ao,s_,D):home91(vW,q,W,H,n,Tu,id,ao,s_,D);
           gl_FragColor=fin(gc,vec3(1.,.74,.42)*step(.35,h2(vec2(id,7.)))*night*.35,vW,vec3(.13,.16,.26));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.88,.15,.25),mark*.2);if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
         float sky9=skyFine(vW,n),px=max(f9.x,f9.y);
         if(m==20.||m==21.){ // boards and beams: grain runs along them, each board cut from its own piece
           float P=m==20.?.138:.42,i=floor(q.x/P),g=fract(q.x/P),see=1.-smoothstep(.03,.10,f9.x),fine=1.-smoothstep(.0025,.012,f9.x),mid=1.-smoothstep(.007,.024,f9.x),len=3.2+1.4*h2(vec2(i,5.)),j=floor(q.y/len+h2(vec2(i,2.))),r=h2(vec2(i,j)),r2=h2(vec2(j+3.,i));
-          al*=1.+(r-.5)*(m==20.?.30:.10)*see;al=mix(al,al*vec3(1.08,.97,.84),(r2-.45)*.55*see);float x=(g-.5)*P+r*7.,y=q.y+r2*31.;
+          float hue9=mix(.38,1.,smoothstep(.12,.42,1.-min(al.r,min(al.g,al.b))/(max(al.r,max(al.g,al.b))+.001)));al*=1.+(r-.5)*(m==20.?.30:.10)*see*hue9;al=mix(al,al*vec3(1.08,.97,.84),(r2-.45)*.55*see*hue9);float x=(g-.5)*P+r*7.,y=q.y+r2*31.;
           // growth rings cut lengthways: long arches in some boards, straight lines in others
           float bend=(n9(vec2(x*5.,y*.55))-.5)*.10+(n9(vec2(x*2.+9.,y*.18))-.5)*.16,rg=(x+bend*(.25+r2))*(105.+70.*r),ring=.5+.5*sin(rg*6.283*.16+2.*n9(vec2(x*30.,y*1.2)));ring=ring*ring;float fib=n9(vec2(x*420.,y*5.))*.6+n9(vec2(x*900.,y*14.))*.4;
           al*=1.+mid*(ring-.35)*-.19+fine*(fib-.5)*.17+mid*(n9(vec2(x*38.,y*.55))-.5)*.15;al=mix(al,al*vec3(1.05,.95,.82),mid*ring*.40);
@@ -99,7 +113,7 @@
           else al*=1.+.03*(n9(vec2(q.x*3.,q.y*.35))-.5);
           float gl9=pow(1.-max(dot(n,e),0.),5.);spec9=mirror9(vW,reflect(-e,nn),6.)*(.018+.16*gl9);}
         else if(m==22.||m==25.){ // fired clay: matt and ribbed, or glazed and smooth
-          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.007,.031,f9.x),s=g*.94;nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
+          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.006,.023,f9.x),s=g*.94;nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
           if(!gz){float cs=max(dot(n,sunD),0.);al*=mix(clamp((.22+.60*cs)/max(cs,.2),.82,1.18),1.,see);}   // from far off, the tone the ribs would average to
           vec2 B=gz?vec2(.30,.90):vec2(.552,1.2),c_=q/B;if(gz)c_.x+=.5*mod(floor(c_.y),2.);vec2 cell=floor(c_),jd=(.5-abs(fract(c_)-.5))*B;float t1=h2(cell),t2=h2(cell.yx+4.);
           al*=.93+.14*t1;al=mix(al,al*vec3(1.05,.98,.92),(t2-.5)*.8);al*=1.+.07*(n9(q*vec2(9.,2.3))-.5)+.05*(n9(q*47.)-.5)*(1.-smoothstep(.004,.02,px));

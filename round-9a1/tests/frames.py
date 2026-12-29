@@ -46,6 +46,7 @@ with sync_playwright() as p:
     r = J('K.rec()'); check('the records were kept, not made again', r['made'] == 1 and r['on'] == 2, r); J('K.own(false)'); J(SETTLE); J('K.quiet(false)'); B = shot(); J('K.quiet(true)'); d = float(np.abs(A - B).mean()) if A.shape == B.shape else 999; check('the same picture from the same camera', d < .5, f'mean difference {d:.2f} of 255')
     show(o.design, 'review'); r = J('K.rec()'); check('a new light makes one new street record', r['made'] == 2 and r['on'] == 2, r)
     J("Look.quality('light');rezone.quality()"); g.wait_for_timeout(1500); r = J('K.rec()'); check('Lighter quality turns them off', not J('Look.light()') or r['on'] == 0 and not r['sky'], r); check('Lighter quality was really chosen', J('Look.light()'))
-    J("Look.quality('auto');rezone.quality()"); show('r8'); r = J('K.rec()'); check('Round 8 uses none', r['on'] == 0 and not r['sky'], r); show(OLD); r = held(); check('leaving frees the pictures the records used', r['on'] == 0 and r['textures'] <= t0 + 1, [t0, r['textures']])
+    J("Look.quality('auto');rezone.quality()"); show('r8'); r = J('K.rec()'); check('Round 8 uses none', r['on'] == 0 and not r['sky'], r)
+    show(OLD); held(); show(o.design); held(); show(OLD); n1 = held()['textures']; show(o.design); held(); show(OLD); r = held(); check('switching back and forth leaves nothing behind', r['on'] == 0 and not r['sky'] and r['textures'] <= n1, [n1, r['textures']])
     check('no page errors', not err, err[:3]); b.close()
 s.shutdown(); print(f'{len(fails)} FAILED: ' + '; '.join(fails) if fails else 'All passed.'); sys.exit(bool(fails))

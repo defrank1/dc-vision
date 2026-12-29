@@ -8,5 +8,7 @@
     fetch(href).then(r => r.blob()).then(b => save ? save.save({ filename: name, data: b }) : plain()).catch(plain);
   };
   root.prompt = (title, text) => { const t = document.createElement('textarea'); t.value = text || ''; t.readOnly = true; t.style.cssText = 'width:min(520px,80vw);height:12em;font:inherit'; show(title, t); t.select(); return null; };
+  // On a phone the review bar becomes a short sheet: each group is one row that slides sideways, with buttons big enough for a thumb.
+  const st = document.createElement('style'); st.textContent = `@media(max-width:700px){html #rev{bottom:max(6px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-height:min(46dvh,340px);overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 8px;touch-action:pan-x pan-y}html #rev .r{gap:6px;flex-wrap:wrap}html #rev .r+.r{margin-top:6px;padding-top:6px}html #rev .g{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}html #rev button{min-height:44px;flex:none;white-space:nowrap}html #rev .fold{margin-left:0}html #panel,html #scard{display:none!important}html body{grid-template-rows:minmax(0,1fr)!important}}`; document.head.append(st);
   const rep = history.replaceState.bind(history); history.replaceState = (...a) => { try { rep(...a); } catch (e) { /* the frame keeps its own address */ } };
 })(window);

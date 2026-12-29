@@ -26,7 +26,7 @@
     float gSun;                     // sun reaching this point, kept for the overlay colors
     vec3 toL(vec3 c){return pow(max(c,0.),vec3(2.2));}vec3 toS(vec3 c){return pow(max(c,0.),vec3(1./2.2));}
     // The real street in a direction, from the picture taken in front of the building. The offset keeps it in place as you walk past.
-    vec3 around(vec3 w,vec3 r,float lod){vec3 k=w+r*(pbR/max(.30,length(r.xz)))-pbP;return toL(textureLod(pbC,k,lod).rgb)/max(expo,.5);}
+    vec3 around(vec3 w,vec3 r,float lod){vec3 k=w+r*(pbR*mix(1.,14.,smoothstep(.12,.45,r.y))/max(.30,length(r.xz)))-pbP;return toL(textureLod(pbC,k,lod).rgb)/max(expo,.5);}
     bool near91(vec3 w){return v91>1.5&&distance(w,pbP)<75.;}
     float wh(vec3 p){p=fract(p*vec3(.1031,.1137,.0973));p+=dot(p,p.yzx+33.3);return fract((p.x+p.y)*p.z*9.);}
     vec3 unq(float q){return vec3(floor(q/16384.),mod(floor(q/128.),128.),mod(q,128.))/127.;}   // one observed roof color, 7 bits a channel

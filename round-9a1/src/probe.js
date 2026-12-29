@@ -28,6 +28,12 @@
   }
   // a renderer state that is always put back, even if a step fails
   function into(ren, scene, f) { const bg = scene.background, col = ren.getClearColor(new T.Color()), al = ren.getClearAlpha(), au = ren.autoClear, sh = scene.overrideMaterial; S.busyNow = true; try { f(); } finally { S.busyNow = false; scene.background = bg; scene.overrideMaterial = sh; ren.autoClear = au; ren.setRenderTarget(null); ren.setClearColor(col, al); } }
+  // Where to look from: near the middle of the front, but clear of every tree crown, or the glass would mirror nothing but leaves.
+  function spot(F, at) {
+    const T_ = [], mid = (F.x0 + F.x1) / 2, c = at(mid, 0, 6); for (const t of root.rezone.tiles.values()) if (t.near && t.near.T) for (const q of t.near.T) { const X = q[0] + t.gx - c.x, Y = -(q[1] + t.gy) - c.z; if (X * X + Y * Y < 2500) T_.push([X + c.x, Y + c.z, q[3] || 3]); }
+    let best = null, bs = -1e9; for (let o = Math.max(4, F.z1 + 1.5); o <= 17; o += 1.5) for (const l of [0, 3, -3, 6, -6, 10, -10]) { if (Math.abs(l) > (F.x1 - F.x0) / 2) continue; const p = at(mid + l, 6, o); let k = 5; for (const t of T_) k = Math.min(k, Math.hypot(t[0] - p.x, t[1] - p.z) - t[2]); const v = Math.min(k, 3) * 2 - o * .10 - Math.abs(l) * .06; if (v > bs) { bs = v; best = p; S.clear = +k.toFixed(1); } }
+    return best || at(mid, 6, 6);
+  }
   function* make(x) {
     const F = root.Studies.frame, { ren, scene } = x, R = root.rezone, { V, cam } = R, L0 = performance.now(), info = { triangles: 0, calls: 0 }, sk = JSON.stringify([root.Examples.state.id, F.id, F.x0, F.x1, F.z0, F.z1, F.H].map(v => v.toFixed ? +v.toFixed(1) : v));
     const at = (a, y, z) => new T.Vector3(F.o[0] + F.t[0] * a + F.n[0] * z, y, F.o[1] + F.t[1] * a + F.n[1] * z);
@@ -44,7 +50,7 @@
     for (let b = 0, n = 8; b < n; b++) { into(ren, scene, () => { const w = next.width, y0 = Math.round(next.height * b / n), y1 = Math.round(next.height * (b + 1) / n); next.scissor.set(0, y0, w, y1 - y0); next.scissorTest = true; ren.autoClear = false; ren.setRenderTarget(next); ren.render(qs, qc); }); yield; }
     next.scissorTest = false; if (sky) sky.dispose(); sky = next; dm.dispose(); tidy = null; u.svT.value = sky.texture; u.svO.value.set(...at(a0, 0, z0).toArray(), h); u.svA.value.copy(f.A.value); u.svN.value.copy(f.N.value); u.svS.value.set(next.width, next.height); S.skyMs = performance.now() - L0; S.cells = [nx, ny, nz]; S.cell = +h.toFixed(3); skyKey = sk; x.maps(); x.redraw(); yield; }
     // --- the street --- seen from a little in front of the middle of the building, with the trees opposite in place
-    const L1 = performance.now(), out = F.z1 > 1 ? F.z1 + 1.5 : 4, p = at((F.x0 + F.x1) / 2, 4.5, out), nc_ = new T.WebGLCubeRenderTarget(640, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); tidy = () => { if (nc_ !== cube) nc_.dispose(); }; cc = new T.CubeCamera(.3, 30000, nc_);
+    const L1 = performance.now(), p = spot(F, at), nc_ = new T.WebGLCubeRenderTarget(640, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); tidy = () => { if (nc_ !== cube) nc_.dispose(); }; cc = new T.CubeCamera(.3, 30000, nc_);
     into(ren, scene, () => { const old = u.v91.value, st = V.st, fov = cam.fov, as = cam.aspect, p0 = cam.position.clone(), q0 = cam.quaternion.clone(); u.v91.value = Math.min(old, 1); try { V.st = { ...(st || {}), x: p.x, y: -p.z, yaw: Math.atan2(F.n[0], -F.n[1]), pitch: 0, clear: null, sight: 0, eye: 4.5 }; cam.position.copy(p); cam.fov = 150; cam.aspect = 3; x.trees(); x.dome.position.copy(p); x.maps(); cc.position.copy(p); cc.updateMatrixWorld(); cc.update(ren, scene); } finally { V.st = st; cam.fov = fov; cam.aspect = as; cam.position.copy(p0); cam.quaternion.copy(q0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); x.dome.position.copy(p0); u.v91.value = old; } });
     x.trees(); x.maps(); if (cube) cube.dispose(); cube = nc_; tidy = null; u.pbC.value = cube.texture; u.pbP.value.copy(p); u.v91.value = 2; S.made++; S.log.push({ skyMs: Math.round(info.calls ? S.skyMs : 0), streetMs: Math.round(performance.now() - L1), skyTriangles: info.triangles, skyCalls: info.calls, cells: S.cells, cell: S.cell, MB: +((sky.width * sky.height * 4 + 640 * 640 * 6 * 4 * 1.33) / 1048576).toFixed(1) }); x.redraw();
   }
