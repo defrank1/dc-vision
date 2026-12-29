@@ -16,6 +16,7 @@ Run browser checks from the repository root with `.venv/bin/python`.
 | When there is something to look at | Preview build and its check | Label `preview` |
 | Before a release that changes the app | The longer browser checks | Label `full-checks` |
 | Before a release that changes Simple | `tests/simple/simple.py`, over 15 minutes. GitHub's computers are too slow for its real clicks: tried December 29, 2026, it timed out waiting for a button, with no wrong result before that | By hand, in a Claude cloud session |
+| Before a release that changes Advanced or the street layer | `tests/round7e/toggles.py`. On GitHub's computers, December 29, 2026, two of its picture comparisons failed by about 2 pixels in 400,000, where the test allows none; the same app files passed in a Claude cloud session. Cause not established, and the test was not loosened | By hand, in a Claude cloud session |
 | When you change that part | The suites in `tests/round7d/all.sh` and `tests/round7e/all.sh` | By hand |
 
 "Candidate" runs on pull requests only. When `main` changes, only "Check and deploy" decides whether the site is published, so do not merge while "Candidate" is red.
@@ -31,7 +32,7 @@ A check that did not run is **NOT RUN**, never passed. Do not edit an expected n
 | Preservation switch, Simple | `rules.test.js`, `tests/core_use.py` for the start; clicks in `simple.py` | Yes; clicks by hand |
 | A larger scale or share only adds | `rules.test.js`, Petworth and Dupont | Yes |
 | Petworth and Dupont totals | `pinned.test.js`: all 140 results against `docs/simple/simple-3.csv` | Yes |
-| Before, both modes | `core_use.py` for what is shown and hidden; `detail.py` and `toggles.py` for the picture | Yes; pictures `full-checks` |
+| Before, both modes | `core_use.py` for what is shown and hidden; `detail.py` (Simple) and `toggles.py` (Advanced) for the picture | Yes; pictures `full-checks` for Simple, by hand for Advanced |
 | Streets, trees or houses disappearing | `tests/simple/detail.py`, Petworth in Simple | `full-checks` |
 | Example links | `core_use.py`; more in `examples.py` | Yes |
 | Phone layout | `core_use.py`, main controls in Simple; more in `simple.py`. Advanced has none | Yes |
