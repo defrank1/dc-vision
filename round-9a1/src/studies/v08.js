@@ -23,7 +23,7 @@
 
     // ---- a pier with three deep modeled flutes, jointed every half floor
     const pier = (Z, x, hi) => { const m = G.F ? 7 : 3, fw = (PW - .16) / 3, P = [[x, -SG - .2], [x, PF - .04], [x + .04, PF]]; for (let k = 0; k < 3; k++) { const a = x + .06 + k * (fw + .02), e = a + fw; for (let j = 0; j <= m; j++) { const t = j / m; P.push([a + (e - a) * t, PF - Math.sin(Math.PI * t) * .115]); } } P.push([x + PW - .04, PF], [x + PW, PF - .04], [x + PW, -SG - .2]);
-      const R = Z.run(P); R.strip(0, R.len, .55, hi - .12, 0, p.cap); R.ledge(0, R.len, 0, .55, -.1, .035, p.stone); Z.box(x - .03, x + PW + .03, hi - .12, hi, -SG - .2, PF + .05, p.cap, 'x', 'u'); if (!B.far9) for (let v = .55 + f / 2; v < hi - .3; v += f / 2) R.strip(0, R.len, v, v + .011, .002, shade(p.cap, .66), 'x'); };
+      const R = Z.run(P); R.strip(0, R.len, .55, hi - .12, 0, p.cap); R.ledge(0, R.len, 0, .55, -.1, .035, p.stone); Z.box(x - .03, x + PW + .03, hi - .12, hi, -SG - .2, PF + .05, p.cap, 'x', 'u'); if (!B.far9) for (let v = .55 + f / 2; v < hi - .3; v += f / 2) R.strip(0, R.len, v, v + .02, .003, shade(p.cap, .8), 'x'); };
 
     // ---- a straight front of N homes: pier, bay, outdoor room; the next one mirrored, so rooms sit in pairs
     const face = (Z, x0, x1, N, home) => { const m = (x1 - x0 - PW) / N, lw = m - PW - CH, path = [], R0 = (CH * CH / 4 + SG * SG) / (2 * SG), half = Math.asin(CH / 2 / R0) * 180 / Math.PI;
