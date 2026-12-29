@@ -113,13 +113,13 @@
           else al*=1.+.03*(n9(vec2(q.x*3.,q.y*.35))-.5);
           float gl9=pow(1.-max(dot(n,e),0.),5.);spec9=mirror9(vW,reflect(-e,nn),6.)*(.018+.16*gl9);}
         else if(m==22.||m==25.){ // fired clay: matt and ribbed, or glazed and smooth
-          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.009,.028,max(f9.x*.5,D*.00105)),s=g*.94;nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
+          float P=.092,g=fract(q.x/P)*2.-1.;bool gz=m==25.;float see=gz?0.:1.-smoothstep(.009,.028,max(f9.x*.5,D*.00105)),w9=min(1.,f9.x/P*2.),s=g*.94*smoothstep(0.,w9*1.3+.001,1.-abs(g));nn=normalize(n*sqrt(max(.10,1.-s*s*.90))-Tu*s*see);
           if(!gz){float cs=max(dot(n,sunD),0.);al*=mix(clamp((.22+.60*cs)/max(cs,.2),.82,1.18),1.,see);}   // from far off, the tone the ribs would average to
           vec2 B=gz?vec2(.30,.90):vec2(.552,1.2),c_=q/B;if(gz)c_.x+=.5*mod(floor(c_.y),2.);vec2 cell=floor(c_),jd=(.5-abs(fract(c_)-.5))*B;float t1=h2(cell),t2=h2(cell.yx+4.);
           al*=.93+.14*t1;al=mix(al,al*vec3(1.05,.98,.92),(t2-.5)*.8);al*=1.+.07*(n9(q*vec2(9.,2.3))-.5)+.05*(n9(q*47.)-.5)*(1.-smoothstep(.004,.02,px));
-          al*=mix(1.,.62+.46*sqrt(max(0.,1.-g*g)),see);float jo=max(edge9(jd.y,.0035,f9.y)*min(1.,.007/(f9.y+.0035)),(gz?1.:.55)*edge9(jd.x,.0025,f9.x)*min(1.,.005/(f9.x+.0025)));al*=1.-.62*jo;
+          al*=mix(1.,.62+.46*sqrt(max(min(w9*.8,.7),1.-g*g)),see);float jo=max(edge9(jd.y,.0035,f9.y)*min(1.,.007/(f9.y+.0035)),(gz?1.:.55)*edge9(jd.x,.0025,f9.x)*min(1.,.005/(f9.x+.0025)));al*=1.-.62*jo;
           vec3 wv_=vec3(0.);if(gz){wv_=Tu*(n9(q*vec2(5.,3.)+t1*9.)-.5)*.030+vec3(0.,(n9(q*vec2(4.,6.)+t2*9.)-.5)*.024,0.);float lip=edge9(min(jd.x,jd.y),.010,px);nn=normalize(n+wv_);al*=1.-.16*lip;}
-          rv=reflect(-e,normalize(nn+wv_));float F=(gz?.055:.028)+(gz?.80:.30)*pow(1.-max(dot(nn,e),0.),5.);spec9=mirror9(vW,rv,gz?1.6:5.)*F*(1.-.8*jo);float h_=max(dot(rv,sunD),0.);if(dot(n,sunD)>0.)spec9+=sunC*sunFine(vW,n)*(gz?pow(h_,420.)*3.2+pow(h_,40.)*.10:pow(h_,16.)*.10);}
+          rv=reflect(-e,normalize(nn+wv_));float F=(gz?.055:.028)+(gz?.80:.30)*pow(1.-max(dot(nn,e),0.),5.);spec9=mirror9(vW,rv,gz?1.6:5.)*F*(1.-.8*jo);float h_=max(dot(rv,sunD),0.);if(dot(n,sunD)>0.)spec9+=sunC*sunFine(vW,n)*(gz?pow(h_,300.)*1.1+pow(h_,40.)*.10:pow(h_,16.)*.10);}
         else if(m==23.||m==24.){ // painted, zinc and bronze metal
           float see=0.;if(m==23.){float P=.40,g=fract(q.x/P),x=min(g,1.-g)*P;see=1.-smoothstep(.03,.12,f9.x);float rb=edge9(x,.010,f9.x);al*=1.+see*.14*rb;float i=floor(q.x/P);al*=.97+.06*h2(vec2(i,5.));nn=normalize(n+Tu*((h2(vec2(i,1.))-.5)*.030+.014*sin(q.y*1.7+i*2.))+Tu*(g<.5?-1.:1.)*rb*.55*see);al*=1.-.35*see*edge9(abs(x-.014),.003,f9.x);}
           al*=.95+.10*n9(vW.xz*1.3+vW.y*1.7);float br=n9(vec2(q.x*160.,q.y*3.))-.5;nn=normalize(nn+Tu*br*.05*(1.-smoothstep(.003,.012,f9.x)));rv=reflect(-e,nn);float hu=max(al.r,max(al.g,al.b))+.001;vec3 F=mix(vec3(.06),al/hu*.42,.75)*(1.-F9)+F9*.75;spec9=mirror9(vW,rv,4.2)*F;if(dot(n,sunD)>0.)spec9+=sunC*sunFine(vW,n)*al/hu*pow(max(dot(rv,sunD),0.),34.)*.42;al*=.62;}
