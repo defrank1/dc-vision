@@ -2,7 +2,7 @@
 // street, with the building's front line at z = 0 and its rear at z = -d. A "run" is a wall line in plan, straight, folded or curved, with its own coordinates.
 (root => {
   const Kit = root.Kit, { rgb, dim } = Kit.parts, M9 = root.Mat9, T = root.THREE;
-  const mat = (hex, m = 0) => ({ c: rgb(hex), m }), shade = (a, k) => ({ c: dim(a.c, k), m: a.m }), as = (a, m) => ({ c: a.c, m });
+  const mat = (hex, m = 0) => ({ c: rgb(hex), m }), shade = (a, k) => ({ ...a, c: dim(a.c, k) }), as = (a, m) => ({ c: a.c, m }), ribs = (a, width) => ({ ...a, u: .092 / width });   // ribs(clay, .05): the same fired clay with ribs 5 cm wide
   let seed = 1; const reseed = s => { seed = s % 2147483646 + 1; }, rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647, ID = () => rnd() * 250 | 0;
   const arc = (cx, cz, r, a0, a1, n = 10) => [...Array(n + 1)].map((_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; });
   // arc through two points that bulges outward by s (to the left of a, b is inward, so outward is +normal)
@@ -10,7 +10,7 @@
 
   function tools(K) {
     const B = K.B, G = { K, B, get F() { return B.fine; } };
-    const q = G.q = (a, b, c, d, m, U) => K.quad(a, b, c, d, m.c, m.m, U);
+    const q = G.q = (a, b, c, d, m, U) => K.quad(a, b, c, d, m.c, m.m, m.u && U ? U.map((v, i) => i & 1 ? v : v * m.u) : U);   // m.u: see ribs()
     // axis: which way the grain runs
     G.box = (x0, x1, y0, y1, z0, z1, m, axis = 'y', skip = '') => { const o = (x0 * 7.3 + z0 * 3.1 + y0 * 1.7) % 5, uv = (a0, a1, b0, b1, sw) => sw ? [b0 + o, a0, b0 + o, a1, b1 + o, a1, b1 + o, a0] : [a0 + o, b0, a1 + o, b0, a1 + o, b1, a0 + o, b1];
       if (!skip.includes('f')) q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], m, uv(x0, x1, y0, y1, axis === 'x')); if (!skip.includes('r')) q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], m, uv(z1, z0, y0, y1, axis === 'z')); if (!skip.includes('l')) q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], m, uv(z0, z1, y0, y1, axis === 'z'));
@@ -59,5 +59,5 @@
     G.seg = i => { const a = pts[i], d = dir(i), g = tools(K.sub((x, y, z) => [a[0] + d[0] * x - d[1] * z, y, a[1] + d[1] * x + d[0] * z])); g.len = L[i + 1] - L[i]; return g; };
     return G;
   }
-  root.Kit9 = { tools, run, mat, shade, as, arc, bow, reseed, rnd };
+  root.Kit9 = { tools, run, mat, shade, as, ribs, arc, bow, reseed, rnd };
 })(window);
