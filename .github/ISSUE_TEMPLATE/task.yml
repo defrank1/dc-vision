@@ -1,0 +1,43 @@
+name: Task
+description: One piece of work, small enough to review in one sitting
+body:
+  - type: markdown
+    attributes:
+      value: This repository is public. Leave out private messages, research images and designs that are not approved yet.
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What should be different when this is done, in plain words?
+    validations:
+      required: true
+  - type: textarea
+    id: excluded
+    attributes:
+      label: Not included
+      description: What must stay as it is?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      description: Things someone else can check, one per line
+      placeholder: "- "
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Visual evidence
+      description: Which places and views to compare. Actual app renders only, same camera and light before and after. Write "none" if nothing visible changes.
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      placeholder: "#12, or nothing"
+  - type: input
+    id: owner
+    attributes:
+      label: Who is on it, and which files
+      description: Leave empty until someone has agreed to do it

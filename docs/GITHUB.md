@@ -9,6 +9,8 @@
 
 ## At the end of a development round
 
+> Since December 29, 2026, work goes through a branch, a pull request and Andrew's approval of one exact version: see [RELEASE.md](workflow/RELEASE.md). Use only the first way in step 3, and skip step 4. Do not commit straight to `main`.
+
 Claude does steps 1 to 3.
 
 1. Set the version: `python3 tools/release.py new simple-6 "What changed"`. Add more lines to `CHANGELOG.md` if needed.
