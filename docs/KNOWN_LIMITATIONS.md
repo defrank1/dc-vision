@@ -1,6 +1,13 @@
 # Known limitations
 
-> Partly out of date. See `HANDOFF-ROUND-03.md` for the current list: the citywide map now has real roof shapes and the Reflecting Pool is fixed.
+> **Current on December 29, 2026, for version `round-8`.** The list below this box dates from the first handoff. Some of it is fixed: the citywide map has real roof shapes, the Reflecting Pool is fixed, automated tests and version history exist.
+>
+> - **Speed on a real computer is unknown.** Every check was drawn in software. See [issue 7](https://github.com/defrank1/dc-vision/issues/7).
+> - **Safari, Firefox and real phones are untested.** Phone width was tried only in a desktop browser.
+> - **Neighbors' doors, windows and colors are estimates.** Shapes, heights, ages and materials come from city records.
+> - **The zoning rules have not been checked by a zoning professional.**
+> - **Open planning questions:** 67 District lots that may be parks, and some reservations that may be over-protected. See [SIMPLE-4.md](../SIMPLE-4.md).
+> - Known gaps by round: [Simple 2](../SIMPLE-2.md), [Simple 3](../SIMPLE-3.md), [7E](../ROUND-07E.md). What no test covers: [TESTING.md](workflow/TESTING.md#not-covered).
 
 ## Defects
 1. **Fixed in round 02: footprints crossing lot lines.** `fitRect()` now rejects any footprint that leaves the lot. In the sixplex sample of 17,488 lots, homes fell from 91,138 to 89,313, and 30 lots that used to draw now do not.

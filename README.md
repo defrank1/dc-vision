@@ -11,6 +11,8 @@ It is an illustration, not zoning advice or a forecast. It is an independent pro
 |---|---|
 | Open it on your computer | Run `python3 start.py`, then add `site/index.html` to the address it shows |
 | Update the live website, or go back to an older version | [docs/GITHUB.md](docs/GITHUB.md) |
+| Direct the work in plain English | [docs/workflow/OPERATOR-GUIDE.md](docs/workflow/OPERATOR-GUIDE.md) |
+| Work on the project, as a person or an AI | [CLAUDE.md](CLAUDE.md) |
 | See what changed in each version | [CHANGELOG.md](CHANGELOG.md) |
 | Check where data comes from and what may be reused | [docs/DATA_AND_LICENSES.md](docs/DATA_AND_LICENSES.md) |
 
