@@ -131,6 +131,7 @@
         else if(m==30.){vec4 lf=texture2D(gardenTex,vU);if(hasFinish<.5||lf.a<.42)discard;al=toL(c*(lf.rgb*1.30+vec3(.06,.08,.045)));al=mix(vec3(dot(al,vec3(.3,.59,.11))),al,.84);float s_=sunFine(vW+n*.04,n);nn=normalize(vec3(n.x*.55,.75,n.z*.55));float bk=pow(max(dot(-e,sunD),0.),2.)*.5+.5*max(-dot(n,sunD),0.);
           vec3 L=sunC*s_*(.62*max(dot(nn,sunD)*.7+.3,0.)+vec3(.42,.52,.16)*bk*.8)+mix(gndC,skyC,.5+.5*nn.y)*mix(.55,1.35,sky9);gl_FragColor=fin(al*L*1.08,vec3(0.),vW,vec3(.13,.16,.26));if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
         if((m==32.||m==29.)&&n.y>.7&&vW.y<1.2)spec9+=al*(skyC*.86+gndC*.75+sunC*.075)*(1.-clamp(sunFine(vW,n)*max(sunD.y,0.)*1.4,0.,1.))*smoothstep(.45,.95,sky9);   // the lift the city's own sidewalks get in shade, so new paving matches the walk beside it
+        if(n.y>.5)al*=mix(vec3(.76,.66,.54),vec3(1.),smoothstep(.40,.92,sky9));   // a floor under cover gets its light by way of warm walls and ceilings, not straight from the blue sky
         spec9*=mix(.40,1.,sky9);if(abs(n.y)<.3)al*=1.-.12*(1.-smoothstep(0.,.7,vW.y));c=toS(al);kl=1.;
       }else{
   `;
