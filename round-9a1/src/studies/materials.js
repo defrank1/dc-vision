@@ -55,7 +55,7 @@
       c=c*L+warm*lamp*(.20+1.25*glo)*.9;
       // linen on a track just inside: gathered at the sides, half across, or drawn as a sheer
       float cu=h2(vec2(id,37.)),has=step(1.-clamp(rm9.y*.62,0.,1.),h2(vec2(id,31.)));vec2 p=(o+d*(.13/d.z)).xy;float g0=min(.42,W*.13)*(.7+.5*a1),cov=0.;if(has>.5){float a=p.x,b=W-p.x;cov=cu<.66?max(step(a,g0),step(b,g0)):cu<.90?max(step(a1<.5?a:b,W*.40),step(a1<.5?b:a,g0)):.0;float sheer=cu>=.90?.55:0.;float fold=.5+.5*sin(p.x*(52.+14.*a3)+1.2*sin(p.y*.8+id)+.6*sin(p.x*17.)),fd=1.-smoothstep(9.,30.,D);vec3 lin=mix(vec3(.86,.83,.76),vec3(.72,.68,.58),step(.66,a3))*mix(.86,.68+.36*fold,fd);vec3 lt=lin*(vec3(dot(skyC,vec3(.333)))*vec3(1.05,1.,.92)*mix(.6,1.,ao)*.95+gndC*.75+sunC*s_*max(dot(sunD,n),0.)*.50)+lin*warm*on*glo*.10;c=mix(c,lt,max(cov*.94,sheer));}
-      vec4 r=pane9(w,v,n,tu,q,id,.21);return c*vec3(.93,.97,.94)*(1.-r.a)*.90+r.rgb*r.a*1.3+sunC*pow(max(dot(reflect(v,n),sunD),0.),900.)*8.*s_;}
+      vec4 r=pane9(w,v,n,tu,q,id,.17);return c*vec3(.93,.97,.94)*(1.-r.a)*.90+r.rgb*r.a*1.3+sunC*pow(max(dot(reflect(v,n),sunD),0.),900.)*8.*s_;}
     // A shop, open to the street: a lit ceiling, stock on the walls, a counter, a table of goods by the window. Five trades, by id: 0 books, 1 plants, 2 bakery, 3 wine and groceries, 4 clothes, then around again.
     vec3 shop91(vec3 w,vec2 q,float W,float H,vec3 n,vec3 tu,float id,float ao,float s_,float D){
       float a1=h2(vec2(id,3.)),a2=h2(vec2(id,7.)),a3=h2(vec2(id,13.)),k_=mod(id,5.),Z=7.5+2.5*a1;vec3 v,d,o,t;float m;box9(w,q,W,H,Z,n,tu,v,d,o,t,m);vec3 h=o+d*m,c;float e=.004+D*.0011,lamp=0.;vec3 oak=vec3(.50,.36,.22),pal=k_<1.?vec3(.70,.66,.58):k_<2.?vec3(.35,.42,.38):k_<3.?vec3(.74,.70,.64):k_<4.?vec3(.56,.40,.31):vec3(.68,.67,.62);
@@ -85,13 +85,13 @@
           gl_FragColor=fin(gc,vec3(1.,.74,.42)*step(.35,h2(vec2(id,7.)))*night*.35,vW,vec3(.13,.16,.26));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.88,.15,.25),mark*.2);if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
         float sky9=skyFine(vW,n),px=max(f9.x,f9.y);
         if(m==20.||m==21.){ // boards and beams: grain runs along them, each board cut from its own piece
-          float P=m==20.?.138:.42,i=floor(q.x/P),g=fract(q.x/P),see=1.-smoothstep(.03,.10,f9.x),fine=1.-smoothstep(.0025,.012,f9.x),len=3.2+1.4*h2(vec2(i,5.)),j=floor(q.y/len+h2(vec2(i,2.))),r=h2(vec2(i,j)),r2=h2(vec2(j+3.,i));
+          float P=m==20.?.138:.42,i=floor(q.x/P),g=fract(q.x/P),see=1.-smoothstep(.03,.10,f9.x),fine=1.-smoothstep(.0025,.012,f9.x),mid=1.-smoothstep(.007,.024,f9.x),len=3.2+1.4*h2(vec2(i,5.)),j=floor(q.y/len+h2(vec2(i,2.))),r=h2(vec2(i,j)),r2=h2(vec2(j+3.,i));
           al*=1.+(r-.5)*(m==20.?.30:.10)*see;al=mix(al,al*vec3(1.08,.97,.84),(r2-.45)*.55*see);float x=(g-.5)*P+r*7.,y=q.y+r2*31.;
           // growth rings cut lengthways: long arches in some boards, straight lines in others
           float bend=(n9(vec2(x*5.,y*.55))-.5)*.10+(n9(vec2(x*2.+9.,y*.18))-.5)*.16,rg=(x+bend*(.25+r2))*(105.+70.*r),ring=.5+.5*sin(rg*6.283*.16+2.*n9(vec2(x*30.,y*1.2)));ring=ring*ring;float fib=n9(vec2(x*420.,y*5.))*.6+n9(vec2(x*900.,y*14.))*.4;
-          al*=1.+fine*((ring-.35)*-.20+(fib-.5)*.17)+(1.-fine)*see*(n9(vec2(x*34.,y*.5))-.5)*.10;al=mix(al,al*vec3(1.05,.95,.82),fine*ring*.35);
+          al*=1.+mid*(ring-.35)*-.24+fine*(fib-.5)*.17+mid*(n9(vec2(x*38.,y*.55))-.5)*.20;al=mix(al,al*vec3(1.05,.95,.82),mid*ring*.40);
           float kn=h2(vec2(i+7.,floor(y/1.7)));if(kn>.88&&m==20.){vec2 k=vec2((g-.5)*P-(kn-.94)*.5,(fract(y/1.7)-.5)*1.7)*vec2(1.,.55);al*=1.-.55*fine*edge9(length(k),.007,.006);}
-          if(m==20.){float w_=f9.x,d_=min(g,1.-g)*P,gap=edge9(d_,.0035,w_)*min(1.,.007/(w_+.0035)),ch=edge9(d_,.011,w_)*see;al*=1.-.80*gap*see;nn=normalize(n+Tu*(g<.5?-1.:1.)*ch*.38);al*=.955+.045*see;float jy=abs(fract(q.y/len+h2(vec2(i,2.)))-.0)*len;al*=1.-.55*edge9(min(jy,len-jy),.0015,f9.y)*(1.-smoothstep(.004,.02,f9.y));}
+          if(m==20.){float w_=f9.x,d_=min(g,1.-g)*P,gap=edge9(d_,.0028,w_)*min(1.,.0056/(w_+.0028)),ch=edge9(d_,.011,w_)*see;al*=1.-.62*gap*see;nn=normalize(n+Tu*(g<.5?-1.:1.)*ch*.38);al*=.955+.045*see;float jy=abs(fract(q.y/len+h2(vec2(i,2.)))-.0)*len;al*=1.-.55*edge9(min(jy,len-jy),.0015,f9.y)*(1.-smoothstep(.004,.02,f9.y));}
           else al*=1.+.03*(n9(vec2(q.x*3.,q.y*.35))-.5);
           float gl9=pow(1.-max(dot(n,e),0.),5.);spec9=mirror9(vW,reflect(-e,nn),6.)*(.018+.16*gl9);}
         else if(m==22.||m==25.){ // fired clay: matt and ribbed, or glazed and smooth
@@ -110,8 +110,8 @@
         else if(m==29.||m==27.){ // stone or precast, and lime render
           float sn_=m==29.?1.:.45;al*=1.+sn_*(.09*(n9(q*1.9)-.5)+.10*(n9(q*23.)-.5)*(1.-smoothstep(.01,.05,px))+.16*(n9(q*140.)-.5)*(1.-smoothstep(.002,.008,px)));if(m==29.)al*=1.-.18*step(.86,n9(q*vec2(90.,75.)+3.))*(1.-smoothstep(.002,.009,px));spec9=mirror9(vW,reflect(-e,n),6.5)*(.014+.12*F9);}
         else if(m==32.){vec2 B=vec2(.60,.30),c_=q/B;c_.x+=.5*mod(floor(c_.y),2.);vec2 cell=floor(c_),jd=(.5-abs(fract(c_)-.5))*B;float t1=h2(cell);al*=.88+.22*t1;al=mix(al,al*vec3(1.05,.99,.92),h2(cell+9.)-.5);al*=1.+.12*(n9(q*7.)-.5)+.12*(n9(q*61.)-.5)*(1.-smoothstep(.004,.02,px));float jo=edge9(min(jd.x,jd.y),.004,px)*min(1.,.008/(px+.004));al*=1.-.55*jo;spec9=mirror9(vW,reflect(-e,n),6.)*(.012+.10*F9);}
-        else if(m==30.){vec4 lf=texture2D(gardenTex,vU);if(hasFinish<.5||lf.a<.42)discard;al=toL(c*(lf.rgb*1.45+vec3(.07,.10,.05)));al=mix(vec3(dot(al,vec3(.3,.59,.11))),al,.84);float s_=sunFine(vW+n*.04,n);nn=normalize(vec3(n.x*.55,.75,n.z*.55));float bk=pow(max(dot(-e,sunD),0.),2.)*.5+.5*max(-dot(n,sunD),0.);
-          vec3 L=sunC*s_*(.62*max(dot(nn,sunD)*.7+.3,0.)+vec3(.42,.52,.16)*bk)+mix(gndC,skyC,.5+.5*nn.y)*mix(.35,1.05,sky9);gl_FragColor=fin(al*L*1.25,vec3(0.),vW,vec3(.13,.16,.26));if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
+        else if(m==30.){vec4 lf=texture2D(gardenTex,vU);if(hasFinish<.5||lf.a<.42)discard;al=toL(c*(lf.rgb*1.30+vec3(.06,.08,.045)));al=mix(vec3(dot(al,vec3(.3,.59,.11))),al,.84);float s_=sunFine(vW+n*.04,n);nn=normalize(vec3(n.x*.55,.75,n.z*.55));float bk=pow(max(dot(-e,sunD),0.),2.)*.5+.5*max(-dot(n,sunD),0.);
+          vec3 L=sunC*s_*(.62*max(dot(nn,sunD)*.7+.3,0.)+vec3(.42,.52,.16)*bk*.8)+mix(gndC,skyC,.5+.5*nn.y)*mix(.35,1.05,sky9);gl_FragColor=fin(al*L*1.08,vec3(0.),vW,vec3(.13,.16,.26));if(zc>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,vZ,zc*.5);return;}
         spec9*=mix(.40,1.,sky9);if(abs(n.y)<.3)al*=1.-.12*(1.-smoothstep(0.,.7,vW.y));c=toS(al);kl=1.;
       }else{
   `;
