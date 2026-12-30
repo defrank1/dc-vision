@@ -1,5 +1,5 @@
-"""Step 1 for a place outside Open DC: Wisconsin Avenue and Albemarle Street NW, Tenleytown. Furniture from the District's own records, signs by Open DC's sign rules (MIT) on the District's sign inventory.
-python3 -I wisconsin.py OPENDC_DIR OUT_DIR       (needs numpy, shapely, pyproj, pillow; asks maps2.dcgis.dc.gov once and keeps the answers in OUT_DIR/dc.json)
+"""Step 1 for any place in the District, listed in places.py. Furniture from the District's own records, signs by Open DC's sign rules (MIT) on the District's sign inventory.
+python3 -I district.py PLACE OPENDC_DIR OUT_DIR       (needs numpy, shapely, pyproj, pillow; asks maps2.dcgis.dc.gov once and keeps the answers in OUT_DIR/dc.json)
 Mapped: lamps, signal poles, cabinets, hydrants, meters, racks, shelters, stops, signs. By rule: which way signal heads face, heights and order of plates on a post, small moves off the roadway."""
 import sys; H0=str(__import__('pathlib').Path(__file__).resolve().parent); sys.path.insert(0,H0)
 import json,math,re,types,collections,urllib.request,urllib.parse,numpy as np
@@ -7,12 +7,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from shapely.geometry import LineString,Point,Polygon
 from shapely.strtree import STRtree
-from sheet import save; from wisconsin_lanes import all_
-SRC,OUT=Path(sys.argv[1]),Path(sys.argv[2]); OUT.mkdir(parents=True,exist_ok=True); PIPE=SRC/'pipeline'
-E0,N0,E1,N1=392850,141900,393350,142600; OX,OY=396943,135739; DX,DZ=OX-399000,138000-OY
+from sheet import save; from places import PLACES; import transit
+ID=sys.argv[1]; HERE=PLACES[ID]; SRC,OUT=Path(sys.argv[2]),Path(sys.argv[3]); OUT.mkdir(parents=True,exist_ok=True); PIPE=SRC/'pipeline'
+E0,N0,E1,N1=HERE['box']; OX,OY=396943,135739; DX,DZ=OX-399000,138000-OY
 # --- the District's records
 U='https://maps2.dcgis.dc.gov/dcgis/rest/services/'; G='DCGIS_DATA/'; S=G+'Transportation_Signs_Signals_Lights_WebMercator/MapServer/'; B=G+'Transportation_Bikes_Trails_WebMercator/MapServer/'; R_=G+'Transportation_Rail_Bus_WebMercator/MapServer/'; P_=G+'Planimetrics_2023/MapServer/'
-LAY=dict(subblock=G+'Transportation_WebMercator/MapServer/162',road=P_+'10',walk=P_+'11',bld=P_+'1',pole=S+'94',light=S+'90',cab=S+'27',rack=B+'168',stop=R_+'53',meter=G+'Transportation_Parking_WebMercator/MapServer/76',tree=G+'Urban_Tree_Canopy/MapServer/23',hyd=G+'Public_Safety_WebMercator/MapServer/5',addr=G+'Location_WebMercator/MapServer/0',shelter='DDOT/Planning/MapServer/1',signpts='DDOT/Signworks/MapServer/1',signsup='DDOT/Signworks/MapServer/0')
+LAY=dict(subblock=G+'Transportation_WebMercator/MapServer/162',road=P_+'10',walk=P_+'11',bld=P_+'1',pole=S+'94',light=S+'90',cab=S+'27',rack=B+'168',stop=R_+'53',meter=G+'Transportation_Parking_WebMercator/MapServer/76',tree=G+'Urban_Tree_Canopy/MapServer/23',hyd=G+'Public_Safety_WebMercator/MapServer/5',addr=G+'Location_WebMercator/MapServer/0',shelter='DDOT/Planning/MapServer/1',metro=R_+'50',bikeshare=B+'5',signpts='DDOT/Signworks/MapServer/1',signsup='DDOT/Signworks/MapServer/0')
 def ask(k):
     o=[]
     while 1:
@@ -52,7 +52,7 @@ for k in range(len(Q)):
     m=np.hypot(*(Q-Q[k]).T)<12; used|=m
     if len({e[i][2][:2] for i in np.nonzero(m)[0]})>1:
         c=Q[m].mean(0); L=pr.legs_at(*c,18)
-        if len(L)>1: pr.NODES.append(dict(x=float(c[0]),z=float(c[1]),L=L,q='NW'))
+        if len(L)>1: pr.NODES.append(dict(x=float(c[0]),z=float(c[1]),L=L,q=HERE['quad']))
 nx=np.array([(n['x'],n['z']) for n in pr.NODES])
 def nn(x,z,R=32): d=np.hypot(nx[:,0]-x,nx[:,1]-z); k=int(d.argmin()); return k if d[k]<R else None
 pr.NODE_NEAR=nn; sys.modules['props']=pr
@@ -150,8 +150,7 @@ for v,y,a,n in simple('shelter','shelter',1.9,r=1.4):
     if any(math.hypot(v[0]-s[0],v[1]-s[1])<8 for s in seen): count['shelter entered twice']+=1; continue
     v=slide(v,n,3.2); seen.append(v); add('shelter',*v,yaw=y)
 # Bus stops: place, name and number from the District; routes read on Metro's own page for each stop, wmata.com/ridertools/stop/NUMBER, on 30 December 2026. No page read: no routes shown.
-NB='D80>Friendship Heights,D82>Friendship Heights'; SB='D80>Union Station,D82>Foggy Bottom'
-ROUTES={1002478:NB,1002465:NB,1002501:NB,1002529:SB,1003486:SB+',C51>U St-Anacostia,C61>Brookland,D90>Mass. Av',1002442:SB+',C51>U St-Anacostia,C61>Brookland,C85>Foggy Bottom,C87>Silver Spring',1002492:'C81>Sibley Hospital,C85>Foggy Bottom,C87>Silver Spring',1002498:'C51>U St-Anacostia,C61>Brookland,C81>Fort Totten,C85>Pinehurst Cir,D90>Mass. Av',1002438:'C81>Military Rd,D90>Mass. Av',1002427:'C81>Military Rd,D90>Mass. Av'}
+ROUTES=HERE['routes']
 for x,z,a in xy('stop'):
     v=off(x,z,.6,14)
     if not v: print('stop left out',a['BSTP_MSG_TEXT']); continue
@@ -167,5 +166,10 @@ for x,y,z,r,k,fl in t.pl:
 for x,y,z,r,ty,a,b in t.po:
     if inside(x,z): Po.append([round(x+DX,3),round(max(y,.16) if y<.7 else y,3),round(z+DZ,3),round(r%(2*math.pi),4),ty,a,b])
 print('furniture',dict(count)); print('moved off the roadway',len(moved),'median',round(float(np.median(moved)),2),'most',round(max(moved),2)); print('signs',len(Sg),'faces',len(keys),'posts',len(Po),'no room',getattr(ct,'miss',0)); print(collections.Counter(k.split('~')[0] for x,y,z,r,k,f in t.pl).most_common(60)); print([k for k in keys if k[:2]in('n~','nf')])
-n=save(OUT,(E0,N0,E1,N1),all_())
-json.dump(dict(id='wisconsin',box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=Sg,posts=Po,bars=[],keys=list(keys),paint=n),open(OUT/'place.json','w'),separators=(',',':'))
+# --- Capital Bikeshare and Metro, read off the aerial photo by hand in places.py. A station nobody has read yet is named here and left out.
+METRO,extra=HERE['transit'](); P+=extra
+for k in('metro','bikeshare'):
+    for x,z,a in xy(k):
+        if inside(x,z) and not any(math.hypot(q[1]-x-DX,q[3]-z-DZ)<25 for q in extra) and not any(math.hypot(q['x']-x-DX,q['z']-z-DZ)<25 for q in METRO): print('NOT DRAWN:',k,a['NAME'],a.get('EXIT_TO_ST') or '',(round(x+OX,1),round(OY-z,1)),(a.get('NUM_DOCKS_AVAILABLE') or 0)+(a.get('NUM_BIKES_AVAILABLE') or 0))
+n=save(OUT,(E0,N0,E1,N1),HERE['lanes']())
+json.dump(dict(id=ID,box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=Sg,posts=Po,bars=[],keys=list(keys),paint=n,metro=METRO,hide=HERE.get('hide',[])),open(OUT/'place.json','w'),separators=(',',':'))

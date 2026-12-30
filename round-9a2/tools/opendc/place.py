@@ -4,6 +4,7 @@ Theirs: x = E - 396943, z = 135739 - N, real heights. Ours: x = E - 399000, z = 
 import sys; sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
 import json,gzip,struct,math,collections,numpy as np
 from pathlib import Path
+import transit
 from seventeenth import AREA,trace; from dupont_lanes import all_; from sheet import save
 SRC,OUT=Path(sys.argv[1]),Path(sys.argv[2]); OUT.mkdir(parents=True,exist_ok=True); D=SRC/'public/data'
 TI,TJ=range(-4,0),range(-11,-8)                         # whole Open DC tiles: Dupont Circle to 16th Street, about M to S Street
@@ -45,6 +46,12 @@ print('sign plates',len(S),'faces',len(keys),'posts',len(Q))
 # 17th Street is our tracing; elsewhere our own markings stay and only missing lines are added.
 TR,PO=trace(); SH=all_(); a=AREA; B=[[0,round(e-3000,3),.055,round(-n,3),0.] for e,n in PO]+[[0,round(e-399000,3),.055,round(138000-n,3),0.] for s in SH for e,n in s.P]
 n=save(OUT,(E0,N0,E1,N1),SH,[(tuple((e+396000,q+138000) for e,q in t),k) for t,k in TR],[[(x+396000,y+138000) for x,y in((a[0],a[1]),(a[2],a[1]),(a[2],a[3]),(a[0],a[3]))]]); print('posts between the lanes',len(B))
+# --- Capital Bikeshare stations, their rows as Open DC read them off the aerial photo, and Metro's two Dupont entrances
+for x,z,name,cap,yaw,k,two,road,conf,end,_,skip in json.loads((D/'cabi.json').read_text()):
+    if TI[0]*256<x<(TI[-1]+1)*256 and TJ[0]*256<z<(TJ[-1]+1)*256: P+=transit.bikeshare(x+DX,z+DZ,yaw,k,two,end,(1 if road[0]>=road[1] else -1) if isinstance(road,list) else None,skip); print('bikeshare',name,k*(1+two),'of',cap,['by rule','faint in the photo','read off the photo'][conf])
+J=json.loads((D/'metro_entrances.json').read_text()); METRO=[transit.entrance(e['x']+DX,e['z']+DZ,e['yaw'],**{k:v for k,v in e.items() if k not in('x','y','z','yaw')}) for e in J['entrances'] if e['station']=='Dupont Circle']
+for e in J['elevators']:
+    if e['station']=='Dupont Circle': P.append(['lift',round(e['x']+DX,3),.16,round(e['z']+DZ,3),-2.1619,1,1,[0]*4,''])
 # --- outdoor dining shelters in the 17th Street curb strip. The map has them as buildings, so it drew brick boxes. Outline from the map, roof color from the photo, the rest a plain guess.
 ROOF=[(0,668.35,277.5,2.9,11.6,'#e4e4e0'),(10,668.35,196.3,3.2,10.4,'#e4e4e0'),(2725,667.45,42.35,2.4,14.5,'#a9aeb0')]
-json.dump(dict(id='dupont',box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=S,posts=Q,bars=B,keys=list(keys),paint=n,sheds=[[round(e-3000,2),.055,round(-n_,2),0.,w,l,c] for _,e,n_,w,l,c in ROOF],hide=[['264_92',r[0]] for r in ROOF]),open(OUT/'place.json','w'),separators=(',',':'))
+json.dump(dict(id='dupont',box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=S,posts=Q,bars=B,keys=list(keys),paint=n,metro=METRO,sheds=[[round(e-3000,2),.055,round(-n_,2),0.,w,l,c] for _,e,n_,w,l,c in ROOF],hide=[['264_92',r[0]] for r in ROOF]+[['264_91',413]]),open(OUT/'place.json','w'),separators=(',',':'))
