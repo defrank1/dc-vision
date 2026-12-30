@@ -18,7 +18,7 @@
     // the fold runs back as the roof
     for (let k = 0; k < 5; k++) { const a = pts[k], e = pts[k + 1], s = Math.hypot(e[0] - a[0], ht[k + 1] - ht[k]); G.q([a[0], ht[k] + .05, a[1]], [e[0], ht[k + 1] + .05, e[1]], [e[0], ht[k + 1] + .05, -d], [a[0], ht[k] + .05, -d], p.roof, [a[1], 0, e[1], s, -d, s, -d, 0]); }
     G.q([0, 0, -d], [0, 0, 0], [0, md, 0], [0, md, -d], p.wall, [0, 0, d, 0, d, md, 0, md]); G.q([w, 0, 0], [w, 0, -d], [w, md, -d], [w, md, 0], p.wall, [0, 0, d, 0, d, md, 0, md]); S9.rear(G, 0, w, d, [[0, md], [w - pts[3][0], hi], [w - pts[1][0], lo], [w, md]].map(q => [q[0], Math.min(q[1], lo)]).filter((q, i) => i === 0 || i === 3), Y, n, { ...p, wall: p.wood }, { bays: [[.5, 2.7], [w - 2.4, 1.7]] });
-    { const Z = G.sub((x, y, z) => [w - x, y, -d - z]); Z.q([0, lo, 0], [w - pts[3][0], lo, 0], [w - pts[3][0], hi, 0], [0, md, 0], p.wood); Z.q([w - pts[3][0], lo, 0], [w - pts[1][0], lo, 0], [w - pts[1][0], lo, 0], [w - pts[3][0], hi, 0], p.wood); }
+    { const Z = G.sub((x, y, z) => [w - x, y, -d - z]); for (let k = 4; k >= 0; k--) { const x0 = w - pts[k + 1][0], x1 = w - pts[k][0], a = ht[k + 1] + .05, e = ht[k] + .05; Z.q([x0, lo, 0], [x1, lo, 0], [x1, e, 0], [x0, a, 0], p.wood); } }   // the back wall meets the folded roof all the way across
     const line = x => x < 2.92 ? .3 : x < 5.55 ? .35 + .9 * (x - 2.92) / 2.63 : .35 + .9 * (6.58 - x) / 1.03; S9.row(G, c, p, 1.78, { path: 1.5, yd: b, reach: 1.0, clear: line, mix: ['feather', 'hakone', 'sedge', 'salvia', 'catmint'] }); G.q([1.03, b - .002, .02], [2.53, b - .002, .02], [2.8, b - .002, -.85], [.9, b - .002, -.85], p.stone); c.out.bay = [2.92, 6.58, .9]; c.report = { homes: 5 };
   } });
 })(window);
