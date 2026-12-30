@@ -27,6 +27,7 @@
     // unpainted, but not red: pale brick with bronze bays, charcoal brick
     bone: { ...pal('#cdc2ac', '#ddd6c6', '#4b3d31', '#6b4a33', { roof: '#4f4d4a' }), bay: mat('#8a765c', M.seam) },
     coal: pal('#6b6965', '#a39f97', '#26272a', '#c08a3e', { roof: '#393b3f' }),
+    bronze: { ...pal('#574a40', '#7b6a58', '#4a3a2c', '#8a6234', { roof: '#3c3733', base: '#5f554b' }), bay: mat('#524030', M.seam), fin: mat('#66503b', M.satin) },
     // version A again: one modern skin
     zinc: { ...pal('#66736f', '#7d8783', '#2b2f30', '#b98a52', { roof: '#66736f', wood: '#a97a4c' }), wall: mat('#66736f', M.seam), roof: mat('#66736f', M.seam), dorm: mat('#2b2f30', M.satin), metal: mat('#2b2f30', M.render), mod: 1 },
     terra: { ...pal('#b5694c', '#8f523c', '#33302e', '#2f3b3c', { roof: '#b5694c', wood: '#b08355' }), wall: mat('#b5694c', M.flute), roof: mat('#b5694c', M.flute), dorm: mat('#33302e', M.satin), metal: mat('#33302e', M.render), mod: 1 }
@@ -68,6 +69,7 @@
     // the bays: a wide flat front, firm brick corners, one narrow window in each cheek
     for (const q of bays) { const pb = p.bay ? { ...p, wall: p.bay, trim: p.metal, mod: 1 } : p, B = G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), hi = q.hi || n, y0 = q.lo ? Y(q.lo) - .3 : 0, y1 = hi === n ? T_ : Y(hi) + .15; for (let k = 0; k < 3; k++) { const S = B.seg(k), O = []; if (S.len < .3) continue; for (let i = q.lo || 0; i < hi; i++) { if (k === 1) { const m = q.m || .26, g = .20; if (q.two !== 0) { const ww = (S.len - 2 * m - g) / 2; O.push(W(m, ww, i), W(m + ww + g, ww, i)); } else O.push({ ...W(m, S.len - 2 * m, i), div: p.mod ? [] : [.5] }); } else if (S.len > .78 && q.cheek !== 0) { const ww = Math.min(.62, S.len - .40); O.push(W((S.len - ww) / 2, ww, i)); } }
         wall(S, S.len, y0, y1, O, pb, { rev: .15 }); if (k === 1) for (let i = (q.lo || 0) + 1; i < hi; i++) ribs(S, .27, S.len - .27, Y(i) - .02, Y(i) + sy - .16, pb); }
+      if (p.fin) { const S = B.seg(1), m = q.m || .26, c = S.len / 2; for (const u of [.05, m - .08, c - .03, c + .03, S.len - m + .08, S.len - .05]) S.box(u - .024, u + .024, b, y1 - .24, 0, .15, p.fin); }
       G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y1 - .02, p.flat); if (y0 > 0) G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y0, p.trim); if (hi < n) B.ledge(0, B.len, y1 - .12, y1 + .03, -.2, .07, p.metal); }
     // base course and cornice follow the bays round
     { const cut = [0, ...o.doors.flatMap(q => [q.x - .17, q.x + q.w + .17]).map(x => sAt(run, x)), run.len]; for (let k = 0; k < cut.length; k += 2) if (cut[k + 1] - cut[k] > .03) { run.strip(cut[k], cut[k + 1], 0, b - .02, .03, p.base, 'x'); run.ledge(cut[k], cut[k + 1], b - .03, b + .06, 0, .055, p.trim); } }

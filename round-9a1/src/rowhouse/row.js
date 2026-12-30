@@ -1,22 +1,24 @@
 // Second round. The whole east side of the 5300 block of 32nd St NW, seven houses, as four wide sixplexes (version B) and six true rowhouses in many colors.
 // Also version B in other colors and materials on 1st St SE, and version A in one modern skin on G St SE. Illustrations only.
 (root => { const { RH } = root, S = RH.specs, o0 = [394457.4, 143635.3], t = [-.3287, -.9444], n = [.9444, -.3287], P = (u, v) => [o0[0] + t[0] * u + n[0] * v, o0[1] + t[1] * u + n[1] * v], V = 8.6;
-  // version B: two rowhouses wide, two doors, two bays. caps: height of the pointed roof on each bay, or 0
+  // version B: two rowhouses wide, two doors, two bays. caps: height of a pointed roof on each bay; none now, Andrew turned them down on December 30, 2026
   const wide = (pal, L, Q, caps = [0, 0], o = {}) => { const h = 6.2, one = (x, no, shared, cap) => ({ door: { x: x + .55, w: 1.12, no, bells: shared, id: shared ? 42 : 43 }, col: { x: x + .61, w: 1, skip: [0] }, bay: { x: x + 2.4, w: 3.35, s: .58, pj: .9, cap } }), a = one(0, L, 0, caps[0]), b = one(h, Q, 1, caps[1]); return { pal, b: .68, f: 2.98, up: 3, top: 'cornice', wh: 1.98, sy: .6, tr: [.5], over: 1, doors: [b.door, a.door], cols: [a.col, b.col], bays: [a.bay, b.bay], pipes: [h], ...o }; };
   // a true rowhouse: with a bay, or a flat front
   const slim = (pal, no, w, k, o = {}) => ({ pal, b: .6, f: 2.95, up: 3, top: 'cornice', wh: 1.95, sy: .6, tr: [.5], over: 1, doors: [{ x: .52, w: 1.02, no, id: 40 + no % 9, ...(o.door || {}) }], cols: k ? [{ x: .55, w: .95, skip: [0] }] : [{ x: .55, w: .95, skip: [0] }, { x: 2.2, w: .95 }, { x: 3.75, w: .95 }], bays: k ? [{ x: 2.05, w: w - 2.45, s: .54, pj: .85, cap: k > 1 ? k : 0 }] : [], ...o });
   const site = (host, u0, u1, L) => ({ hood: 'lawn-detached', host, lots: [host], o: P(u0, 0), t, n, w: u1 - u0, depth: 38, ring: [P(u0, 0), P(u0, 38), P(u1, 38), P(u1, 0)].reverse(), codes: [0, 0, 0, 60], b: L.map(([u, w, d, homes, o, gl, gr]) => ({ u: u - u0, w, v: V, d, n: 3, H: 10.2, homes, o, gl, gr })) });
-  S.R1 = site(1401748, -12.2, 1.7, [[-10.7, 12.4, 15.4, 6, wide('coral', 5359, 5357, [2.6, 2.6]), 1, 0]]);
-  S.R2 = site(1400477, 1.7, 12.7, [[1.7, 5.5, 12.5, 1, slim('butter', 5355, 5.5, 2.3), 0, 0], [7.2, 5.5, 12.5, 1, slim('cream', 5353, 5.5, 0, { up: 2, door: { hood: 1 } }), 0, 0]]);
+  S.R1 = site(1401748, -12.2, 1.7, [[-10.7, 12.4, 15.4, 6, wide('coal', 5359, 5357), 1, 0]]);
+  S.R2 = site(1400477, 1.7, 12.7, [[1.7, 5.5, 12.5, 1, slim('coral', 5355, 5.5, 1), 0, 0], [7.2, 5.5, 12.5, 1, slim('cream', 5353, 5.5, 0, { up: 2, door: { hood: 1 } }), 0, 0]]);
   S.R3 = site(1400476, 12.7, 26.2, [[12.7, 12.4, 15.4, 6, wide('bone', 5351, 5349), 0, 1]]);
   S.R4 = site(1400594, 26.2, 32.7, [[27.3, 5.4, 12.5, 1, slim('navy', 5347, 5.4, 0, { door: { wood: 1 } }), 1, 0]]);
-  S.R5 = site(1400465, 32.7, 45.1, [[32.7, 12.4, 15.4, 6, wide('sage', 5345, 5343, [2.6, 2.6]), 0, 0]]);
-  S.R6 = site(1400682, 45.1, 57.3, [[45.1, 5.6, 12.5, 1, slim('russet', 5341, 5.6, 1), 0, 0], [50.7, 5.6, 12.5, 1, slim('sky', 5339, 5.6, 0, { up: 2 }), 0, 1]]);
-  S.R7 = site(1400085, 57.3, 77.4, [[58.4, 5.2, 12.5, 1, slim('plum', 5337, 5.2, 1), 1, 0], [63.6, 12.4, 15.4, 6, wide('blue', 5335, 5333, [0, 2.9]), 0, 1]]);
+  S.R5 = site(1400465, 32.7, 45.1, [[32.7, 12.4, 15.4, 6, wide('sage', 5345, 5343), 0, 0]]);
+  S.R6 = site(1400682, 45.1, 63.6, [[45.1, 5.6, 12.5, 1, slim('russet', 5341, 5.6, 1), 0, 0], [50.7, 5.6, 12.5, 1, slim('sky', 5339, 5.6, 0, { up: 2 }), 0, 1], [58.4, 5.2, 12.5, 1, slim('plum', 5337, 5.2, 1), 1, 0]]);
+  S.R7 = site(1400085, 63.6, 77.4, [[63.6, 12.4, 15.4, 6, wide('butter', 5335, 5333), 0, 1]]);
   RH.row = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'];
   // version B on 1st St SE, four ways
   const B = S.B, re = (id, o) => { S[id] = { ...B, b: [{ ...B.b[0], o }] }; };
-  re('B1', wide('sage', 417, 415, [2.6, 2.6])); re('B2', wide('butter', 417, 415)); re('B3', wide('bone', 417, 415)); re('B4', wide('coal', 417, 415, [2.6, 2.6]));
+  re('B1', wide('sage', 417, 415)); re('B2', wide('butter', 417, 415)); re('B3', wide('bone', 417, 415)); re('B4', wide('coal', 417, 415));
+  // dark bronze, with slim upright ribs running the full height of each bay. Provisional: one bronze for all the designs is still to be settled.
+  re('B5', wide('bronze', 417, 415));
   // version A on G St SE: the same shape in one modern skin, with larger windows
   const A = S.A, mod = pal => ({ ...RH.oA, pal, tr: [], wh: 2.2, sy: .4, doors: [{ x: .62, w: 1.12, no: 324, wood: 1, bells: 1, id: 41 }], cols: [{ x: .68, w: 1.0, skip: [0] }, { x: 2.32, w: .92 }], bays: [{ x: 3.72, w: 3.55, s: .62, pj: .92, two: 0, m: .16 }], dorm: [[.8, 1.9], [4.45, 2.1]], dh: 1.75 });
   for (const [id, pal] of [['A1', 'zinc'], ['A2', 'terra']]) S[id] = { ...A, b: [{ ...A.b[0], o: mod(pal) }] };
