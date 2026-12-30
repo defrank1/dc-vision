@@ -8,11 +8,12 @@ Six homes in a building a passerby would take for a rowhouse, and one block of d
 | `draw.js` | The building: brick, bay, windows, door, steps, cornice, slate roof, and its colors |
 | `sites.js` | Version A (324 G St SE, 24.9 ft wide) and version B (415 and 417 1st St SE, 40.7 ft wide) |
 | `block.js` | The block: 5343, 5347, 5355 and 5359 32nd St NW become four rowhouses and two sixplexes |
+| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), version B in four colors and materials (`B1` to `B4`), and version A in metal (`A1`) and terracotta (`A2`) |
 
 New files only. No shared file was changed, and the review page does not load these by itself.
 
 ## To draw it
-Run `python3 round-9a1/tools/serve.py --port 8193` and open `/review.html`. When it is ready, load `rowhouse/rh.js`, `draw.js`, `sites.js` and `block.js`, in that order. Then, in the console:
+Run `python3 round-9a1/tools/serve.py --port 8193` and open `/review.html`. When it is ready, load `rowhouse/rh.js`, `draw.js`, `sites.js`, `block.js` and `row.js`, in that order. Then, in the console:
 
 ```js
 await RH.goto([394428.3, 143588.2, 3.5, 394456, 143604, 4.5, 68]);  // go there first: x, y, eye, target x, y, height, lens
