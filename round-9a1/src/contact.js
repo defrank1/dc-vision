@@ -46,9 +46,9 @@
     // Draws the scene to the screen. Falls back to a plain draw whenever the effect is off, unsupported or out of range.
     render(ren, scene, cam, V) {
       const d = V.st ? Math.max(20, (V.st.eye || 1.75) * 1.4) : V.d, use = C.on && !bad && ren.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget && d < 900 && !root.Look.light() && root.Look.state.on.shade;
-      const tiny = !bad && C.scales(ren) ? little(ren) : null; using = !!use;
-      if (!use && !tiny) { if (rt) root.Look.light() ? free() : trim(); ren.render(scene, cam); return; }
-      if (!qs) make(ren); size(ren);
+      const can = C.scales(ren), tiny = can ? little(ren) : null, own = can && !ren.getContext().getContextAttributes().antialias; using = !!use;   // own: the canvas does not smooth edges, so every picture goes through the smoothed target
+      if (!use && !tiny && !own) { if (rt) root.Look.light() ? free() : trim(); ren.render(scene, cam); return; }
+      if (!qs) make(ren); size(ren); if (spare && root.Look.light()) { toss(spare); spare = null; }
       ren.setRenderTarget(rt); ren.render(scene, cam); const auto = ren.info.autoReset; ren.info.autoReset = false;
       const near = !!V.st && d < 40, u = mA.uniforms, t = Math.tan(cam.fov * Math.PI / 360); u.zt.value = rt.depthTexture; u.nf.value.set(cam.near, cam.far); u.pr.value.set(t * cam.aspect, t); u.px.value.set(1 / W, 1 / H); u.rad.value.set(near ? .035 : .03, near ? .55 : .9, near ? 170 : d * 4 + 60);
       const pass = (m, to) => { quad.material = m; ren.setRenderTarget(to); ren.render(qs, qc); }, show = t => { mD.uniforms.c.value = t; pass(mD, null); };

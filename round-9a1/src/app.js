@@ -11,7 +11,9 @@ document.addEventListener('visibilitychange', () => { idle = 0; keys.clear(); if
 
 // ---------- renderer and shared shader ----------
 const cv = $('c'); let ren;
-try { ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+// Edges are smoothed in the picture's own targets (contact.js). Asking the canvas to do it as well made every finished picture pay for it twice, at full size. Browsers without WebGL 2 still need it.
+const webgl2 = () => { try { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return !!g; } catch (e) { return false; } };
+try { ren = new T.WebGLRenderer({ canvas: cv, antialias: !webgl2(), powerPreference: 'high-performance' }); }
 catch (e) { $('loadt').textContent = 'This map needs WebGL, which is turned off or missing in this browser.'; $('loadp').hidden = true; throw e; }
 ren.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 1, 40000);
