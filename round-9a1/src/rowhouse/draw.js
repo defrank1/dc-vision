@@ -27,7 +27,12 @@
     // unpainted, but not red: pale brick with bronze bays, charcoal brick
     bone: { ...pal('#cdc2ac', '#ddd6c6', '#4b3d31', '#6b4a33', { roof: '#4f4d4a' }), bay: mat('#8a765c', M.seam) },
     coal: pal('#6b6965', '#a39f97', '#26272a', '#c08a3e', { roof: '#393b3f' }),
-    bronze: { ...pal('#574a40', '#7b6a58', '#4a3a2c', '#8a6234', { roof: '#3c3733', base: '#5f554b' }), bay: mat('#524030', M.seam), fin: mat('#66503b', M.satin) },
+    bronze: { ...pal('#574a40', '#7b6a58', '#3f3832', '#8a6234', { roof: '#3c3733', base: '#5f554b' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
+    // the same idea in other materials: bays with slim upright ribs, a quiet brick behind
+    paleBronze: { ...pal('#cdc2ac', '#d8d0bf', '#3f3832', '#5d4026', { roof: '#4f4d4a' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
+    greenGlaze: { ...pal('#8f857a', '#a79d8f', '#2b2a26', '#8a6234', { roof: '#3c3b38' }), bay: mat('#2f5143', M.glaze), fin: mat('#3a6251', M.glaze) },
+    copper: { ...pal('#625e5a', '#8d8a83', '#2a2b2c', '#8a5a34', { roof: '#3a3b3d' }), bay: mat('#74877c', M.seam), fin: mat('#7f9287', M.satin) },
+    redGlaze: { ...pal('#6a4a40', '#8b6f60', '#2c2624', '#2d3a3c', { roof: '#3b3634' }), bay: mat('#7a2f28', M.glaze), fin: mat('#8c3a31', M.glaze) },
     // version A again: one modern skin
     zinc: { ...pal('#66736f', '#7d8783', '#2b2f30', '#b98a52', { roof: '#66736f', wood: '#a97a4c' }), wall: mat('#66736f', M.seam), roof: mat('#66736f', M.seam), dorm: mat('#2b2f30', M.satin), metal: mat('#2b2f30', M.render), mod: 1 },
     terra: { ...pal('#b5694c', '#8f523c', '#33302e', '#2f3b3c', { roof: '#b5694c', wood: '#b08355' }), wall: mat('#b5694c', M.flute), roof: mat('#b5694c', M.flute), dorm: mat('#33302e', M.satin), metal: mat('#33302e', M.render), mod: 1 }
@@ -51,6 +56,20 @@
     for (let i = 0; i < 6; i++) { const a = B[i], b = B[(i + 1) % 6], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], k = (A[0] - a[0]) * t[0] + (A[2] - a[1]) * t[1], v = Math.hypot(h, (A[0] - a[0]) * t[1] - (A[2] - a[1]) * t[0]), at = 0; G.K.fan([[a[0], y, a[1]], [b[0], y, b[1]], A], p.roof.c, p.roof.m, (S => { let n = 0; return S2 => { const d = Math.abs(S2[1] - y) < .001; return d ? [(S2[0] - a[0]) * t[0] + (S2[2] - a[1]) * t[1], 0] : [k, v]; }; })());
       for (const [P, w] of [[a, .045]]) if (i < 4) { const d = [A[0] - P[0], A[2] - P[1]]; G.q([P[0] - w, y + .02, P[1] + .03], [P[0] + w, y + .02, P[1] + .03], [A[0] + .012, A[1] + .02, A[2] + .03], [A[0] - .012, A[1] + .02, A[2] + .03], p.metal); } }
     G.box(A[0] - .05, A[0] + .05, A[1] - .12, A[1] + .06, A[2] - .05, A[2] + .05, p.metal); G.box(A[0] - .018, A[0] + .018, A[1], A[1] + .42, A[2] - .018, A[2] + .018, p.metal); };
+  // The pointed roof again, made modern. No slate, no overhang, no finial, no cornice across the bay: the bay's own skin and ribs carry on up.
+  // 'fold': the three faces of the bay lean in to a point. 'gable': the bay's front rises to a sharp gable with one window in it.
+  const tri = (G, P, m) => { const a = P[0], b = P[1], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), t = [0, 1, 2].map(i => (b[i] - a[i]) / L); G.K.fan(P, m.c, m.m, q => { const d = [0, 1, 2].map(i => q[i] - a[i]), u = d[0] * t[0] + d[1] * t[1] + d[2] * t[2]; return [u, Math.sqrt(Math.max(0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - u * u))]; }); };
+  const stick = (G, a, b, w, m) => { G.q([a[0] - w, a[1], a[2] + .05], [a[0] + w, a[1], a[2] + .05], [b[0] + w * .6, b[1], b[2] + .05], [b[0] - w * .6, b[1], b[2] + .05], m); for (const s of [-1, 1]) { const A = [a[0] + s * w, a[1]], C = [b[0] + s * w * .6, b[1]], P = [[A[0], A[1], a[2] - .06], [A[0], A[1], a[2] + .05], [C[0], C[1], b[2] + .05], [C[0], C[1], b[2] - .06]]; G.q(...(s > 0 ? [P[1], P[0], P[3], P[2]] : P), m); } };
+  const peak = (G, q, T, p, b) => { const m = p.bay || p.wall, f = p.fin || p.metal, h = q.ph, x0 = q.x, x1 = q.x + q.w, a = x0 + q.s, e = x1 - q.s, xc = (x0 + x1) / 2, z = q.pj;
+    if (q.peak === 'fold') { const A = [xc, T + h, -.42], B = [[x0, 0], [a, z], [e, z], [x1, 0], [x1, -1.7], [x0, -1.7]].map(([x, d]) => [x, T, d]); for (let i = 0; i < 6; i++) tri(G, [B[i], B[(i + 1) % 6], A], m); const c = (a + e) / 2, S0 = G.sub((x, y, d) => [x, y, z + d]); for (const u of [a + .05, a + .18, c - .03, c + .03, e - .18, e - .05]) S0.box(u - .024, u + .024, T - .3, T + .02, 0, .15, f), stick(G, [u, T, z + .1], [xc + (u - xc) * .05, T + h - .1, A[2] + .06], .024, f); return; }
+    const hs = h * q.s / (q.w / 2), Y = T + h, zb = -3, S = G.sub((x, y, d) => [a + x, y, z + d]), L = e - a, ww = q.gw || .86, wy = T + .12, wh = q.gh || 1.5;
+    S.wall(L, T, [[0, T], [L, T], [L, T + hs], [L / 2, Y], [0, T + hs]], [{ x: (L - ww) / 2, y: wy, w: ww, h: wh, fy: T - 1, fh: 3, tr: [], div: [] }], m, .15, p.frame, {});
+    tri(G, [[x0, T, 0], [a, T, z], [a, T + hs, z]], m); tri(G, [[e, T, z], [x1, T, 0], [e, T + hs, z]], m);
+    G.K.fan([[x0, T, zb], [x0, T, 0], [a, T + hs, z], [xc, Y, z], [xc, Y, zb]], m.c, m.m, v => [v[2], (v[0] - x0) * 1.9]); G.K.fan([[x1, T, 0], [x1, T, zb], [xc, Y, zb], [xc, Y, z], [e, T + hs, z]], m.c, m.m, v => [v[2], (x1 - v[0]) * 1.9]); tri(G, [[x1, T, zb], [x0, T, zb], [xc, Y, zb]], m);
+    // a slim folded edge along the gable, and the ribs running up to it
+    for (const [u, y] of [[a, T + hs], [e, T + hs]]) { const P = [[u, y - .09, z + .07], [xc, Y - .13, z + .07], [xc, Y + .03, z + .07], [u, y + .03, z + .07]], R = u < xc ? P : [P[1], P[0], P[3], P[2]]; G.q(...R, f); const V = [[u, y + .03, z + .07], [xc, Y + .03, z + .07], [xc, Y + .03, z - .1], [u, y + .03, z - .1]]; G.q(...(u < xc ? V : [V[1], V[0], V[3], V[2]]), f); }
+    if (p.fin) for (const u of [L / 2 - .03, L / 2 + .03]) S.box(u - .024, u + .024, T - .3, wy - .04, 0, .15, f);
+    if (p.fin) for (const u of [.05, .18, L - .18, L - .05]) { const k = Math.min(u, L - u), y = T + hs + (Y - T - hs) * k / (L / 2) - .1; S.box(u - .024, u + .024, T - .3, y, 0, .15, f); } };
   // the way in: a deep reveal, a solid door with one tall pane, glass over it, a number, a lamp
   function entry(G, d, b, p) { const z = -(d.dep || .5), h = d.h || 2.62, dh = 2.13, x0 = d.x, x1 = d.x + d.w, F = { fy: b, fh: 2.9, rw: 2.4, id: d.id || 40 }; const lm = d.wood ? p.wood : p.trim;
     G.q([x0, b + .005, z], [x1, b + .005, z], [x1, b + .005, .02], [x0, b + .005, .02], p.stoop); G.win(x0, b + dh + .05, d.w, h - dh - .05, z, p.frame, F); G.box(x0, x1, b + dh, b + dh + .07, z - .02, z + .08, p.frame, 'x'); const lw = Math.min(1.0, d.w - .1), a = x0 + (d.w - lw) / 2; for (const [u, v] of [[x0, a], [a + lw, x1]]) if (v - u > .01) G.box(u, v, b, b + dh, z - .02, z + .07, p.frame);
@@ -69,11 +88,12 @@
     // the bays: a wide flat front, firm brick corners, one narrow window in each cheek
     for (const q of bays) { const pb = p.bay ? { ...p, wall: p.bay, trim: p.metal, mod: 1 } : p, B = G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), hi = q.hi || n, y0 = q.lo ? Y(q.lo) - .3 : 0, y1 = hi === n ? T_ : Y(hi) + .15; for (let k = 0; k < 3; k++) { const S = B.seg(k), O = []; if (S.len < .3) continue; for (let i = q.lo || 0; i < hi; i++) { if (k === 1) { const m = q.m || .26, g = .20; if (q.two !== 0) { const ww = (S.len - 2 * m - g) / 2; O.push(W(m, ww, i), W(m + ww + g, ww, i)); } else O.push({ ...W(m, S.len - 2 * m, i), div: p.mod ? [] : [.5] }); } else if (S.len > .78 && q.cheek !== 0) { const ww = Math.min(.62, S.len - .40); O.push(W((S.len - ww) / 2, ww, i)); } }
         wall(S, S.len, y0, y1, O, pb, { rev: .15 }); if (k === 1) for (let i = (q.lo || 0) + 1; i < hi; i++) ribs(S, .27, S.len - .27, Y(i) - .02, Y(i) + sy - .16, pb); }
-      if (p.fin) { const S = B.seg(1), m = q.m || .26, c = S.len / 2; for (const u of [.05, m - .08, c - .03, c + .03, S.len - m + .08, S.len - .05]) S.box(u - .024, u + .024, b, y1 - .24, 0, .15, p.fin); }
+      if (p.fin) { const S = B.seg(1), m = q.m || .26, c = S.len / 2; for (const u of [.05, m - .08, c - .03, c + .03, S.len - m + .08, S.len - .05]) S.box(u - .024, u + .024, b, y1 - (q.peak ? .28 : .24), 0, .15, p.fin); }
       G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y1 - .02, p.flat); if (y0 > 0) G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y0, p.trim); if (hi < n) B.ledge(0, B.len, y1 - .12, y1 + .03, -.2, .07, p.metal); }
     // base course and cornice follow the bays round
     { const cut = [0, ...o.doors.flatMap(q => [q.x - .17, q.x + q.w + .17]).map(x => sAt(run, x)), run.len]; for (let k = 0; k < cut.length; k += 2) if (cut[k + 1] - cut[k] > .03) { run.strip(cut[k], cut[k + 1], 0, b - .02, .03, p.base, 'x'); run.ledge(cut[k], cut[k + 1], b - .03, b + .06, 0, .055, p.trim); } }
-    cornice(run, T_, p, o.top === 'slim' ? 'slim' : o.top === 'mansard' ? 'slim' : 'full');
+    if (bays.some(q => q.peak)) { for (let k = 0; k < E.length; k += 2) if (E[k + 1] - E[k] > .05) cornice(G.run([[E[k], 0], [E[k + 1], 0]]), T_, p, 'full'); for (const q of bays) if (q.peak) peak(G, q, T_, p, b); else cornice(G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), T_, p, 'full'); }
+    else cornice(run, T_, p, o.top === 'slim' ? 'slim' : o.top === 'mansard' ? 'slim' : 'full');
     if (o.top !== 'mansard') for (const q of bays) if (q.cap) spire(G, q, T_ + .05, p);
     for (const x of o.pipes || []) { G.box(x - .04, x + .04, .1, T_ - .5, .02, .10, p.metal); G.box(x - .11, x + .11, T_ - .62, T_ - .36, .01, .16, p.metal); }
     for (const q of o.doors) { entry(G, q, b, p); steps(G, q.x - .16, q.w + .32, b, p, q); }

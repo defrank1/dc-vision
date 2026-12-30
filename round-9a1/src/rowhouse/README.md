@@ -8,7 +8,7 @@ Six homes in a building a passerby would take for a rowhouse, and one block of d
 | `draw.js` | The building: brick, bay, windows, door, steps, cornice, slate roof, and its colors |
 | `sites.js` | Version A (324 G St SE, 24.9 ft wide) and version B (415 and 417 1st St SE, 40.7 ft wide) |
 | `block.js` | The block: 5343, 5347, 5355 and 5359 32nd St NW become four rowhouses and two sixplexes |
-| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), version B in five colors and materials (`B1` to `B5`; `B5` is a provisional dark bronze), and version A in metal (`A1`) and terracotta (`A2`) |
+| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), version B in nine colors and materials (`B1` to `B9`; `B5` and `B6` use the shared dark bronze), version B with modern pointed roofs (`P1` folded, `P2` gable), and version A in metal (`A1`) and terracotta (`A2`) |
 
 New files only. No shared file was changed, and the review page does not load these by itself.
 
