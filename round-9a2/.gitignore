@@ -1,0 +1,3 @@
+# Made by tools/opendc (place.py, then bake.mjs). Kept out of this public repository until the Metro and sign record questions in NOTICE.md are settled.
+src/street/detail/
+__pycache__/
