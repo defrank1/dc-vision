@@ -27,11 +27,11 @@
     // the eave: rafters carried out past the posts, thin roof on top
     { const o = .75, y = H - .42; W.box(0, w, y - .02, H - .06, -.12, 0, p.wood); G.box(0, w, y, y + .2, -.2, -.05, p.frame, 'x'); const m = Math.round(w / (far ? 2 : .62)); for (let i = 0; i <= m; i++) { const x = .04 + (w - .08) * i / m; G.box(x - .035, x + .035, H - .24, H - .06, -D, o - .05, p.beam, 'z'); } G.box(-.05, w + .05, H - .06, H + .04, -D - .5, o, p.roof, 'x', 'u'); G.q([0, H - .06, -D], [w, H - .06, -D], [w, H - .06, o], [0, H - .06, o], p.beam, [0, 0, 0, w, 3, w, 3, 0]); G.q([0, H - .3, -D - .4], [w, H - .3, -D - .4], [w, H - .3, -d], [0, H - .3, -d], mat('#aeaba2', M.render)); }
     // the shared door: the ground floor of the middle porch, lined in timber
-    { const X = hw + gap, E = X + hw, T = W.sub((x, y, z) => [x, y + GY, z]), h = Y(1) - .22 - GY, a = cx - dw / 2, e = cx + dw / 2; V9.lobby(T, a, e, h, { ...p, wood: p.beam }, { d: .7, id: 252 }); for (const [u, v] of [[X, a], [e, E]]) { T.box(u, v, -.2, h, -.08, 0, p.wood); if (G.F) for (const s of [.6, 1.2]) T.box(u + s, u + s + .02, 0, h, 0, .03, p.beam); } if (root.Land) { const L = root.Land; L.bench(T, X + .25, a - .25, 0, .12, { m: p.hand }); L.paving(G, X + .1, E - .1, -D, .0, GY, p.stone); L.number(T, '1625', e + .35, 1.75, .03, .34, p.light); } for (const x of [cx - 1.4, cx + 1.4]) G.lamp(x, Y(1) - .2, -1.2, .09); G.box(e + .3, e + 1.6, GY + .7, GY + 1.35, -D, -D + .1, p.bronze, 'x'); c.ways.push([cx, 0, 2.2, 'home']); }
+    { const X = hw + gap, E = X + hw, T = W.sub((x, y, z) => [x, y + GY, z]), h = Y(1) - .22 - GY, a = cx - dw / 2, e = cx + dw / 2; V9.lobby(T, a, e, h, { ...p, wood: p.beam }, { d: .7, id: 252 }); for (const [u, v] of [[X, a], [e, E]]) { T.box(u, v, -.2, h, -.08, 0, p.wood); if (G.F) for (const s of [.6, 1.2]) T.box(u + s, u + s + .02, 0, h, 0, .03, p.beam); } if (root.Land) { const L = root.Land; L.bench(T, X + .25, a - .25, 0, .12, { m: p.hand }); L.paving(G, X + .1, E - .1, -D, .0, GY, p.stone); L.number(T, '1625', e + .35, 1.75, .03, .34, p.light); } for (const x of [cx - 1.4, cx + 1.4]) G.lamp(x, Y(1) - .2, -1.2, .09); c.ways.push([cx, 0, 2.2, 'home']); }
     // terraces for the ground homes, behind planting
     for (const [a, e, s] of [[0, hw, 0], [w - hw, w, 3]]) { G.q([a, GY, 0], [e, GY, 0], [e, GY, -D], [a, GY, -D], p.stone); G.box(a, e, .0, GY, -.1, 0, p.stone, 'x', 't'); }
     L9.bed(G, .1, cx - 1.35, .05, 4.6, .19, { h: 1.05 }); L9.bed(G, cx + 1.35, w - .1, .05, 4.6, .19, { h: 1.05, shift: 2 });
-    L9.rest(G, c, H, p, { from: D });
+    L9.rest(G, c, H, p, { from: D, rear: { back: p.wood, light: p.slab } });
     c.report = { homes: 31, planned: 31 };
   } });
 })(window);
