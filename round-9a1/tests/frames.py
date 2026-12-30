@@ -1,5 +1,5 @@
 """Round 9A.1 rendering rules, checked on the real page. Drawn in software: about rules, never about speed.
-python3 round-9a1/tests/frames.py [--design V01|V08] [--size WxH]
+python3 round-9a1/tests/frames.py [--design V01 to V05, V08] [--size WxH]
 1. Slow pictures never take away streets, trees, shadows, houses or fine detail, with the new records on.
 2. The two records are made once, kept while nothing changes, and released when no 9A.1 design is on view.
 3. Round 8 and Round 9A designs, and Lighter quality, never use them.
@@ -8,7 +8,7 @@ import argparse, base64, functools, http.server, pathlib, sys, threading, urllib
 import cv2, numpy as np
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parents[1]; REPO = HERE.parent; LAYERS = [HERE / 'src', REPO / 'round-9a' / 'preview']; fails = []
-a = argparse.ArgumentParser(); a.add_argument('--design', default='V01'); a.add_argument('--size', default='960x600'); o = a.parse_args(); W, H_ = map(int, o.size.split('x')); PLACE = {'V01': 'chevy-chase', 'V08': 'wisconsin-avenue'}[o.design]; OLD = o.design.replace('V', 'S')
+a = argparse.ArgumentParser(); a.add_argument('--design', default='V01'); a.add_argument('--size', default='960x600'); o = a.parse_args(); W, H_ = map(int, o.size.split('x')); PLACE = {'V01': 'chevy-chase', 'V02': 'chevy-chase', 'V03': 'chevy-chase', 'V04': 'capitol-hill', 'V05': 'capitol-hill', 'V06': 'dupont-circle', 'V07': 'dupont-circle', 'V08': 'wisconsin-avenue', 'V09': 'wisconsin-avenue', 'V10': 'wisconsin-avenue'}[o.design]; OLD = o.design.replace('V', 'S')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def translate_path(self, path):
