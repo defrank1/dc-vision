@@ -2,6 +2,7 @@
 (root => {
   const { Kit9, Mat9: M, Studies, V9, L9 } = root, { mat, shade } = Kit9;
   const pal = [
+    { n: 'Dark bronze, oak', swatch: [78, 66, 56], frame: mat('#574a40', M.render), bronze: mat('#3f3832', M.satin), brass: mat('#a08050', M.satin), wood: mat('#b8976f', M.board), beam: mat('#bf9e75', M.beam), slat: mat('#9c7d5c', M.beam), stone: mat('#aaa398', M.render), light: mat('#ddd3c0', M.render), back: mat('#c3a98e', 1), kick: mat('#4e433a', M.satin) },
     { n: 'Bottle green, oak', swatch: [38, 74, 60], frame: mat('#2f5747', M.render), bronze: mat('#3a463d', M.satin), brass: mat('#b08a4a', M.satin), wood: mat('#b0906c', M.board), beam: mat('#b8976f', M.beam), slat: mat('#97795a', M.beam), stone: mat('#a9a398', M.render), light: mat('#ddd3c0', M.render), back: mat('#c3a98e', 1), kick: mat('#2f5747', M.satin) },
     { n: 'Weathered steel, pale ash', swatch: [140, 78, 52], frame: mat('#8a4f37', M.render), bronze: mat('#4b372d', M.satin), brass: mat('#6d5040', M.satin), wood: mat('#d3b790', M.board), beam: mat('#d9c09a', M.beam), slat: mat('#c2a47b', M.beam), stone: mat('#aca498', M.render), light: mat('#e2d9c9', M.render), back: mat('#c9b196', 1), kick: mat('#7a4632', M.satin) }];
   Studies.add('V10', { name: '10 Metropolitan frame, revised', site: 'wisconsin-avenue', rev: 'S10', pal, look: { room: 1, linen: 1, shop: 1, lamp: 1 }, note: 'Planning figures: 69 homes and 13,012 sq ft of shops. These plans: about 65 homes and 7,500 sq ft. We assume the bank driveway closes.', draw(G, c) {
