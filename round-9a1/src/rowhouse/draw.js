@@ -1,0 +1,70 @@
+// Rowhouse-style buildings, design review only. One small set of builder's parts (standard brick, a few window sizes, real bays, plain cornices) put together
+// differently for each front, so a row varies the way a real street does. Local x runs along the front, y up, z out to the street, in meters.
+(root => {
+  const { Kit9, Mat9, Studies, RH } = root, { mat, shade } = Kit9, M = Mat9, BR = 1;
+  const pal = (brick, trim, metal, door, x = {}) => ({ wall: mat(brick, BR), trim: mat(trim, M.stone ?? M.render), metal: mat(metal, M.satin), frame: mat(x.frame || metal, M.satin), door: mat(door, M.satin), base: mat(x.base || trim, M.stone ?? M.render), wood: mat(x.wood || '#8a6242', M.beam), roof: mat(x.roof || '#50545a', 7), dorm: x.dorm ? mat(x.dorm, M.render) : mat(metal, M.satin), flat: mat('#8f9089', M.render), stoop: mat(x.stoop || '#a9a297', M.stone ?? M.render), swatch: [150, 90, 70] });
+  RH.PAL = {
+    ember: pal('#8c4a3a', '#b9ab97', '#33322f', '#22433a', { roof: '#474b4f', wood: '#7d5638' }),
+    russet: pal('#a2583f', '#cfc3ae', '#3a3936', '#1f3442', { base: '#b5a994', wood: '#8a6242' }),
+    umber: pal('#74503f', '#b3a48f', '#2f2e2c', '#7a3426', { roof: '#4d4a47' }),
+    wheat: pal('#b59674', '#d6cbb6', '#3d3b36', '#2c4438', { roof: '#55575a', dorm: '#d9d2c2' }),
+    ash: pal('#8b8078', '#c3bbae', '#2f3032', '#8a5a2c', { roof: '#45484c' }),
+    cherry: pal('#96503f', '#d3c7b3', '#38362f', '#2a3a4c', { roof: '#4c5158', dorm: '#d6cebf' }),
+    lime: { ...pal('#d8d1c3', '#c4bbaa', '#3a3a38', '#31493f', { roof: '#4a4e55' }), wall: mat('#d8d1c3', 11) }
+  };
+
+  // --- parts ---
+  // bricks on end over an opening, flush with the wall
+  const head = (Z, q, p, h = .215) => { const x0 = q.x - .075, x1 = q.x + q.w + .075, y = q.y + q.h, m = shade(p.wall, .90); Z.q([x0, y, .006], [x1, y, .006], [x1, y + h, .006], [x0, y + h, .006], m); if (!Z.F) return; const n = Math.round((x1 - x0) / .075), j = shade(p.wall, 1.28); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; Z.q([x - .0045, y, .010], [x + .0045, y, .010], [x + .0045, y + h, .010], [x - .0045, y + h, .010], { c: j.c, m: M.render }); } };
+  const sill = (Z, q, p) => Z.box(q.x - .06, q.x + q.w + .06, q.y - .075, q.y + .012, -.05, .06, p.trim, 'x');
+  // a brick wall with its windows: deep reveals, slim frames, brick heads, thin sills
+  const wall = (Z, L, y0, y1, O, p, o = {}) => { Z.wall(L, y0, y1, O, p.wall, o.rev || .19, p.frame, { line: shade(p.wall, .92), lipz: -.02 }); for (const q of O) if (q.k !== 'open' && !q.bare) { head(Z, q, p); sill(Z, q, p); } };
+  // a panel of upright brick ribs: the one place the brickwork plays
+  const ribs = (Z, x0, x1, y0, y1, p) => { if (!Z.F) return; const m = shade(p.wall, .97), n = Math.round((x1 - x0) / .115), s = (x1 - x0) / n; for (let i = 0; i < n; i++) Z.box(x0 + i * s, x0 + i * s + s * .5, y0, y1, 0, .032, m); };
+  // front line of the whole building, bays included
+  const outline = (w, bays) => { const P = [[0, 0]]; for (const b of bays) P.push([b.x, 0], [b.x + b.s, b.pj], [b.x + b.w - b.s, b.pj], [b.x + b.w, 0]); P.push([w, 0]); return P.filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > .02); };
+  const cornice = (R, y, p, k) => { const L = R.len; if (k === 'slim') { R.ledge(0, L, y - .30, y - .22, 0, .045, p.wall); R.ledge(0, L, y - .15, y - .07, 0, .07, p.wall); R.ledge(0, L, y - .07, y + .02, -.25, .13, p.metal); return; }
+    R.ledge(0, L, y - .62, y - .55, 0, .05, p.trim); R.ledge(0, L, y - .24, y - .15, 0, .13, p.metal); R.ledge(0, L, y - .15, y + .02, -.25, .24, p.metal); R.ledge(0, L, y + .02, y + .05, -.27, .27, p.metal); if (R.F) { const n = Math.round(L / .34); for (let i = 0; i < n; i++) { const a = L * (i + .3) / n, b = L * (i + .7) / n; if (R.L.some(s => s > a - .02 && s < b + .02)) continue; R.box(a, b, y - .46, y - .24, 0, .085, p.wall); } } };
+  const steps = (G, x, w, b, p, o = {}) => { const dl = o.land || .95; G.box(x, x + w, 0, b, 0, dl, p.stoop, 'x'); const n = Math.max(1, Math.round(b / .17)), r = b / n; for (let i = 1; i < n; i++) G.box(x, x + w, 0, b - i * r, dl + (i - 1) * .29, dl + i * .29, p.stoop, 'x'); const z1 = dl + (n - 1) * .29; if (o.rail !== 0) for (const X of [x + .05, x + w - .05]) { G.rail([X, .06], [X, dl], b, p.metal, .92, { nopost: 1 }); if (n > 1) { const k = (b - r) / Math.max(.29, z1 - dl); G.sub((u, y, z) => [X + z, y - k * u, dl + u]).rail([0, 0], [z1 - dl + .02, 0], b, p.metal, .92, {}); } G.box(X - .02, X + .02, r * .0, r + .95, z1 - .02, z1 + .02, p.metal); } return z1; };
+  // the way in: a deep reveal, a solid door with one tall pane, glass over it, a number, a lamp
+  function entry(G, d, b, p) { const z = -(d.dep || .5), h = d.h || 2.62, dh = 2.13, x0 = d.x, x1 = d.x + d.w, F = { fy: b, fh: 2.9, rw: 2.4, id: d.id || 40 }; const lm = d.wood ? p.wood : p.trim;
+    G.q([x0, b + .005, z], [x1, b + .005, z], [x1, b + .005, .02], [x0, b + .005, .02], p.stoop); G.win(x0, b + dh + .05, d.w, h - dh - .05, z, p.frame, F); G.box(x0, x1, b + dh, b + dh + .07, z - .02, z + .08, p.frame, 'x'); const lw = Math.min(1.0, d.w - .1), a = x0 + (d.w - lw) / 2; for (const [u, v] of [[x0, a], [a + lw, x1]]) if (v - u > .01) G.box(u, v, b, b + dh, z - .02, z + .07, p.frame);
+    G.box(a, a + lw, b + .01, b + dh, z - .01, z + .045, p.door); if (G.F) { G.win(a + lw * .5 - .17, b + .95, .34, .98, z + .032, p.door, { ...F, t: .025, p: .03 }); G.box(a + .14, a + lw - .14, b + .22, b + .72, z + .045, z + .056, shade(p.door, 1.12)); G.box(a + lw - .11, a + lw - .08, b + .92, b + 1.22, z + .06, z + .10, mat('#b99a62', M.satin)); }
+    if (d.surround !== 0) { const t = .16; for (const [u, v] of [[x0 - t, x0], [x1, x1 + t]]) G.box(u, v, b, b + h, -.02, .055, lm); G.box(x0 - t, x1 + t, b + h, b + h + .24, -.02, .075, lm, 'x'); if (d.hood) { G.box(x0 - .26, x1 + .26, b + h + .24, b + h + .31, -.02, .62, p.metal, 'x'); G.lamp((x0 + x1) / 2, b + h + .235, .3, .05); } }
+    if (G.F) { G.box(x1 + .27, x1 + .37, b + 1.72, b + 2.0, 0, .10, p.metal); G.lamp(x1 + .32, b + 1.72, .05, .035); root.V9.text(G, String(d.no || ''), (x0 + x1) / 2 - root.V9.textWidth(String(d.no || ''), .13) / 2, b + h + .055, .076, .13, p.metal); }
+    if (d.bells && G.F) { G.box(x0 - .115, x0 - .035, b + 1.22, b + 1.50, .05, .075, p.metal); } }
+
+  // --- a whole front ---
+  // o: b floor level, f floor height, up brick floors, top 'cornice' | 'slim' | 'mansard', bays [{x,w,s,pj,lo,hi,two}], cols [{x,w,skip}] windows between, doors
+  function build(G, c, o) {
+    const p = RH.PAL[o.pal], { w, d } = c, b = o.b, f = o.f, n = o.up, Y = i => b + i * f, T_ = Y(n) + (o.top === 'mansard' ? .30 : .52), bays = o.bays || [], wh = o.wh || 1.95, sy = o.sy || .62, tr = o.tr || [.5], run = G.run(outline(w, bays)), W = (x, ww, i, h) => ({ x, y: Y(i) + sy, w: ww, h: Math.min(h || wh, f - sy - .30), fy: Y(i), fh: f - .3, tr }); c.door = o.doors[0].x + o.doors[0].w / 2; c.reach = 1.3; if (bays.length) c.out.bay = [bays[0].x, bays[bays.length - 1].x + bays[bays.length - 1].w, bays[0].pj];
+    // flat parts of the front, between the bays
+    const E = [0]; for (const q of bays) E.push(q.x, q.x + q.w); E.push(w); for (let k = 0; k < E.length; k += 2) { const a = E[k], e = E[k + 1]; if (e - a < .02) continue; const O = []; for (const q of o.doors) if (q.x > a - .01 && q.x < e) O.push({ x: q.x - a, y: b, w: q.w, h: q.h || 2.62, k: 'open', rev: q.dep || .5, line: q.wood ? p.wood : shade(p.wall, .92), sill: 0 });
+      for (const q of o.cols || []) if (q.x > a - .01 && q.x < e) for (let i = 0; i < n; i++) if (!(q.skip || []).includes(i)) O.push({ ...W(q.x - a, q.w, i), div: q.div || [] }); wall(G.sub((x, y, z) => [a + x, y, z]), e - a, 0, T_, O, p); if (o.ribs !== 0) for (const q of o.doors) if (q.x > a - .01 && q.x < e && n > 1 && o.over) ribs(G, q.x + .02, q.x + q.w - .02, Y(1) + .1, Y(1) + sy - .1, p); }
+    // the bays: a wide flat front, firm brick corners, one narrow window in each cheek
+    for (const q of bays) { const B = G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), hi = q.hi || n, y0 = q.lo ? Y(q.lo) - .3 : 0, y1 = hi === n ? T_ : Y(hi) + .15; for (let k = 0; k < 3; k++) { const S = B.seg(k), O = []; if (S.len < .3) continue; for (let i = q.lo || 0; i < hi; i++) { if (k === 1) { const m = q.m || .26, g = .20; if (q.two !== 0) { const ww = (S.len - 2 * m - g) / 2; O.push(W(m, ww, i), W(m + ww + g, ww, i)); } else O.push({ ...W(m, S.len - 2 * m, i), div: [.5] }); } else if (S.len > .78 && q.cheek !== 0) { const ww = Math.min(.62, S.len - .40); O.push(W((S.len - ww) / 2, ww, i)); } }
+        wall(S, S.len, y0, y1, O, p, { rev: .15 }); if (k === 1) for (let i = (q.lo || 0) + 1; i < hi; i++) ribs(S, .27, S.len - .27, Y(i) - .02, Y(i) + sy - .16, p); }
+      G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y1 - .02, p.flat); if (y0 > 0) G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y0, p.trim); if (hi < n) B.ledge(0, B.len, y1 - .12, y1 + .03, -.2, .07, p.metal); }
+    // base course and cornice follow the bays round
+    { const cut = [0, ...o.doors.flatMap(q => [q.x - .17, q.x + q.w + .17]).map(x => sAt(run, x)), run.len]; for (let k = 0; k < cut.length; k += 2) if (cut[k + 1] - cut[k] > .03) { run.strip(cut[k], cut[k + 1], 0, b - .02, .03, p.base, 'x'); run.ledge(cut[k], cut[k + 1], b - .03, b + .06, 0, .055, p.trim); } }
+    cornice(run, T_, p, o.top === 'slim' ? 'slim' : o.top === 'mansard' ? 'slim' : 'full');
+    for (const x of o.pipes || []) { G.box(x - .04, x + .04, .1, T_ - .5, .02, .10, p.metal); G.box(x - .11, x + .11, T_ - .62, T_ - .36, .01, .16, p.metal); }
+    for (const q of o.doors) { entry(G, q, b, p); steps(G, q.x - .16, q.w + .32, b, p, q); }
+    // top
+    let H = T_; if (o.top === 'mansard') { const y0 = T_ - .04, y1 = Y(n + 1) + .12, z0 = -.32, z1 = -1.02, R = z => p.roof, L = Math.hypot(y1 - y0, z1 - z0); H = y1; G.q([0, y0, z0], [w, y0, z0], [w, y1, z1], [0, y1, z1], p.roof, [0, 0, w, 0, w, L, 0, L]); G.q([0, y0, 0], [w, y0, 0], [w, y0, z0], [0, y0, z0], p.metal); G.box(0, w, y1 - .05, y1 + .10, z1 - .12, z1 + .08, p.metal, 'x');
+      for (const [x, ww] of o.dorm) { const yb = Y(n) + .72, h = o.dh || 1.62, zf = z0 + .02, t = .09, yt = yb + h; for (const X of [x - t, x + ww]) { G.box(X, X + t, yb - .1, yt + .04, z1 - .1, zf - .07, p.roof); G.box(X, X + t, yb - .1, yt + .04, zf - .07, zf, p.dorm); } G.box(x - t - .06, x + ww + t + .06, yt + .02, yt + .13, z1 - .1, zf + .10, p.dorm, 'x'); G.box(x - t - .02, x + ww + t + .02, yb - .12, yb, z0 - .3, zf + .05, p.dorm, 'x'); G.win(x, yb, ww, h, zf - .09, p.frame, { fy: Y(n), fh: 2.5, tr: tr, div: ww > 1.2 ? [.5] : [] }); }
+      for (const x of [0, w - .22]) { const prof = [[.03, 0], [.03, y0 + .15], [z0 + .12, y0 + .15], [z1 + .12, y1 + .22], [-d, y1 + .22], [-d, 0]]; for (const X of [x, x + .22]) G.K.fan(prof.map(([z, y]) => [X, y, z]), p.wall.c, p.wall.m, s => [s[2], s[1]]); const top = prof.slice(1, 5); for (let i = 0; i < 3; i++) G.q([x - .02, top[i][1] + .01, top[i][0]], [x + .24, top[i][1] + .01, top[i][0]], [x + .24, top[i + 1][1] + .01, top[i + 1][0]], [x - .02, top[i + 1][1] + .01, top[i + 1][0]], p.metal); G.q([x, y0 - .1, .03], [x + .22, y0 - .1, .03], [x + .22, y0 + .15, .03], [x, y0 + .15, .03], p.wall); }
+      G.lid([[0, z1], [w, z1], [w, -d], [0, -d]], y1 - .05, p.flat); }
+    else { G.lid([[0, 0], [w, 0], [w, -d], [0, -d]], T_ - .35, p.flat); for (const x of [0, w - .22]) { G.box(x, x + .22, T_ - .36, T_ + .02, -d, -.05, p.wall); G.box(x - .01, x + .23, T_ + .02, T_ + .05, -d, -.2, p.metal, 'z'); } }
+    // side walls: plain against a neighbor, a few small windows where the side is open
+    for (const s of [0, 1]) { const open = s ? c.gr : c.gl, Z = G.sub(s ? (x, y, z) => [w + z, y, -x] : (x, y, z) => [-z, y, -d + x]), nn = o.top === 'mansard' ? n + 1 : n, O = []; if (open) for (let i = 0; i < nn; i++) for (const u of o.side || [2.6, 6.2, 11.2, 14.2]) if (u + 1 < d) O.push({ x: s ? u : d - u - .8, y: Y(i) + .95, w: .8, h: 1.45, fy: Y(i), fh: f - .3, tr }); const y1 = o.top === 'mansard' ? T_ : T_ - .02; wall(Z, d, 0, y1, [], p); if (open) for (const q of O) { Z.win(q.x, q.y, q.w, q.h, .012, p.frame, q); sill(Z, q, p); } if (open) { Z.strip; Z.box(0, d, 0, b, -.01, .03, p.base, 'x'); } }
+    // garden side
+    { const Z = G.sub((x, y, z) => [w - x, y, -d - z]), nn = o.top === 'mansard' ? n + 1 : n, O = [], k = Math.max(2, Math.round(w / 2.4)), top = o.top === 'mansard' ? H + .1 : T_; for (let i = 0; i < nn; i++) for (let j = 0; j < k; j++) { const x = .4 + (w - .8) * (j + .5) / k - .6; O.push({ x, y: Y(i) + (j ? .62 : .05), w: 1.2, h: j ? 1.85 : 2.3, fy: Y(i), fh: f - .3, tr: j ? tr : [] }); } wall(Z, w, 0, top, O, p); }
+    G.box(w * .35, w * .35 + .95, H - .3, H + .55, -d * .55, -d * .55 + .95, p.flat); G.box(w * .35 + 1.4, w * .35 + 2.1, H - .3, H + .45, -d * .55, -d * .55 + .8, p.flat);
+    return { b, f, Y, T: T_, H };
+  }
+  // distance along the front line at which it reaches x on a flat part
+  const sAt = (R, x) => { for (let i = 0; i < R.pts.length - 1; i++) { const a = R.pts[i], b = R.pts[i + 1]; if (Math.abs(a[1]) < .001 && Math.abs(b[1]) < .001 && x >= a[0] - .5 && x <= b[0] + .001) return R.L[i] + Math.max(0, x - a[0]); } return R.len; };
+  RH.build = build;
+  Studies.add('RH', { name: 'Rowhouse sixplex', site: 'rowhouse', pal: [{ n: 'Study', swatch: [150, 90, 70] }], look: { room: 1, linen: .75, lamp: .9 }, draw(G, c) { const s = RH.now; build(G, { ...c, gl: s.gl, gr: s.gr, out: c.out, get door() { return c.door; }, set door(v) { c.door = v; }, get reach() { return c.reach; }, set reach(v) { c.reach = v; } }, s.o); } });
+})(window);
