@@ -23,8 +23,9 @@
       ['1. Warm larch, gray roof, red door', 0, '#8d8f8c', '#a8482c', '#e0b23c'],
       ['2. Warm larch, brick-red roof, green door', 1, '#8a4a28', '#34513f', '#e6dcc4'],
       ['3. Warm larch, dark roof, blue door', 2, '#45423d', '#2f5470', '#b8623f'],
-      ['4. Pale brick below, warm larch above', 3, '#83826f', '#c08a2e', '#5f7a69', 1]
-    ].map(([n, lay, roof, door, awn, two]) => ({ n, lay, awn, two, swatch: [207, 180, 140], wall: mat('#c2aa8d', M.board), side: mat('#c2aa8d', M.beam), batten: mat('#ccb598', M.beam), wall2: two ? mat('#cbbda6', 1) : null, lining: mat('#b88c60', M.beam), wood: mat('#b88c60', M.board), frame: mat('#6f4a2e', M.beam), metal: mat('#4a433b', M.satin), roof: mat(roof, M.seam), stone: mat('#b7b1a5', M.render), light: mat('#efe8da', M.render), deck: mat('#a99577', M.beam), door: mat(door, M.satin) }))], draw(G, c) {
+      ['4. Pale brick below, warm larch above', 3, '#83826f', '#c08a2e', '#5f7a69', 1],
+      ['5. Warm larch, dark bronze metal', 0, '#574a40', '#3f3832', '#a08050', 0, 1]   // an option: the shared dark bronze, on the metal parts only
+    ].map(([n, lay, roof, door, awn, two, bz]) => ({ n, lay, awn, two, swatch: [207, 180, 140], wall: mat('#c2aa8d', M.board), side: mat('#c2aa8d', M.beam), batten: mat('#ccb598', M.beam), wall2: two ? mat('#cbbda6', 1) : null, lining: mat('#b88c60', M.beam), wood: mat('#b88c60', M.board), frame: bz ? mat('#3f3832', M.satin) : mat('#6f4a2e', M.beam), metal: mat(bz ? '#3f3832' : '#4a433b', M.satin), roof: mat(roof, M.seam), stone: mat('#b7b1a5', M.render), light: mat('#efe8da', M.render), deck: mat('#a99577', M.beam), door: mat(door, M.satin) }))], draw(G, c) {
     const { d, H, p } = c, { x0, x1 } = base(c), b = .2, f = 3.0, Y = i => b + i * f, zf = -.85, T = d + zf, P = T / 2, eave = 6.85, ridge = H - .06, k = (ridge - eave) / (P / 2), h = u => eave + k * (P / 2 - Math.abs(((u % P) + P) % P - P / 2)), F = G.sub((x, y, z) => [x0 + x, y, z + zf]);
     // LAY: por = porches cut into the front [x, width, lowest floor, highest floor]; dx = entrance; win = windows [x, floor]; dor = roof terrace from, to
     const L9 = [
