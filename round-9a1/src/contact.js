@@ -1,7 +1,7 @@
 // Round 7D contact shading. The finished picture and its depth are kept for a moment, and corners where surfaces meet are darkened a little:
 // under sills and cornices, behind porch posts, where steps, fences and trunks meet the ground. Works on everything in view, old or new.
 (root => {
-  const T = root.THREE; let rt = null, a = null, b = null, quad, qs, qc, mA, mB, mC, bad = false, W = 0, H = 0;
+  const T = root.THREE; let rt = null, a = null, b = null, c = null, quad, qs, qc, mA, mB, mC, mD, bad = false, using = false, W = 0, H = 0;
   const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', M = (f, u) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'precision highp float;varying vec2 v;' + f, uniforms: u, depthTest: false, depthWrite: false });
   function make(ren) {
     qs = new T.Scene(); qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad = new T.Mesh(new T.PlaneGeometry(2, 2), null); quad.frustumCulled = false; qs.add(quad);
@@ -23,29 +23,39 @@
         // skylight is what a corner loses; full sun mostly still arrives
         ao=mix(ao,1.,.45*smoothstep(.45,.9,l)); vec3 k=mix(vec3(ao),vec3(1.)-(1.-ao)*vec3(1.,.97,.90),.7);
         gl_FragColor=vec4(q.rgb*k,1.); }`, { ...D, c: { value: null }, t: { value: null }, amt: { value: 1 }, far_: { value: 100 }, h: { value: new T.Vector2() } });
+    mD = M('uniform sampler2D c;void main(){gl_FragColor=vec4(texture2D(c,v).rgb,1.);}', { c: { value: null } });
   }
+  // While the map moves, app.js asks for a smaller picture (Contact.small). It is drawn and shaded at that size, then stretched over the canvas by one cheap copy.
+  // The canvas itself never changes size, because changing it makes the browser wait: on an M1 that was a freeze of a third of a second at the start of every move.
+  const little = ren => { const q = C.small, c = ren.domElement; return q && c.width === q.of[0] && c.height === q.of[1] ? q : null; };   // a saved picture sets its own canvas size, and is never drawn small
+  function goal(ren, v) { const q = little(ren); return q ? v.set(q.w, q.h) : ren.getDrawingBufferSize(v); }
   // The set for full size is kept while moving (otherwise the one used just before), so going from full size to the moving size and back does not build targets each time.
   let spare = null;
   function size(ren) {
-    const s = ren.getDrawingBufferSize(new T.Vector2()); if (rt && s.x === W && s.y === H) return; const cur = rt && { rt, a, b, W, H }, hit = spare && spare.W === s.x && spare.H === s.y ? spare : null; let keep = cur; if (spare && !hit) { const F = root.rezone && root.rezone.full, full = q => F && q.W === F[0] && q.H === F[1]; if (cur && full(spare) && !full(cur)) { keep = spare; toss(cur); } else toss(spare); } spare = keep; if (hit) { ({ rt, a, b, W, H } = hit); return; } rt = null; W = s.x; H = s.y;
+    const s = goal(ren, new T.Vector2()); if (rt && s.x === W && s.y === H) return; const cur = rt && { rt, a, b, c, W, H }, hit = spare && spare.W === s.x && spare.H === s.y ? spare : null; let keep = cur; if (spare && !hit) { const F = root.rezone && root.rezone.full, full = q => F && q.W === F[0] && q.H === F[1]; if (cur && full(spare) && !full(cur)) { keep = spare; toss(cur); } else toss(spare); } spare = keep; if (hit) { ({ rt, a, b, c, W, H } = hit); return; } rt = c = null; W = s.x; H = s.y;
     const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, generateMipmaps: false, stencilBuffer: false };
     rt = new T.WebGLMultisampleRenderTarget(W, H, o); rt.samples = Math.min(4, ren.capabilities.maxSamples || 4); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
     const h = { ...o, depthBuffer: false }; a = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h); b = new T.WebGLRenderTarget(W + 1 >> 1, H + 1 >> 1, h);
   }
-  const toss = q => { q.rt.depthTexture.dispose(); q.rt.dispose(); q.a.dispose(); q.b.dispose(); };
-  function free() { if (spare) { toss(spare); spare = null; } if (!rt) return; toss({ rt, a, b }); rt = null; W = H = 0; }
+  const toss = q => { q.rt.depthTexture.dispose(); q.rt.dispose(); q.a.dispose(); q.b.dispose(); if (q.c) q.c.dispose(); };
+  function free() { if (spare) { toss(spare); spare = null; } if (!rt) return; toss({ rt, a, b, c }); rt = c = null; W = H = 0; }
+  // At rest without shading: let the full-size set go, keep the small one so that the next move does not build it again.
+  function trim() { const F = root.rezone && root.rezone.full, full = q => !F || q.W === F[0] && q.H === F[1]; if (spare && full(spare)) { toss(spare); spare = null; } if (rt && full({ W, H })) { toss({ rt, a, b, c }); rt = c = null; W = H = 0; if (spare) { ({ rt, a, b, c, W, H } = spare); spare = null; } } }
   const C = {
-    on: true, set(v) { C.on = v; if (!v) free(); if (root.rezone) root.rezone.redraw(); }, get active() { return !!rt; }, get pixels() { return rt ? W * H + (spare ? spare.W * spare.H : 0) : 0; }, amount: .9,
+    on: true, set(v) { C.on = v; if (!v) free(); if (root.rezone) root.rezone.redraw(); }, get active() { return using && !!rt; }, small: null, goal, scales: ren => !bad && ren.capabilities.isWebGL2 && !!T.WebGLMultisampleRenderTarget, get pixels() { return rt ? W * H + (spare ? spare.W * spare.H : 0) : 0; }, amount: .9,
     // Draws the scene to the screen. Falls back to a plain draw whenever the effect is off, unsupported or out of range.
     render(ren, scene, cam, V) {
       const d = V.st ? Math.max(20, (V.st.eye || 1.75) * 1.4) : V.d, use = C.on && !bad && ren.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget && d < 900 && !root.Look.light() && root.Look.state.on.shade;
-      if (!use) { if (rt) free(); ren.render(scene, cam); return; }
+      const tiny = !bad && C.scales(ren) ? little(ren) : null; using = !!use;
+      if (!use && !tiny) { if (rt) root.Look.light() ? free() : trim(); ren.render(scene, cam); return; }
       if (!qs) make(ren); size(ren);
       ren.setRenderTarget(rt); ren.render(scene, cam); const auto = ren.info.autoReset; ren.info.autoReset = false;
       const near = !!V.st && d < 40, u = mA.uniforms, t = Math.tan(cam.fov * Math.PI / 360); u.zt.value = rt.depthTexture; u.nf.value.set(cam.near, cam.far); u.pr.value.set(t * cam.aspect, t); u.px.value.set(1 / W, 1 / H); u.rad.value.set(near ? .035 : .03, near ? .55 : .9, near ? 170 : d * 4 + 60);
-      const pass = (m, to) => { quad.material = m; ren.setRenderTarget(to); ren.render(qs, qc); };
+      const pass = (m, to) => { quad.material = m; ren.setRenderTarget(to); ren.render(qs, qc); }, show = t => { mD.uniforms.c.value = t; pass(mD, null); };
+      if (!use) show(rt.texture); else {
       pass(mA, a); const st = mB.uniforms.st.value; mB.uniforms.t.value = a.texture; st.set(2 / W, 0); pass(mB, b); mB.uniforms.t.value = b.texture; st.set(0, 2 / H); pass(mB, a);
-      const q = mC.uniforms; q.c.value = rt.texture; q.t.value = a.texture; q.amt.value = C.amount; q.far_.value = u.rad.value.z; q.h.value.set(2 / W, 2 / H); pass(mC, null); ren.info.autoReset = auto;
+      const q = mC.uniforms; q.c.value = rt.texture; q.t.value = a.texture; q.amt.value = C.amount; q.far_.value = u.rad.value.z; q.h.value.set(2 / W, 2 / H); if (tiny && !c) c = new T.WebGLRenderTarget(W, H, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, generateMipmaps: false, stencilBuffer: false, depthBuffer: false }); pass(mC, tiny ? c : null); if (tiny) show(c.texture); }
+      ren.info.autoReset = auto;
       if (C.checked !== true) { C.checked = true; const e = ren.getContext().getError(); if (e) { bad = true; console.warn('Contact shading is off on this device, code ' + e); free(); ren.render(scene, cam); } }
     }
   };
