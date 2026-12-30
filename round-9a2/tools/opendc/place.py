@@ -1,14 +1,10 @@
 """Step 1 of the Open DC conversion. Reads the placement files of a downloaded Open DC copy and writes one plain file for our map.
-python3 -I place.py OPENDC_DIR OUT_DIR       (needs numpy, shapely, pillow; queries DDOT's bicycle lane layer once)
+python3 -I place.py OPENDC_DIR OUT_DIR       (needs numpy and pillow)
 Theirs: x = E - 396943, z = 135739 - N, real heights. Ours: x = E - 399000, z = 138000 - N, flat ground. Nothing is moved sideways; only the height of the ground is taken out."""
 import sys; sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
-import json,gzip,struct,math,collections,urllib.request,urllib.parse,numpy as np
+import json,gzip,struct,math,collections,numpy as np
 from pathlib import Path
-from shapely.geometry import LineString,Point,box
-from shapely.ops import unary_union
-from shapely import contains_xy
-from PIL import Image,ImageDraw
-from seventeenth import AREA,trace
+from seventeenth import AREA,trace; from dupont_lanes import all_; from sheet import save
 SRC,OUT=Path(sys.argv[1]),Path(sys.argv[2]); OUT.mkdir(parents=True,exist_ok=True); D=SRC/'public/data'
 TI,TJ=range(-4,0),range(-11,-8)                         # whole Open DC tiles: Dupont Circle to 16th Street, about M to S Street
 DX,DZ=396943-399000,138000-135739                       # add to theirs to get ours
@@ -45,36 +41,10 @@ for i in TI:
             if key.split('~')[0]=='metro': continue     # carries Metro's mark
             x,y,z=b['p'][k]/64; x+=gx; z+=gz; S.append([keys.setdefault(key,len(keys)),round(x+DX,3),round(y-terr(x,z),3),round(z+DZ,3),round(b['r'][k,0]/65536*2*math.pi,4)])
 print('sign plates',len(S),'faces',len(keys),'posts',len(Q))
-# --- what stands in the bike lane buffers
-m,b=load(D/'bikeway.bin'); B=[]
-for (x,y,z,r),t in zip(b['p'],b['t'][:,0]):
-    e,n=x+396943-396000,135739-z-138000
-    if AREA[0]<e<AREA[2] and AREA[1]<n<AREA[3]: continue  # 17th Street is traced from the photo instead
-    if TI[0]*256<=x<(TI[-1]+1)*256 and TJ[0]*256<=z<(TJ[-1]+1)*256: B.append([int(t),round(float(x)+DX,3),.055,round(float(z)+DZ,3),round(float(r),4)])
-TR,PO=trace(); B+=[[0,round(e-3000,3),.055,round(-n,3),0.] for e,n in PO]
-print('bike lane barriers',len(B),collections.Counter(q[0] for q in B))
-# --- streets with bike lanes: there Open DC's paint, measured on the District's 2025 aerial photo, stands in for ours. Everywhere else ours stays.
-q=dict(where='1=1',geometry=f'{E0},{N0},{E1},{N1}',geometryType='esriGeometryEnvelope',inSR=26985,outSR=26985,outFields='*',returnGeometry='true',f='json')
-R=json.loads(urllib.request.urlopen('https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Bikes_Trails_WebMercator/MapServer/2/query?'+urllib.parse.urlencode(q)).read()); L=[]
-for f in R['features']:
-    a={k.upper():v for k,v in f['attributes'].items()}; L+=[(a.get('ROUTENAME') or '?',LineString(p)) for p in f['geometry']['paths']]
-print('streets with bike lanes',sorted({n for n,_ in L}))
-W=2.; im=Image.new('L',(int((E1-E0)*W),int((N1-N0)*W))); d=ImageDraw.Draw(im); by=collections.defaultdict(list); [by[n].append(g) for n,g in L]
-Z=unary_union([g.buffer(9.5,cap_style=2) for _,g in L]); J=[]
-subs=json.loads(urllib.request.urlopen('https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Streets_Centerline/MapServer?f=json').read()) if 0 else None
-ends=collections.Counter(); 
-for _,g in L:
-    for p in(g.coords[0],g.coords[-1]): ends[(round(p[0]),round(p[1]))]+=1
-Z=unary_union([Z,box(AREA[0]+396000,AREA[1]+138000,AREA[2]+396000,AREA[3]+138000)]+[Point(p).buffer(19) for p in ends]).intersection(box(E0,N0,E1,N1))
-for g in getattr(Z,'geoms',[Z]):
-    f=lambda r:[((x-E0)*W,(N1-y)*W) for x,y in r.coords]; d.polygon(f(g.exterior),fill=255); [d.polygon(f(r),fill=0) for r in g.interiors]
-im.convert('1').save(OUT/'bikes.png',optimize=True)
-KIND={(205,204,197):0,(196,142,38):1,(70,150,74):2}; V=[]; K=[]
-for i in TI:
-    for j in TJ:
-        m,b=load(D/f'ground/{i}_{j}.bin'); p=b['mpos'].astype(float); x=p[:,0]*m['q']+m['x']; z=p[:,2]*m['q']+m['z']; ix=b['midx'][:,0].reshape(-1,3); c=b['mcol'][ix[:,0],:3]; kd=np.array([KIND.get(tuple(int(v) for v in q),-1) for q in c])
-        e,n=x[ix].mean(1)+396943,135739-z[ix].mean(1); ok=(kd>=0)&contains_xy(Z,e,n)&~((e>AREA[0]+396000)&(e<AREA[2]+396000)&(n>AREA[1]+138000)&(n<AREA[3]+138000)); V.append(np.stack([x[ix[ok]]+DX,z[ix[ok]]+DZ],-1).reshape(-1,2)); K.append(np.repeat(kd[ok],3))
-V.append(np.array([[e-3000,-n] for t,_ in TR for e,n in t])); K.append(np.array([k for _,k in TR for _ in range(3)])); print('17th Street traced',len(TR),'triangles',len(PO),'posts')
-V=np.concatenate(V).astype('f4'); K=np.concatenate(K).astype('u1'); print('paint triangles',len(K)//3,'green',int((K==2).sum()//3),'yellow',int((K==1).sum()//3))
-(OUT/'paint.bin').write_bytes(V.tobytes()+K.tobytes())
-json.dump(dict(box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=S,posts=Q,bars=B,keys=list(keys),paint=len(K)),open(OUT/'place.json','w'),separators=(',',':'))
+# --- bike lanes. Open DC's paint is not used: beside the District's 2025 aerial photo it was less exact than our own markings, and it had R Street's lane on the wrong side.
+# 17th Street is our tracing; elsewhere our own markings stay and only missing lines are added.
+TR,PO=trace(); SH=all_(); a=AREA; B=[[0,round(e-3000,3),.055,round(-n,3),0.] for e,n in PO]+[[0,round(e-399000,3),.055,round(138000-n,3),0.] for s in SH for e,n in s.P]
+n=save(OUT,(E0,N0,E1,N1),SH,[(tuple((e+396000,q+138000) for e,q in t),k) for t,k in TR],[[(x+396000,y+138000) for x,y in((a[0],a[1]),(a[2],a[1]),(a[2],a[3]),(a[0],a[3]))]]); print('posts between the lanes',len(B))
+# --- outdoor dining shelters in the 17th Street curb strip. The map has them as buildings, so it drew brick boxes. Outline from the map, roof color from the photo, the rest a plain guess.
+ROOF=[(0,668.35,277.5,2.9,11.6,'#e4e4e0'),(10,668.35,196.3,3.2,10.4,'#e4e4e0'),(2725,667.45,42.35,2.4,14.5,'#a9aeb0')]
+json.dump(dict(id='dupont',box=[E0-399000,138000-N1,E1-399000,138000-N0],props=P,signs=S,posts=Q,bars=B,keys=list(keys),paint=n,sheds=[[round(e-3000,2),.055,round(-n_,2),0.,w,l,c] for _,e,n_,w,l,c in ROOF],hide=[['264_92',r[0]] for r in ROOF]),open(OUT/'place.json','w'),separators=(',',':'))

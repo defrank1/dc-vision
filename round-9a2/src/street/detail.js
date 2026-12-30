@@ -1,24 +1,28 @@
-// Round 9A.2 pilot: street furniture, signs, bike lanes and a cleaner road around Dupont Circle and 17th Street.
-// Models, sign faces and placement come from Open DC by Greg Miller and contributors (MIT code, ODbL data). See round-9a2/NOTICE.md.
+// Round 9A.2 pilot: street furniture, signs, bike lanes and a cleaner road in two places: Dupont Circle with 17th Street, and Wisconsin Avenue at Albemarle Street.
+// Models and sign faces, and the placement at Dupont, come from Open DC by Greg Miller and contributors (MIT code, ODbL data). See round-9a2/NOTICE.md.
 // The layer owns everything it draws and edits no other file. While it is on, it adds a few lines to two materials that are already there (ground and
 // markings), each behind the switch dtOn. Off, or if anything fails to load, the map draws exactly as it did.
 //   near    everything within reach of the camera, joined into one mesh and refilled as the camera moves
 //   far     the simplest shape of lamps and signals, one fixed mesh; only its index list changes
 //   plates  every sign face, two triangles each; same
-//   paint   the markings of streets with bike lanes, one fixed mesh. Our own markings step aside there, by a mask, and stay everywhere else
+//   paint   markings read off the aerial photo, one fixed mesh. Our own markings step aside where a mask says so, and stay everywhere else
+// One place is loaded at a time. Its box is in map meters: x = E - 399000, z = 138000 - N.
 (root => {
   const T = root.THREE, Stage = root.Stage, M = Math, DIR = 'street/detail/';
-  let X = null, on = true, state = 0, D = null, near = null, far = null, plates = null, paint = null, glass = null, at = null, seen = '', skipped = '';
+  let X = null, on = true, state = 0, D = null, near = null, far = null, plates = null, paint = null, glass = null, at = null, seen = '', A_ = null, turn = 0;
+  const AREAS = [{ id: 'dupont', box: [-3080, -533, -2056, 235] }, { id: 'wisconsin', box: [-6150, -4600, -5650, -3900] }];
   // meters: full model within n, simple model within m, simplest shape within f (0: gone after m)
   const REACH = { lamp: [26, 120, 750], signal: [26, 110, 420], small: [16, 75, 0], mid: [22, 120, 0], big: [34, 150, 420], post: [30, 130, 0] }, HIGH = 330;
-  const KIND = n => /^(globe|tear|cobra)/.test(n) ? 'lamp' : /^(sig|mast)/.test(n) ? 'signal' : /^ped/.test(n) ? 'mid' : /^(meter|rack|hydrant)/.test(n) ? 'small' : /^shelter/.test(n) ? 'big' : /^post/.test(n) ? 'post' : 'mid';
+  const KIND = n => /^(globe|tear|cobra)/.test(n) ? 'lamp' : /^(sig|mast)/.test(n) ? 'signal' : /^ped/.test(n) ? 'mid' : /^(meter|rack|hydrant)/.test(n) ? 'small' : /^she/.test(n) ? 'big' : /^post/.test(n) ? 'post' : 'mid';
   // groups that can be left out on their own: some rest on records whose license is not settled, or on guessed positions
-  const GROUP = n => /^busflag/.test(n) ? 'flags' : /^shelter/.test(n) ? 'shelters' : /^post/.test(n) ? 'signs' : /^(trash|recycle)/.test(n) ? 'bins' : /^hydrant/.test(n) ? 'hydrants' : /^flexpost/.test(n) ? 'barriers' : 'other', hidden = new Set();
+  const GROUP = n => /^busflag/.test(n) ? 'flags' : /^shelter/.test(n) ? 'shelters' : /^post/.test(n) ? 'signs' : /^(trash|recycle)/.test(n) ? 'bins' : /^hydrant/.test(n) ? 'hydrants' : /^flexpost/.test(n) ? 'barriers' : /^shed/.test(n) ? 'sheds' : 'other', hidden = new Set();
   const U = { dtOn: { value: 0 }, dtBox: { value: new T.Vector4(0, 0, 1, 1) }, dtMask: { value: null }, dtSigns: { value: null } };
 
   // ---------- materials ----------
   const mats = {}, common = () => ({ night: X.U.night, sky: X.U.sky, fogD: X.U.fogD, ...root.Near.uniforms(X.U), ...U });
-  const HEAD = () => `precision highp float;uniform float night,fogD;uniform vec3 sky;${root.Near.GL}
+  // The quick shadow test looks a little to each side of a point and misses thin poles. While the layer is on, its own parts, the ground and the markings use the map's smooth test nearby, which the 9A.1 buildings already use.
+  const FINE = ['float t=v91>.5&&lite<.5&&', 'float t=(v91>.5||dtOn>.5)&&lite<.5&&'], fine = s => s.split(FINE[0]).length === 2 && s.split('float sunFine(').length === 2 ? s.replace('float sunFine(', 'uniform float dtOn;float sunFine(').replace(FINE[0], FINE[1]) : null;
+  const HEAD = () => `precision highp float;uniform float night,fogD;uniform vec3 sky;${fine(root.Near.GL) || root.Near.GL}
     float h2(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`;
   function material(k) {
     if (mats[k]) return mats[k]; const u = common();
@@ -33,28 +37,29 @@
     if (k === 'glass') return mats[k] = new T.ShaderMaterial({ uniforms: u, side: T.DoubleSide, transparent: true, depthWrite: false, vertexShader: 'varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', extensions: { derivatives: true },
       fragmentShader: HEAD() + 'varying vec3 vW;void main(){vec3 V=normalize(cameraPosition-vW),n=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(n,V)<0.)n=-n;float f=pow(1.-max(dot(n,V),0.),4.);vec3 r=reflect(-V,n);vec3 c=q_light>.5?skyL(normalize(vec3(r.x,max(r.y,.05),r.z))):toS(vec3(.5));gl_FragColor=vec4(fin(c,vec3(0.),vW,vec3(.2)).rgb,.14+.6*f);}' });
     return mats[k] = new T.ShaderMaterial({ uniforms: u, side: T.DoubleSide, transparent: true, depthWrite: false, vertexShader: 'attribute float kd;varying vec3 vW;varying float vK;void main(){vW=position;vK=kd;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-      fragmentShader: HEAD() + `varying vec3 vW;varying float vK;void main(){vec2 p=vW.xz;float D=distance(cameraPosition,vW),w=ns(p*2.3)*.6+ns(p*9.)*.4;vec3 c=vK<.5?vec3(.90,.897,.88):vK<1.5?vec3(.87,.67,.20):vec3(.25,.56,.33);
+      fragmentShader: HEAD() + `varying vec3 vW;varying float vK;void main(){vec2 p=vW.xz;float D=distance(cameraPosition,vW),w=ns(p*2.3)*.6+ns(p*9.)*.4;vec3 c=vK<.5?vec3(.90,.897,.88):vK<1.5?vec3(.87,.67,.20):vK<2.5?vec3(.25,.56,.33):vK<3.5?vec3(.52,.44,.70):vK<4.5?vec3(.36,.52,.80):vK<5.5?vec3(.55,.80,.88):vK<6.5?vec3(.42,.66,.42):vK<7.5?vec3(.93,.82,.38):vK<8.5?vec3(.92,.62,.34):vec3(.86,.38,.40);
         float a=(vK>1.5?.93:.97)-.16*smoothstep(.62,.88,w)*(1.-smoothstep(50.,200.,D));if(q_surf>.5&&D<200.)c*=mix(vec3(1.),surf(8.,4.04,p,.37,D),.3);gl_FragColor=vec4(fin(litC(c,vec3(0.,1.,0.),vW,0.),vec3(0.),vW,vec3(.13,.16,.26)).rgb,a);}` });
   }
 
   // ---------- two materials of the map, while this layer is on ----------
-  const IN = 'uniform float dtOn;uniform vec4 dtBox;uniform sampler2D dtMask;float dtIn(vec2 p){vec2 a=min(p-dtBox.xy,dtBox.zw-p);return dtOn*smoothstep(0.,50.,min(a.x,a.y));}bool dtBike(vec2 p){if(dtOn<.5)return false;vec2 q=(p-dtBox.xy)/(dtBox.zw-dtBox.xy);return all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))&&texture2D(dtMask,q).r>.5;}\n';
+  const IN = 'uniform vec4 dtBox;uniform sampler2D dtMask;float dtIn(vec2 p){vec2 a=min(p-dtBox.xy,dtBox.zw-p);return dtOn*smoothstep(0.,50.,min(a.x,a.y));}bool dtBike(vec2 p){if(dtOn<.5)return false;vec2 q=(p-dtBox.xy)/(dtBox.zw-dtBox.xy);return all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))&&texture2D(dtMask,q).r>.5;}\n';
   const EDITS = {
     // lighter, even asphalt with fine grain and a few long soft streaks, in place of the large worn blotches and patches
     ground: [['c*=1.-.10*patch_;', 'c*=1.-.10*patch_;float dk=dtIn(p);if(dk>0.){vec3 a=vec3(.545,.545,.548);a=toS(toL(a)*mix(vec3(1.),surf(8.,4.04,p,sd,Dv),.50));a*=.972+.05*ns(p*.05)+.02*ns(p*.6+7.);c=mix(c,a,dk);}']],
     marks: [['a=clamp(a,0.,1.); if(a<.004)discard;', 'a=clamp(a,0.,1.); if(a<.004||dtBike(vW.xz))discard;'], ['a*=1.-wear*(.48*', 'a*=1.-wear*(1.-.72*dtIn(p))*(.48*']]
   };
   function edit(m, k) { if (!m || m.dt) return; m.dt = 1; let s = m.fragmentShader; for (const [a, b] of EDITS[k]) { if (s.split(a).length !== 2) { console.warn('Street detail: the ' + k + ' material has changed, so it is left as it is.'); return; } s = s.replace(a, () => b); }
-    const i = s.indexOf('void main'); if (i < 0) return; m.fragmentShader = s.slice(0, i) + IN + s.slice(i); Object.assign(m.uniforms, { dtOn: U.dtOn, dtBox: U.dtBox, dtMask: U.dtMask }); m.needsUpdate = true; m.dt = 2; }
+    const i = s.indexOf('void main'); if (i < 0) return; const q = fine(s); if (q) { s = q; } else s = 'uniform float dtOn;\n' + s; const j = s.indexOf('void main'); m.fragmentShader = s.slice(0, j) + IN + s.slice(j); Object.assign(m.uniforms, { dtOn: U.dtOn, dtBox: U.dtBox, dtMask: U.dtMask }); m.needsUpdate = true; m.dt = 2; }
   function edits() { for (const t of X.tiles.values()) { const g = t.near && t.near.gm; if (g) edit(g.material, 'ground'); if (t.grp) for (const c of t.grp.children) if (c.name === 'marks') edit(c.material, 'marks'); } }
 
   // ---------- loading ----------
   const tex = (f, o) => new Promise((ok, no) => new T.TextureLoader().load(DIR + f, t => { Object.assign(t, { flipY: false, needsUpdate: true }, o); ok(t); }, undefined, () => no(Error(f + ' did not load'))));
-  async function load() {
-    const r = await fetch(DIR + 'dupont.bin'); if (!r.ok) throw Error('dupont.bin ' + r.status);
-    const [b, signs, mask] = await Promise.all([new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), tex('dupont-signs.webp', { anisotropy: 8 }), tex('dupont-bikes.png', { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false })]);
+  async function load(id, my) {
+    const r = await fetch(DIR + id + '.bin'); if (!r.ok) throw Error(id + '.bin ' + r.status);
+    const [b, signs, mask] = await Promise.all([new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), tex(id + '-signs.webp', { anisotropy: 8 }), tex(id + '-bikes.png', { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false })]);
     const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), A = {}; for (const k in h.bufs) { const [c, o, l] = h.bufs[k]; A[k] = new { Float32Array, Int16Array, Int8Array, Uint8Array, Uint16Array }[c](b, 4 + n + o, l); }
-    U.dtSigns.value = signs; U.dtMask.value = mask; U.dtBox.value.set(...h.box); D = { ...A, box: h.box, models: h.models.map(m => ({ ...m, r: REACH[KIND(m.n)], g: GROUP(m.n) })), n: A.inst.length / 7, q: A.plates.length / 11 }; build();
+    if (my !== turn) { signs.dispose(); mask.dispose(); return; }   // the camera has gone elsewhere meanwhile
+    U.dtSigns.value = signs; U.dtMask.value = mask; U.dtBox.value.set(...h.box); D = { ...A, box: h.box, hide: h.hide || [], models: h.models.map(m => ({ ...m, r: REACH[KIND(m.n)], g: GROUP(m.n) })), n: A.inst.length / 7, q: A.plates.length / 11 }; build();
   }
   const mesh = (g, m, order, shadow) => { const q = new T.Mesh(g, m); q.name = 'detail'; q.frustumCulled = false; q.matrixAutoUpdate = false; q.renderOrder = order; if (shadow) q.layers.enable(1); X.scene.add(q); return q; };
   function room(nv, ni, dyn) { const g = new T.BufferGeometry(), a = (n, A, s, norm) => { const b = new T.BufferAttribute(A, s, norm); if (dyn) b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); return A; }; const o = { p: a('position', new Float32Array(nv * 3), 3), n: a('nm', new Int8Array(nv * 4), 4, true), c: a('cl', new Uint8Array(nv * 4), 4, true), u: a('uv', new Uint16Array(nv * 2), 2, true), nv, ni, v: 0, i: 0, g }; const ix = new T.BufferAttribute(new Uint32Array(ni), 1); ix.setUsage(T.DynamicDrawUsage); g.setIndex(ix); o.x = ix.array; g.setDrawRange(0, 0); return o; }
@@ -66,7 +71,7 @@
   }
   let full = 0;
   function build() {
-    near = room(150000, 420000, true); near.m = mesh(near.g, material('solid'), 0, true);
+    if (!near) { near = room(150000, 420000, true); near.m = mesh(near.g, material('solid'), 0, true); }
     let nv = 0, ni = 0; D.far = []; for (let k = 0; k < D.n; k++) { const m = D.models[D.inst[k * 7]]; if (m.r[2] && m.l[2]) { nv += m.l[2][1]; ni += m.l[2][3]; } }
     far = room(nv, ni, false); for (let k = 0; k < D.n; k++) { const m = D.models[D.inst[k * 7]]; if (m.r[2] && m.l[2]) { const a = far.i; add(far, k, 2); D.far[k] = [a, far.i - a]; } } far.all = far.x.slice(); far.m = mesh(far.g, material('solid'), 0, false);
     plates = room(D.q * 4, D.q * 6, false); const Q = D.plates; for (let k = 0; k < D.q; k++) { const o = k * 11, s = M.sin(Q[o + 3]), c = M.cos(Q[o + 3]), w = Q[o + 4], h = Q[o + 5]; for (let i = 0; i < 4; i++) { const a = i & 1, b = i >> 1, v = k * 4 + i, x = (a - .5) * w; plates.p.set([Q[o] + c * x, Q[o + 1] + (.5 - b) * h, Q[o + 2] - s * x], v * 3); plates.n.set([s * 127, 0, c * 127, Q[o + 10] ? 127 : 0], v * 4); plates.u.set([(Q[o + 6] + a * Q[o + 8]) * 65535, (Q[o + 7] + b * Q[o + 9]) * 65535], v * 2); } } plates.m = mesh(plates.g, material('plate'), 0, false);
@@ -75,6 +80,10 @@
     const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(D.glass, 3)); gg.computeBoundingSphere(); glass = { m: mesh(gg, material('glass'), 3, false), n: D.glass.length / 9 }; glass.m.frustumCulled = true;
     show(false); state = 2; at = null;   // hidden until the layer is asked for
   }
+  // leave one place for another: its fixed meshes and pictures go, the shared buffer stays
+  function drop() { if (D) show(false); for (const B of [far, plates, paint, glass]) if (B) { X.scene.remove(B.m); B.m.geometry.dispose(); } for (const k of ['dtSigns', 'dtMask']) if (U[k].value) { U[k].value.dispose(); U[k].value = null; } D = far = plates = paint = glass = at = null; state = 0; turn++; }
+  // buildings of the map that this layer draws better (dining shelters it had as brick boxes) step back while the layer is on
+  function swap(v) { for (const t of X.tiles.values()) { const N_ = X.tileName(t), L = D.hide.filter(h => h[0] === N_); if (!L.length || !!t.dtHid === v) continue; for (const [, i] of L) v ? X.raise(t, i, 'detail') : t.b[i] && t.b[i].up === 'detail' && X.lower(t, i); t.dtHid = v; X.hideOld(t); X.changed(); } }
 
   // ---------- what the camera needs ----------
   const send = (B, n) => { for (const k in B.g.attributes) { const a = B.g.attributes[k]; a.updateRange.offset = 0; a.updateRange.count = B.v * a.itemSize; a.needsUpdate = true; } };
@@ -87,19 +96,19 @@
     for (const [B, n] of [[far, fi], [plates, pi]]) { B.g.index.updateRange.count = n; B.g.index.needsUpdate = true; B.g.setDrawRange(0, n); B.i = n; }
     if (full) console.warn('Street detail: no room for ' + full + ' items'); near.m.visible = near.i > 0; far.m.visible = fi > 0; plates.m.visible = pi > 0; glass.m.visible = !hidden.has('shelters') && c.y < 200;
   }
-  const away = c => { const b = D ? D.box : [-3081, -555, -2057, 213]; return M.hypot(M.max(b[0] - c.x, 0, c.x - b[2]), M.max(b[1] - c.z, 0, c.z - b[3])); };
-  function show(v) { for (const B of [near, far, plates, paint, glass]) if (B) B.m.visible = v; U.dtOn.value = v ? 1 : 0; }
+  const away = (c, b) => M.hypot(M.max(b[0] - c.x, 0, c.x - b[2]), M.max(b[1] - c.z, 0, c.z - b[3]));
+  function show(v) { for (const B of [near, far, plates, paint, glass]) if (B) B.m.visible = v; U.dtOn.value = v ? 1 : 0; if (D) swap(v && !hidden.has('sheds')); }
   const layer = {
-    name: 'detail', label: 'Street signs, lamps and bike lanes (Dupont pilot)', get on() { return on; }, set on(v) { on = v; if (D) { show(v); at = null; if (X) X.changed(); } }, init(x) { X = x; },
+    name: 'detail', label: 'Street signs, lamps and bike lanes (pilot)', get on() { return on; }, set on(v) { on = v; if (D) { show(v); at = null; if (X) X.changed(); } }, init(x) { X = x; },
     frame() {
-      if (!X || !X.city() || state < 0) return false; const c = X.cam.position, d = away(c);
-      if (!state) { if (d > 1500) return false; state = 1; load().then(() => X.redraw()).catch(e => { state = -1; show(false); console.warn('Street detail did not load:', e.message); }); return false; }
-      if (state < 2) return false; if (d > 1500 || c.y > 1500) { if (U.dtOn.value) { show(false); at = null; } return false; } edits();
+      if (!X || !X.city() || state < 0) return false; const c = X.cam.position; let d = A_ ? away(c, A_.box) : 1e9; if (d > 1500) for (const a of AREAS) { const e = away(c, a.box); if (a !== A_ && e < 1500 && e < d) { drop(); A_ = a; d = e; } }
+      if (!state) { if (d > 1500) return false; state = 1; const my = turn; load(A_.id, my).then(() => X.redraw()).catch(e => { if (my !== turn) return; state = -1; show(false); console.warn('Street detail did not load:', e.message); }); return false; }
+      if (state < 2) return false; if (d > 1500 || c.y > 1500) { if (U.dtOn.value) { show(false); at = null; } return false; } edits(); if (U.dtOn.value) swap(!hidden.has('sheds'));
       const s = [...hidden].join(); if (!at || s !== seen || at.distanceTo(c) > M.max(4, c.y * .06)) { if (!U.dtOn.value) show(true); at = c.clone(); seen = s; const t = performance.now(); fill(c); layer.ms = performance.now() - t; X.changed(); }
       return false;
     }
   };
   Stage.add(layer);
-  root.Detail = { layer, groups: ['flags', 'signs', 'shelters', 'bins', 'hydrants', 'barriers', 'other'], show(g, v) { v ? hidden.delete(g) : hidden.add(g); if (X) X.redraw(); }, busy: () => on && state === 1,
-    info: () => ({ on, state, ms: +(layer.ms || 0).toFixed(1), items: D && D.n, near: near && near.i / 3, far: far && far.i / 3, plates: plates && plates.i / 3, paint: paint && paint.n, glass: glass && glass.n, drawCalls: [near, far, plates, paint, glass].filter(b => b && b.m.visible).length }) };
+  root.Detail = { layer, groups: ['flags', 'signs', 'shelters', 'bins', 'hydrants', 'barriers', 'sheds', 'other'], show(g, v) { v ? hidden.delete(g) : hidden.add(g); if (X) X.redraw(); }, busy: () => on && state === 1,
+    info: () => ({ on, state, place: A_ && A_.id, ms: +(layer.ms || 0).toFixed(1), items: D && D.n, near: near && near.i / 3, far: far && far.i / 3, plates: plates && plates.i / 3, paint: paint && paint.n, glass: glass && glass.n, drawCalls: [near, far, plates, paint, glass].filter(b => b && b.m.visible).length }) };
 })(window);
