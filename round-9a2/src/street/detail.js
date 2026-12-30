@@ -73,7 +73,7 @@
     const g = new T.BufferGeometry(), n = D.paintKind.length, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = D.paint[i * 2]; p[i * 3 + 1] = D.paintKind[i] === 2 ? .0785 : .0815; p[i * 3 + 2] = D.paint[i * 2 + 1]; }
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('kd', new T.BufferAttribute(D.paintKind, 1)); g.computeBoundingSphere(); paint = { m: mesh(g, material('paint'), 1, false), n: n / 3 }; paint.m.frustumCulled = true;
     const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(D.glass, 3)); gg.computeBoundingSphere(); glass = { m: mesh(gg, material('glass'), 3, false), n: D.glass.length / 9 }; glass.m.frustumCulled = true;
-    state = 2; at = null;
+    show(false); state = 2; at = null;   // hidden until the layer is asked for
   }
 
   // ---------- what the camera needs ----------
