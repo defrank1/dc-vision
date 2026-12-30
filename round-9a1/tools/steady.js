@@ -16,8 +16,9 @@
   }
   // What one small picture costs, both ways, taken in turns so that a busy computer slows both alike. Waiting for the graphics chip each time gives real milliseconds, not steps of the screen's refresh.
   async function cost() {
-    const R = root.rezone, M = R.Motion, gl = R.ren.getContext(), px = new Uint8Array(4), out = { fix: [], old: [] }, hold = M.hold, no = R.noAuto; M.hold = true; R.noAuto = true;
-    try { for (let k = 0; k < (st.rounds || 6); k++) for (const w of k % 2 ? ['old', 'fix'] : ['fix', 'old']) { M.level && M.use(0, performance.now()); M.steady = w === 'fix'; R.fit(); M.use(3, performance.now()); for (let i = 0; i < 9; i++) { await new Promise(requestAnimationFrame); M.level !== 3 && M.use(3, performance.now()); const t = performance.now(); R.place(); root.Contact.render(R.ren, R.scene, R.cam, R.V); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 2) out[w].push(performance.now() - t); } } }
+    const R = root.rezone, M = R.Motion, gl = R.ren.getContext(), px = new Uint8Array(4), out = { fix: [], old: [] }, hold = M.hold, no = R.noAuto; M.hold = true; R.noAuto = true; const drain = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let q = 0, t = performance.now(); q < 8 && performance.now() - t < (st.settle || 25000);) { await new Promise(n => setTimeout(n, 250)); q = R.N.busy() || root.Street.busy() || R.simple.busy() ? 0 : q + 1; }   // the map was just put back: let it finish loading
+    try { for (let k = 0; k < (st.rounds || 6); k++) for (const w of k % 2 ? ['old', 'fix'] : ['fix', 'old']) { M.level && M.use(0, performance.now()); M.steady = w === 'fix'; R.fit(); M.use(3, performance.now()); for (let i = 0; i < 9; i++) { await new Promise(requestAnimationFrame); M.level !== 3 && M.use(3, performance.now()); drain(); const t = performance.now(); R.place(); root.Contact.render(R.ren, R.scene, R.cam, R.V); drain(); if (i > 2) out[w].push(performance.now() - t); } } }
     finally { M.level && M.use(0, performance.now()); M.steady = true; M.hold = hold; R.noAuto = no; R.fit(); } return out;
   }
   const mid = (a, k) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * k))] : NaN;
