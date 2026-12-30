@@ -19,7 +19,7 @@ canopy=dict(kind='canopy',style='canopy',lines='R',st='R')
 def chevychase():      # the row stands in the building's shade, so its exact spot is by rule: against the wall, at the published point
     return [],transit.bikeshare(*at(393487.2,144073.2),-1.14,19)
 def cleveland():       # two glass canopies on Connecticut Avenue, both open to the south; lift and dock row read off the photo
-    M=[transit.entrance(*at(394885.4,140915.5),.42,station='Cleveland Park',exit='West',w=4.4,len=14,n=2,lanes='du',can=[4.5,19,7.5,0,5.4,5.3,4.2],pyl=[3.9,9],**canopy),transit.entrance(*at(394926.5,140895.8),.40,station='Cleveland Park',exit='East',w=4.4,len=14,n=2,lanes='du',can=[4.5,19,8,0,5.4,5.3,4.2],pyl=[-3.9,8],**canopy)]
+    M=[transit.entrance(*at(394885.4,140915.5),.42,station='Cleveland Park',exit='West',w=4.4,len=14,n=2,lanes='du',can=[4.5,19,7.5,0,5.4,5.3,4.2],pyl=[3.2,9],**canopy),transit.entrance(*at(394926.5,140895.8),.40,station='Cleveland Park',exit='East',w=4.4,len=14,n=2,lanes='du',can=[4.5,19,8,0,5.4,5.3,4.2],pyl=[-3.9,8],**canopy)]
     return M,[lift(394935,140878,.4)]+transit.bikeshare(*at(394939.2,140869.9),-1.125,13)
 def capitolhill():     # entrance as Open DC measured it
     M=[transit.entrance(*at(400369,135152.8),math.atan2(.88,.47),station='Eastern Market',exit='Pennsylvania Ave and 7th St',w=6.2,len=14,n=3,lanes='ddu',can=[5.5,23.2,12.5,-1,6.2,6,4.5],pyl=[5.5,5.5],kind='canopy',style='canopy',lines='OSB',st='OBS')]
