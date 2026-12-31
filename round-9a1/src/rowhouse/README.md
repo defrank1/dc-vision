@@ -8,7 +8,7 @@ Six homes in a building a passerby would take for a rowhouse, and one block of d
 | `draw.js` | The building: brick, bay, windows, door, steps, cornice, slate roof, and its colors |
 | `sites.js` | Version A (324 G St SE, 24.9 ft wide) and version B (415 and 417 1st St SE, 40.7 ft wide) |
 | `block.js` | The block: 5343, 5347, 5355 and 5359 32nd St NW become four rowhouses and two sixplexes |
-| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), the same block with two new roofs (`RH.row2`), version B in ten colors and materials (`B1` to `B10`; `B5`, `B6` and `B10` use the shared dark bronze), version B with other roofs (`P1` folded and `P2` sharp gable, both turned down; `Q1` glass lantern, `Q3` twin brick gables, both turned down; `S1` and `S2` a low triangle over a square bay, after the brick fronts of 616 to 626 3rd St NE, and `RH.row3` the block with it), and version A in metal (`A1`) and terracotta (`A2`) |
+| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), the same block with two new roofs (`RH.row2`), version B in ten colors and materials (`B1` to `B10`; `B5`, `B6` and `B10` use the shared dark bronze), version B with other roofs (`P1` folded and `P2` sharp gable, both turned down; `Q1` glass lantern, `Q3` twin brick gables, both turned down; `S1` and `S2` a low triangle over a square bay, after the brick fronts of 616 to 626 3rd St NE, and `RH.row3` the block with it; `T1` and `T2` a shingled point with no finial). **`RH.final` is the block to use: all three roofs mixed**, and version A in metal (`A1`) and terracotta (`A2`) |
 
 New files only. No shared file was changed, and the review page does not load these by itself.
 

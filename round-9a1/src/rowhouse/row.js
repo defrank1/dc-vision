@@ -36,4 +36,9 @@
   swap('R3', { peak: 'twin', ph: 2.35, hi: 2 }); swap('R5', { peak: 'lantern', ph: 1.0 }); RH.row2 = RH.row.map(i => S[i + 'b'] ? i + 'b' : i);
   // the same block with the low brick triangle: both halves of the red one and one half of the green one. Copper keeps a flat top: no metal triangles
   { const lowOn = (id, pal, on) => { const e = S[id], b0 = e.b[0]; S[id + 'c'] = { ...e, b: [{ ...b0, o: { ...b0.o, pal, bays: b0.o.bays.map((q, i) => ({ ...q, ...(on[i] ? tri : sq) })) } }] }; }; lowOn('R3', 'redBrick', [1, 1]); lowOn('R5', 'greenGlaze', [1, 0]); S.R1c = { ...S.R1, b: [{ ...S.R1.b[0], o: { ...S.R1.b[0].o, pal: 'copper' } }] }; RH.row3 = RH.row.map(i => S[i + 'c'] ? i + 'c' : i); }
+  // final round: every roof on one block. Pointed: T1 sage with slate, T2 charcoal brick with red tile
+  const TILE = '#664039', pt = { peak: 'point', ph: 2.75, fins: 0 }; re('T1', top('sage', pt)); re('T2', top('coal', { ...pt, tile: TILE }));
+  { const alt = (id, f) => { S[id + 'd'] = { ...S[id], b: S[id].b.map((b, i) => ({ ...b, o: f(b.o, i) })) }; }, bay = (o, k) => ({ ...o, bays: o.bays.map(q => ({ ...q, ...k })) });
+    alt('R1', o => ({ ...bay(o, { ...pt, tile: TILE }), pal: 'coal' })); alt('R2', (o, i) => i ? o : { ...bay(o, pt), pal: 'plum' }); S.R3d = S.R3c; S.R4d = S.R4; S.R5d = S.R5c;
+    alt('R6', (o, i) => i === 0 ? bay(o, { ...pt, tile: TILE }) : i === 1 ? o : { ...o, pal: 'copper' }); alt('R7', o => ({ ...o, pal: 'redBronze' })); RH.final = RH.row.map(i => i + 'd'); }
 })(window);
