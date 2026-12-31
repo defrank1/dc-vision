@@ -7,7 +7,11 @@ STUB = "()=>{const r=rezone.ren;if(!r.real){r.real=r.render;r.render=()=>{}}}"
 bad = []
 def ok(name, v, more=''):
     print('PASS' if v else 'FAIL', name, more, flush=True); bad.extend([] if v else [name])
-def wait(g, js, s=120): g.wait_for_function(js, timeout=s * 1000)
+WHY = """()=>{const r=rezone,L=performance.getEntriesByType('resource').map(q=>[q.name.split('/').slice(-2).join('/'),Math.round(q.duration),Math.round(q.responseEnd)]);return JSON.stringify({page_ms:Math.round(performance.now()),frames:r.frames,example:Examples.state,busy:Examples.busy(),waited:Examples.waited,simple:[r.simple&&r.simple.state.busy,r.simple&&r.simple.state.message],map:[r.simpleMap.busy(),r.simpleMap.count()],near:r.N.busy(true),fronts:Street.busy(),detail:!!(window.Detail&&Detail.busy()),tiles:r.loadingTiles,light:!!(window.Probe&&Probe.busy()),slowest:L.sort((a,b)=>b[1]-a[1]).slice(0,4),last:L.sort((a,b)=>b[2]-a[2]).slice(0,3)})}"""
+def wait(g, js, s=120):
+    """Same limit as before. If it is reached, say what the page was still doing, then fail."""
+    try: g.wait_for_function(js, timeout=s * 1000)
+    except Exception: print('FAIL waited', s, 's for', js, g.evaluate(WHY), g.err[:3], flush=True); raise
 WANT = {'chevy-chase': (1, 6, 3), 'capitol-hill': (2, 5, 4), 'dupont-circle': (16, 31, 5), 'wisconsin-avenue': (0, 69, 6)}
 g = page(W, H); g.evaluate(STUB); wait(g, '!!rezone.far&&!!document.querySelector("[data-station]")')
 req = []; g.on('request', lambda r: req.append(r.url)); ok('nothing about examples is loaded or shown at the start', g.evaluate('!Examples.on&&!Examples.state.held') and g.locator('#sexp button').count() == 1)
