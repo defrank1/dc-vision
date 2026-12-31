@@ -9,7 +9,7 @@ A development version. The live site in `site/` is not touched, and nothing here
 | `tools/serve.py`, `tools/build.py` | Lay this folder over Round 9A.1 and Round 9A, to look at here or as one folder. `--page` packs squares into fewer files (`tools/bundle.js`) for a hosted page |
 | `together/together.js` | The ten approved 9A.1 buildings with the street detail around them: a switch and its own speed check, over the 9A.1 review page |
 
-`serve.py --together` opens that version here; `build.py OUT --page --together` makes its hosted page. It uses the 9A.1 designs at 47a8c7d. The freeze fix on `claude/project-thread-490r6r` and the rowhouse sixplex are not in it. The street record in the glass (`probe.js`) is made again when the switch changes or the detail arrives late.
+`serve.py --together` opens that version here; `build.py OUT --page --together` makes its hosted page. It uses Round 9A.1 at 761963f: the ten approved designs and the freeze fix. The rowhouse sixplex is not in it. `tests/moving.cjs` checks the freeze fix with the street detail on. The street record in the glass (`probe.js`) is made again when the switch changes or the detail arrives late.
 The zoning engine reads tiles in a worker, so a `--page` build loads `bundle.js` there too. Before 31 December 2026, 07:00 UTC it did not, and rezoning failed in the packed page.
 
 ## Making the data
