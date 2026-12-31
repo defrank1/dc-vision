@@ -39,7 +39,7 @@ Kept where they are used, so they cannot drift: scales and lot sizes in `site/si
 
 ## Roadmap
 Status is in the issues. The order is:
-1. [Round 9A](https://github.com/defrank1/dc-vision/issues/4): architecture candidates, under way in a separate session. Andrew chooses. None is approved.
+1. [Round 9A](https://github.com/defrank1/dc-vision/issues/4): ten buildings, approved by Andrew on December 30 and 31, 2026. In the four worked examples from [Round 9.1](round-9/README.md).
 2. [Round 9B](https://github.com/defrank1/dc-vision/issues/5): six neighborhood demonstrations of the chosen designs.
 3. [Round 9C](https://github.com/defrank1/dc-vision/issues/6): citywide.
 4. [Speed on an M1 Mac](https://github.com/defrank1/dc-vision/issues/7), before 9C ships.

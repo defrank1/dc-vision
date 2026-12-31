@@ -5,6 +5,8 @@ Each version has a tag of the same name. Put an older one back from the Actions 
 ## round-9.1 · December 31, 2026
 
 - The four worked examples now show ten new buildings drawn for those exact lots. Each place offers two or three, with a choice of materials. Homes, floors and shop area are the same as before.
+- Streets and brick no longer stay black after a computer wakes up or its graphics restart.
+- Zoning rules, protected land and all home counts are unchanged. The rest of the city keeps its Round 8 fronts.
 
 ## round-8.1 · December 31, 2026
 

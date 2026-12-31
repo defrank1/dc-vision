@@ -1,4 +1,4 @@
-"""Round 8: the four worked examples. The 3D picture itself is not drawn here (that is slow without a graphics card); everything else is real.
+"""Rounds 8 and 9: the four worked examples and their ten buildings. The 3D picture itself is not drawn here (that is slow without a graphics card); everything else is real.
   python3 tests/simple/examples.py [w h]"""
 import json, sys, time
 from ui import *
@@ -23,7 +23,7 @@ for lap in range(2):
     for i, (was, new, fl) in WANT.items():
         click('#sexp [data-x=list]') if g.locator('#sexp [data-ex]').count() == 0 else None; click(f'#sexp [data-ex="{i}"]'); wait(g, f'Examples.state.id==="{i}"'); calm(); r = g.evaluate('rezone.simple.state.result'); s = g.evaluate('Examples.state')
         ok(f'{i} lap {lap + 1}: {was} to {new} homes, {fl} floors, one lot, preservation on', (r['was'], r['homes'], r['tall'], len(r['sel'])) == (was, new, fl, 1) and r['respect'] and not s['note'], g.inner_text('#sexp .exn').replace('\n', ' | '))
-        ok('  its own front is used, no tint', g.evaluate("""()=>{const e=Examples.LIST.find(q=>q.id===Examples.state.id),s=rezone.sites.get(e.lot);return !!s&&Examples.front(s)[0]===e.front[0]&&Simple.tint(rezone.V)===0}""")); 
+        ok('  its own front is used, no tint', g.evaluate("""()=>{const e=Examples.LIST.find(q=>q.id===Examples.state.id),s=rezone.sites.get(e.lot);return !!s&&Examples.front(s)[0]===Examples.OF[e.id][0].id&&Simple.tint(rezone.V)===0}""")); 
         mem.append(g.evaluate('[rezone.nb.children.length,rezone.sites.size,rezone.ren.info.memory.geometries]'))
         if lap: continue
         c0 = g.evaluate(CAM); click('[data-today="1"]'); a = g.evaluate('[rezone.peek,rezone.nb.visible,Examples.state.today]'); c1 = g.evaluate(CAM); h1 = g.evaluate('location.hash'); click('[data-today="0"]'); b = g.evaluate('[rezone.peek,rezone.nb.visible,Examples.state.today]'); ok('  Today and back, same camera', a == [True, False, True] and b == [False, True, False] and c0 == c1 == g.evaluate(CAM) and h1 == f'#example={i}&today', h1)
@@ -44,4 +44,15 @@ for i in WANT:
     close(g)
 g = page(W, H, hash='#advanced'); g.evaluate(STUB); wait(g, 'rezone.sites.size>0'); g.wait_for_timeout(1500); A = "JSON.stringify([[...rezone.sites].map(([k,s])=>[k,s.zone,s.res&&s.res.homes]),[...rezone.sel],rezone.V])"; a0 = g.evaluate(A); ok('#advanced still opens Advanced', not g.evaluate("document.body.classList.contains('simple')"))
 g.evaluate("location.hash='#example=capitol-hill'"); wait(g, 'Examples.state.id==="capitol-hill"'); calm(); click('[data-x=exit]'); wait(g, "!Examples.state.held&&!document.body.classList.contains('simple')"); g.wait_for_timeout(1500); ok('work in Advanced is as it was', g.evaluate(A) == a0, '' if g.evaluate(A) == a0 else g.evaluate(A)[:300] + ' WAS ' + a0[:300]); ok('no errors', not g.err, g.err[:3]); close(g)
+# 3. the ten buildings: same numbers for all, links that hold, the map's own drawing back afterwards, and the older front if the files do not arrive
+ALL = {'chevy-chase': 'garden-villa carved-house corner-rooms', 'capitol-hill': 'bronze-bay folded-front', 'dupont-circle': 'the-shelf garden-court', 'wisconsin-avenue': 'the-wave twin-frontages metropolitan-frame'}
+g = page(W, H); g.evaluate(STUB); wait(g, '!!rezone.far&&!!document.querySelector("[data-station]")'); own = g.evaluate("window.K0=rezone.useKit(null),rezone.useKit(K0),!!window.Studies"); ok('no building file is loaded at the start', not own)
+for i, L in ALL.items():
+    g.evaluate("i=>{location.hash='#example='+i}", i); wait(g, f'Examples.state.id==="{i}"'); calm(); ok(f'{i} offers its buildings', g.evaluate("Examples.OF[Examples.state.id].map(d=>d.slug).join(' ')") == L and g.locator('#sexp [data-pick=building] option').count() == len(L.split()))
+    for d in g.evaluate("Examples.OF[Examples.state.id].map(d=>[d.id,d.slug,d.pal])"):
+        for n, v in enumerate(d[2]):
+            g.evaluate("([q,v])=>{for(const [k,x] of [['building',q],['material',v]]){const s=document.querySelector(`#sexp [data-pick=${k}]`);if(s.value!==String(x)){s.value=x;s.dispatchEvent(new Event('change',{bubbles:true}))}}}", [d[0], v]); calm(); r = g.evaluate("[rezone.simple.state.result.was,rezone.simple.state.result.homes,rezone.simple.state.result.tall,Examples.study.join(),Studies.frame.id,location.hash,Studies.D[Examples.study[0]].site]"); ok(f'  {d[1]}, material {n + 1}: drawn, numbers unchanged', r[:3] == list(WANT[i]) and r[3] == f'{d[0]},{v}' and r[4] == d[0] and (f'material={n + 1}' in r[5]) == (n > 0) and r[6] == i, r)
+g.evaluate("location.hash='#example=chevy-chase&building=corner-rooms&material=2'"); wait(g, 'Examples.study&&Examples.study.join()==="V03,1"'); calm(); g.evaluate("location.hash='#example=chevy-chase'"); wait(g, 'Examples.study&&Examples.study.join()==="V01,0"'); calm(); ok('a link names a building and a material, and a plain link opens the first', g.evaluate('Studies.frame.id') == 'V01')
+click('[data-x=exit]'); wait(g, '!Examples.state.held'); g.wait_for_timeout(800); ok('leaving puts back the material the map had', g.evaluate("(()=>{const m=rezone.useKit(null);rezone.useKit(m);return Examples.study===null&&(!m||!m.fragmentShader.includes('home91'))})()")); ok('no errors', not g.err, g.err[:3]); close(g)
+g = page(W, H, before="const f0=fetch;window.fetch=(u,...a)=>/designs\\//.test(u)?Promise.reject(Error('blocked')):f0(u,...a)", hash='#example=dupont-circle'); g.evaluate(STUB); wait(g, 'Examples.state.id==="dupont-circle"'); calm(); ok('if the buildings do not load, the Round 8 front is drawn', g.evaluate("(()=>{const e=Examples.LIST.find(q=>q.id==='dupont-circle');return Examples.study===null&&Examples.front(rezone.sites.get(e.lot))[0]==='avenue'&&rezone.simple.state.result.homes===31&&!document.querySelector('#sexp [data-pick]')})()")); close(g)
 print('All passed.' if not bad else f'{len(bad)} failed: {bad}'); sys.exit(bool(bad))
