@@ -142,11 +142,11 @@
   // Rooftop units the 2024 laser found above the modeled roof, as plain boxes. They leave with their building.
   function equip() { clearGear(); const a = list && list[want]; if (!a || !a.eq || !X) return; const B = X.Kit.buffer(), o = X.origin(); for (const [ex, ey, w, d, an, z, h, tk, i] of a.eq) { if (X.gone(tk, i)) continue; const r = an * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), px = a.x + ex - o[0], py = a.y + ey - o[1], K = X.Kit.pen(B, (u_, y_, v) => [px + u_ * c - v * s, y_, -(py + u_ * s + v * c)]), g = 150 + (i * 37 + ex * 11 | 0) % 46, col = [g, g + 1, g]; K.box(-w / 2, w / 2, z - .3, z + h, -d / 2, d / 2, col, 13); K.quad([-w / 2, z - .3, -d / 2], [w / 2, z - .3, -d / 2], [w / 2, z + h, -d / 2], [-w / 2, z + h, -d / 2], col, 13); }
     if (!B.n) return; gear = new T.Mesh(X.Kit.geometry(B), X.mat()); gear.frustumCulled = false; gear.layers.enable(1); X.scene.add(gear); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Look.held ? { ...state, preset: Look.held } : state)); } catch (e) { /* private window */ } };
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && PRESETS[s.preset]) { state.preset = s.preset; for (const k in SW) if (s.on && k in s.on) state.on[k] = !!s.on[k]; if (['auto', 'high', 'light'].includes(s.quality)) state.quality = s.quality; } } catch (e) { /* start fresh */ } }
   const Look = root.Look = { GL, GL2, PRESETS, SW, state, u, uniforms, EXTRA, roofs, pilot, equip, get pilotArea() { return want; }, cloud: { value: .6 }, aniso: 4, apply, again, load,
     init(o) { redraw = o.redraw; changed = o.changed; Look.aniso = o.aniso; apply(); },
-    dark: false, night(b) { Look.dark = b; apply(); }, set(k, v) { state.on[k] = v; save(); apply(); }, all(v) { for (const k in SW) state.on[k] = v; save(); apply(); }, preset(k) { state.preset = k; save(); apply(); }, quality(q) { state.quality = q; save(); u.lite.value = +Look.light(); changed(); redraw(); },
+    dark: false, night(b) { Look.dark = b; apply(); }, set(k, v) { state.on[k] = v; save(); apply(); }, all(v) { for (const k in SW) state.on[k] = v; save(); apply(); }, held: null, preset(k) { state.preset = k; Look.held = null; save(); apply(); }, quality(q) { state.quality = q; save(); u.lite.value = +Look.light(); changed(); redraw(); },
     // Lighter only when a person asks for it. Automatic never turns into it: it lowers the 3D resolution while moving and nothing else.
     light() { return state.quality === 'light'; } };
   load();

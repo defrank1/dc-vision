@@ -1,0 +1,24 @@
+# Round 9.3: rowhouses and sixplexes, two examples drawn by hand
+
+| Example | Today | Drawn |
+|---|---|---|
+| `#example=32nd-street`, east side of the 5300 block of 32nd St NW | 7 houses, 7 homes | 4 sixplexes and 6 rowhouses, 30 homes |
+| `#example=1st-street`, 415 and 417 1st St SE | 2 houses, 2 homes | 1 sixplex, 6 homes. Add `&finish=barn-red&roof=low1` |
+
+## Keep visible
+- **Lot lines on 32nd Street are redrawn for the illustration.** Six of the seven real lots are about 40 ft wide. The new ones are about 21 to 61 ft. The block is zoned R-1B, and current zoning may not allow this.
+- 1st Street joins two lots and is in the Capitol Hill Historic District, so it would need historic review.
+- Homes are counted from the drawing. **The zoning engine does not work these two out.** The Appendix says so and gives the drawing's figures, not the engine's.
+- "Current zoning may not allow this" is in view on both cards, phone included, and on every saved picture.
+- Concept drawings. Not checked against the building code, height limits or step-free access.
+
+## How it works
+- `site/designs/rowhouse.js` draws one front. `rowblock.js` holds the lots, the ten buildings on 32nd Street, and the finishes and roofs for 1st Street. Both load only when one of the two opens.
+- `Examples.plan` holds what the map shows while one is open. `simpleMap.show` uses it in place of the engine's answer. It is empty at all other times.
+- Mapped trees clear of the new buildings stay (`keep`, read by `near.js`), and the mark is taken off on the way out.
+- 1st Street faces east, so it is shown in morning light. The visitor's own setting comes back, and `Look.held` keeps it when another setting is saved meanwhile. A light they pick themselves while there stays.
+
+## Tests
+`tests/simple/rowhouses.py` checks the counts, the caption, every finish, links, the way out, and what happens if the files do not arrive.
+
+Not measured: speed on a real computer, phones, Safari and Firefox.

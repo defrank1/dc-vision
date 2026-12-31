@@ -2,6 +2,13 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.3 · December 31, 2026
+
+- Two more worked examples: a block of 32nd Street NW as rowhouses and sixplexes, and a sixplex that looks like a rowhouse on 1st Street SE.
+- 32nd Street shows seven houses becoming four sixplexes and six rowhouses, 7 homes to 30. The lot lines are redrawn for this illustration, and current zoning may not allow it.
+- 1st Street has six homes in a choice of 19 finishes and four roofs, shown in morning light because it faces east.
+- These two are drawings. Their homes are counted from the drawing, not worked out by the zoning rules. Rules, protected land and every other home count are unchanged.
+
 ## round-9.2 · December 31, 2026
 
 - The streets now have their lamps, traffic signals, signs, bus stops, Metro entrances, bike racks and Bikeshare stations, across the whole District.
