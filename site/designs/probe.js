@@ -63,6 +63,4 @@
     return true;
   }
   root.Probe = Object.defineProperty(Object.assign(S, { sync, tick, busy: () => !!want && want !== key, free }), 'on', { get: () => u.v91.value });
-  // Both records live on the graphics card. If the browser loses the card and gets it back, they are empty, so they are made again.
-  document.getElementById('c').addEventListener('webglcontextrestored', free);
 })(window);
