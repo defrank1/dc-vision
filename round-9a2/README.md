@@ -25,7 +25,16 @@ One buffer for near things, one for sign plates, one for glass, one far mesh and
 `detail.js` edits no other file. While it is on, it adds a few lines to three materials that already exist (ground in `near.js`, markings in `marks.js`, the aerial photo in `app.js`), behind the switch `dtOn`.
 If the lines it looks for have changed, it leaves the material alone and says so in the console. Metro openings are cut with an invisible lid drawn before the ground, not with `discard`, which can slow the M1. The smooth shadow test is skipped while the camera moves.
 
-Checked in software drawing on 31 December 2026: switched off, two views match the old map pixel for pixel; after a walk the picture matches a fresh one; six places in a row and a phone-sized window gave no errors. Real speed is unmeasured.
+Checked in software drawing on 31 December 2026: switched off, two views match the old map pixel for pixel; after a walk the picture matches a fresh one; six places in a row and a phone-sized window gave no errors.
 
 Known limits: on phones, shadows on the new objects are rough; the ground is flat, so slopes and underpasses are missing; signals do not change; see `NOTICE.md` for what is measured, placed by rule or guessed.
-Andrew's M1, version 82f52fb: Connecticut and Q walked at 32.5 ms a frame with the layer and 17.1 without, Tenleytown 32.5 and 17.6. The changes made since then are unmeasured there.
+Andrew's M1, version f48c059, 31 December 2026, one run, 2239 x 1273, ms a frame before and after:
+
+| Place | Standing still | Walking |
+|---|---|---|
+| 17th and Q | 37.3, 38.6 | 33.3, 33.3 |
+| Connecticut and Q | 36.2, 37.3 | 32.4, 33.3 |
+| Tenleytown | 25.9, 26.9 | 16.8, 16.7 |
+| Capitol Hill | 35.6, 36.7 | 33.3, 33.3 |
+
+In the version before (82f52fb) the layer halved the walking speed at Tenleytown and at Connecticut and Q. Connecticut and Q also walks at about 33 ms without the layer in this run, where earlier runs gave 17, so that place sits at the edge between two speeds.

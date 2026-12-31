@@ -28,7 +28,7 @@ the sign inventory and bus shelters (no license found, see below). Apart from th
 
 ## To settle before anything here is public
 - **Capital Bikeshare.** The name is written in plain letters; the logo is not used. The bikes keep their red.
-- **Metro.** **The bus stop flags show Metrobus's real design and logo**, which Andrew asked for on 31 December 2026 for the development version. We hold no license for them, and noncommercial use is not one. This must be settled before release, or the flags switched off. The design is only in the built data files, not in this repository. Station posts say METRO in plain letters where the M would be.
+- **Metro.** **The bus stop flags show Metrobus's real design and logo**, which Andrew asked for on 31 December 2026 for the development version. We hold no license for them, and noncommercial use is not one. This must be settled before release, or the flags switched off. The design is only in the built data files, not in this repository. Station posts carry Metro's M, as Andrew asked on 31 December 2026 (`Detail.show('metro', false)` takes the entrances away).
 - **Sign inventory, shelters and litter cans.** No license was found for these District records.
 - Each group can be left out on its own: `Detail.show('flags', false)`, and the same for `signs`, `shelters`, `bins`, `hydrants`, `barriers`, `sheds`, `metro`, `bikeshare`.
 
