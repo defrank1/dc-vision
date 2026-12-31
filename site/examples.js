@@ -16,9 +16,11 @@
       more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' },
     // Round 9.3. own: drawn by hand (designs/rowblock.js), not worked out by the engine, so the card says so and the homes come from the drawing.
     { id: '32nd-street', name: '32nd Street', what: 'A block with lot lines redrawn', adr: '5300 block of 32nd St NW, east side', own: 'block', lots: [1401748, 1400477, 1400476, 1400594, 1400465, 1400682, 1400085], lot: 1400476, type: 'moderate', o: [394461.41, 143646.82], t: [-.3287, -.9444], n: [.9444, -.3287], w: 89.6, block: [21.4, 12, 3.5, -2.6, 4.5, 9, 68], walk: [21.4, 12, 1.68, -2.6, 4.5, 9, 68],
+      law: 'Lot lines are redrawn. Current zoning may not allow this.', drawn: '4 sixplexes and 6 rowhouses',
       say: 'Four sixplexes and six rowhouses, in the shapes and colors of older DC rows. Lot lines are redrawn for this illustration.',
       more: 'Seven detached houses stand here today. The block is zoned R-1B, and current zoning may not allow this. The seven real lots would have to be divided again: six are about 40 feet wide, and the new ones are about 21 to 61 feet. The homes are counted from the drawing, not worked out by the zoning rules in this map.' },
-    { id: '1st-street', name: '1st Street SE', what: 'A sixplex like a rowhouse', adr: '415 and 417 1st St SE', own: 'pair', lots: [5802423, 5801514], lot: 5802423, type: 'moderate', o: [399472.3, 135176.3], t: [0, 1], n: [-1, 0], w: 12.4, light: 'morning', block: [6.3, 9, 3.6, -.5, 4.6, 1, 78], walk: [6.3, 9, 1.68, -.5, 4.6, 1, 78] /* between the two street trees */,
+    { id: '1st-street', name: '1st Street SE', what: 'A sixplex like a rowhouse', adr: '415 and 417 1st St SE', own: 'pair', lots: [5802423, 5801514], lot: 5802423, type: 'moderate', o: [399472.3, 135176.3], t: [0, 1], n: [-1, 0], w: 12.4, light: 'morning', lift: [.12, .24] /* on a phone, up and along to where the roofs are */, block: [6.3, 9, 3.6, -.5, 6.6, 1, 82], walk: [6.3, 9, 1.68, -.5, 6.4, 1, 84] /* between the two street trees */,
+      law: 'Two lots are joined. Current zoning may not allow this.', drawn: '1 sixplex',
       say: 'Six homes in a building two rowhouses wide, with two front doors.',
       more: 'Two houses from 1961 stand here today, on two lots that would be joined. This is a concept drawing. The homes are counted from the drawing, not worked out by the zoning rules in this map. The site is in the Capitol Hill Historic District, so new work would need historic review.' }
   ];
@@ -56,7 +58,7 @@
   function pose(e, c, plain) {
     const [x, y] = spot(e, c.a, c.b), [tx, ty] = spot(e, c.ta, -c.ti), d = Math.hypot(tx - x, ty - y); let yaw = Math.atan2(tx - x, ty - y), pitch = Math.atan2(c.th - c.eye, d), fov = c.fov;
     if (!plain) { const m = document.getElementById('map').getBoundingClientRect(), k = card.getBoundingClientRect(), W = m.width, H = m.height, low = k.width > W * .8, free = low ? W : W - (k.right - m.left), asp = (low ? W / Math.max(120, k.top - m.top) : free / H), half = v => Math.tan(v * Math.PI / 360);
-      const want = half(fov) * Math.min(1.5, Math.max(1, 1.5 / asp)) * (low ? H / Math.max(120, k.top - m.top) : 1); fov = clamp(2 * Math.atan(want) * 180 / Math.PI, 20, 96); const h = half(fov); if (low) pitch -= Math.atan((1 - (k.top - m.top) / H) * h); else yaw -= Math.atan((k.right - m.left) / H * h); }
+      const want = half(fov) * Math.min(1.5, Math.max(1, 1.5 / asp)) * (low ? H / Math.max(120, k.top - m.top) : 1); fov = clamp(2 * Math.atan(want) * 180 / Math.PI, 20, 96); const h = half(fov); if (low) { pitch -= Math.atan((1 - (k.top - m.top) / H) * h); if (e.lift) { yaw += e.lift[0]; pitch += e.lift[1]; } } else yaw -= Math.atan((k.right - m.left) / H * h); }
     return { x, y, yaw, pitch, eye: c.eye, fov, near: .3 };
   }
   const put = () => { if (!cur || !orb) return; const V = R().V, [x, y] = spot(cur, 0, 0); Object.assign(V, { x, y, d: 90, pitch: .5, yaw: Math.atan2(cur.n[0], cur.n[1]) }); V.st = pose(cur, orb); R().redraw(); };
@@ -76,8 +78,8 @@
     for (const f of L) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `designs/${f}.js`; s.onload = ok; s.onerror = () => no(Error(f)); document.head.append(s); }).then(() => ran.add(f));
     coming = null;
   })().catch(e => { coming = null; throw e; });
-  // The 1st Street front faces east, so it is shown in morning light. The light a visitor had comes back, and nothing is saved.
-  let lit = null; const light = k => { const L = root.Look, to = k || lit; if (k && lit === null) lit = L.state.preset; if (!k) lit = null; if (to && L.state.preset !== to) { L.state.preset = to; L.apply(); R().redraw(); } };
+  // The 1st Street front faces east, so it is shown in morning light. The light a visitor had comes back. Look.held keeps it, so other settings saved meanwhile save that one. If they pick a light themselves while here, theirs stays.
+  let lit = false; const light = k => { const L = root.Look, to = k || lit && L.held; if (k && !lit) { L.held = L.state.preset; lit = true; } if (!k) { lit = false; L.held = null; } if (to && L.state.preset !== to) { L.state.preset = to; L.apply(); R().redraw(); } };
   const design = () => cur && !cur.own && pick && OF[cur.id].find(d => d.id === pick[0]) || null;
   const choose = (e, slug, n) => { const L = OF[e.id], d = L.find(q => q.slug === slug) || L[0]; return [d.id, d.pal[clamp((n | 0) - 1, 0, d.pal.length - 1)]]; };
   // For the two drawn by hand: a finish and a roof.
@@ -131,7 +133,7 @@
     if (!cur) return null; stopMove(true); const r = R(), { ren, cam, V, N, scene } = r, max = ren.capabilities.maxTextureSize, keep = V.st, sizes = o.size ? [o.size] : [[1920, 1080], [1280, 720]]; let out = null;
     for (const [w, h] of sizes) { if (Math.max(w, h) > max) continue;
       try { ren.setPixelRatio(1); ren.setSize(w, h, false); if (ren.domElement.width !== w) throw Error('size'); cam.aspect = w / h; V.st = pose(cur, orb, true); r.place(); N.dome.position.copy(cam.position); N.trees(true); N.changed(); N.maps(); root.Contact.render(ren, scene, cam, V); if (ren.getContext().isContextLost()) throw Error('lost');
-        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(ren.domElement, 0, 0); if (o.credit !== false) { const f = Math.round(h / 60), a = `DC Vision · ${cur.adr} · ${today ? 'Today' : cur.own === 'block' ? 'Illustration with lot lines redrawn, not a proposal' : 'Illustrative scenario, not a proposal'}`, b = 'City data and air photo: DC, CC BY 4.0. Fronts are drawings, not surveys.'; x.fillStyle = 'rgba(20,22,24,.72)'; x.fillRect(0, h - f * 2, w, f * 2); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = `600 ${f}px system-ui,sans-serif`; x.fillText(a, f, h - f); x.font = `${f * .86}px system-ui,sans-serif`; x.textAlign = 'right'; x.fillText(b, w - f, h - f); }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(ren.domElement, 0, 0); if (o.credit !== false) { const f = Math.round(h / 60), a = `DC Vision · ${cur.adr} · ${today ? 'Today' : cur.law ? cur.law + ' Not a proposal.' : 'Illustrative scenario, not a proposal'}`, b = 'City data and air photo: DC, CC BY 4.0. Fronts are drawings, not surveys.'; const A = `600 ${f}px system-ui,sans-serif`, B = `${f * .86}px system-ui,sans-serif`; x.font = A; const wa = x.measureText(a).width; x.font = B; const two = wa + x.measureText(b).width > w - f * 4, k = two ? 3.6 : 2; /* two lines where one would run together */ x.fillStyle = 'rgba(20,22,24,.72)'; x.fillRect(0, h - f * k, w, f * k); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = A; x.fillText(a, f, h - f * (k - 1), w - f * 2); x.font = B; if (!two) x.textAlign = 'right'; x.fillText(b, two ? f : w - f, h - f, w - f * 2); }
         out = c; } catch (e) { console.warn('Picture', w, h, e); }
       V.st = keep; root.Contact.set(false); root.Contact.set(true); r.fit(); r.place(); N.trees(true); r.redraw(); if (out) break; }
     return out;
@@ -149,7 +151,7 @@
     if (!box) return; const act = document.activeElement, f = act && box.contains(act) ? Object.entries(act.dataset)[0] : null; card.classList.toggle('ex', !!cur);
     if (!cur) box.innerHTML = `<button type="button" class="exo" data-x="list" aria-expanded="${open_}">Explore examples</button>${open_ ? four() : ''}`;
     else { const t = result;
-      box.innerHTML = `<div class="exh"><h2>${cur.name}</h2><button type="button" class="lnk" data-x="exit">Exit examples</button></div><p class="exw${cur.own === 'block' ? ' must' : ''}">${cur.what}, ${cur.adr}</p>
+      box.innerHTML = `<div class="exh"><h2>${cur.name}</h2><button type="button" class="lnk" data-x="exit">Exit examples</button></div><p class="exw">${cur.what}, ${cur.adr}</p>${cur.law ? `<p class="sm exz">${cur.law}</p>` : ''}
       ${note && !t ? '' : t ? `<p class="exn"><b>+${nf(t.homes - t.was)} homes</b><span>${nf(t.was)} today, ${nf(t.homes)} with new homes · ${t.tall} floors</span></p>` : '<p class="exn"><b>Loading</b><span>Drawing the block</span></p>'}
       ${E.study ? choices() : ''}
       ${seg('Show', [['1', 'Today'], ['0', 'With new homes']], today ? '1' : '0', 'today')}${seg('View', [['block', 'Block view'], ['sidewalk', 'Sidewalk view']], view, 'view')}
@@ -189,7 +191,9 @@
   async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id || E.study && (cur.own ? mixed(cur, q.finish, q.roof) : choose(cur, q.building, q.material)).join() !== pick.join()) enter(q.id, q); }
   root.addEventListener('hashchange', follow);
 
-  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on ? cur.own ? s.rh ? ['RH', 0] : null : s.lots[0] === cur.lot ? E.study || cur.front : null : null, study: null, plan: null, FINISH, ROOF, mix: remix, OF, build,
+  // For the Appendix: what a hand-drawn example shows. The engine's own answer for these lots is not on the map, so it is not given.
+  const sheet = () => cur && cur.own ? { lots: cur.lots.length, drawn: cur.drawn, law: cur.law, ...(result || {}) } : null;
+  const E = root.Examples = { LIST, sheet, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on ? cur.own ? s.rh ? ['RH', 0] : null : s.lots[0] === cur.lot ? E.study || cur.front : null : null, study: null, plan: null, FINISH, ROOF, mix: remix, OF, build,
     get state() { return { id: cur && cur.id, pick: pick && pick.slice(), result, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
   follow();
 })(window);
