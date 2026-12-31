@@ -12,7 +12,7 @@ Revised design studies. **Conceptual, not code-compliant or permit-ready.** Not 
 | Owner | Files under `src/` |
 |---|---|
 | Lead (architecture of 01 and 08) | `studies/v01.js`, `studies/v08.js`, `studies/v-common.js` (shared shop and lobby parts), `studies/gallery.js`, `review.html` |
-| Rendering | `look.js`, `near.js`, `contact.js`, `buildings.js`, `show/build.js`, `probe.js`, `street/street.js`, `studies/materials.js`, `studies/kit.js`, `studies/common.js`, `studies/host.js`, speed page, new tests |
+| Rendering | `look.js`, `near.js`, `contact.js`, `buildings.js`, `show/build.js`, `probe.js`, `street/street.js`, `studies/materials.js`, `studies/kit.js`, `studies/common.js`, `studies/host.js`, speed page, new tests. For the freeze fix: `app.js`, `compare.js`, `street/marks.js` |
 | Landscape | `studies/landscape.js` |
 
 Need a change in someone else's file: ask its owner. Each person pushes to their own branch, started from the lead's. The lead merges.

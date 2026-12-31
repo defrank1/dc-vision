@@ -11,7 +11,7 @@ if o.page:
     for x in ('review-tools', 'READ ME FIRST.txt', 'start.py'):
         p = out / x; shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
     t = (out / 'review.html').read_text(); assert t.count('</head>') == 1; (out / 'review.html').unlink()
-    (out / 'index.html').write_text(t.replace('</head>', '<script src="page-shim.js"></script>\n</head>')); shutil.copy(HERE / 'tools' / 'page-shim.js', out)
+    (out / 'index.html').write_text(t.replace('</head>', '<script src="page-shim.js"></script>\n</head>').replace('</body>', '<script src="steady.js"></script>\n</body>')); shutil.copy(HERE / 'tools' / 'steady.js', out); shutil.copy(HERE / 'tools' / 'page-shim.js', out)
     bad = [p for p in out.rglob('*') if p.suffix.lower() in ('.pdf', '.zip', '.heic') or 'reference' in p.name.lower()]
     if bad: raise SystemExit(f'Not for a preview: {bad}')
 n = [p for p in out.rglob('*') if p.is_file()]; s = [p.stat().st_size for p in n]
