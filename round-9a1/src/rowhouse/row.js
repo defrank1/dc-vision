@@ -42,7 +42,8 @@
     alt('R1', o => ({ ...bay(o, { ...pt, tile: TILE }), pal: 'coal' })); alt('R2', (o, i) => i ? o : { ...bay(o, pt), pal: 'plum' }); S.R3d = S.R3c; S.R4d = S.R4; S.R5d = S.R5c;
     alt('R6', (o, i) => i === 0 ? bay(o, { ...pt, tile: TILE }) : i === 1 ? o : { ...o, pal: 'copper' }); alt('R7', o => ({ ...o, pal: 'redBronze' })); RH.final = RH.row.map(i => i + 'd'); }
   // Mix and match. RH.mix(finish, roof): 'point', 'low' (both halves), 'low1' (one half) or 'flat'. Brick and paint take any roof; metal and glazed bays stay flat.
-  const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'buff', 'orange', 'rose', 'plumBrick', 'gray', 'ink'], RED = { coal: 1, butter: 1 };
+  // near-black ('ink') is left out of the set: in shade it loses its brick. Its colors stay in draw.js; add 'ink' to this list to bring it back
+  const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'buff', 'orange', 'rose', 'plumBrick', 'gray'], RED = { coal: 1, butter: 1 };
   const roofed = (o, pal, roof) => { const c = RH.PAL[pal]; if (c.bay || ![1, 11].includes(c.wall.m)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
   RH.mix = (pal, roof) => roofed(wide(pal, 417, 415), pal, roof);
   for (const p of SOLID) for (const r of ['point', 'low', 'low1', 'flat']) re('M-' + p + '-' + r, RH.mix(p, r));
