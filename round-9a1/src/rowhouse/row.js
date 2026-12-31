@@ -42,8 +42,8 @@
     alt('R1', o => ({ ...bay(o, { ...pt, tile: TILE }), pal: 'coal' })); alt('R2', (o, i) => i ? o : { ...bay(o, pt), pal: 'plum' }); S.R3d = S.R3c; S.R4d = S.R4; S.R5d = S.R5c;
     alt('R6', (o, i) => i === 0 ? bay(o, { ...pt, tile: TILE }) : i === 1 ? o : { ...o, pal: 'copper' }); alt('R7', o => ({ ...o, pal: 'redBronze' })); RH.final = RH.row.map(i => i + 'd'); }
   // Mix and match. RH.mix(finish, roof): 'point', 'low' (both halves), 'low1' (one half) or 'flat'. Brick and paint take any roof; metal and glazed bays stay flat.
-  // buff, cool gray and near-black ('buff', 'gray', 'ink') were turned down or left out on December 31, 2026. Their colors stay in draw.js
-  const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'orange', 'rose', 'plumBrick', 'barnRed', 'burgundy', 'lemon', 'mustard', 'forest', 'mint', 'blue', 'navy', 'sky', 'pink', 'white'], RED = { coal: 1, butter: 1 };
+  // buff, cool gray and near-black ('buff', 'gray', 'ink') were turned down or left out on December 31, 2026. So were four paints: 'sky', 'lemon', 'mustard', 'mint'. Their colors stay in draw.js
+  const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'orange', 'rose', 'plumBrick', 'barnRed', 'burgundy', 'forest', 'blue', 'navy', 'pink', 'white'], RED = { coal: 1, butter: 1 };
   const roofed = (o, pal, roof) => { const c = RH.PAL[pal]; if (c.bay || ![1, 11].includes(c.wall.m)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
   RH.mix = (pal, roof) => roofed(wide(pal, 417, 415), pal, roof);
   for (const p of SOLID) for (const r of ['point', 'low', 'low1', 'flat']) re('M-' + p + '-' + r, RH.mix(p, r));
@@ -55,7 +55,7 @@
   S.R3e = re2('R3', 'sage', 'low');
   S.R4e = site(1400594, 26.2, 32.7, [[26.2, 6.5, 12.5, 1, full('navy', 5347, 6.5, 0, { door: { wood: 1 } }), 0, 0]]);
   S.R5e = re2('R5', 'barnRed', 'low1');
-  S.R6e = site(1400682, 45.1, 63.6, [[45.1, 6.2, 12.5, 1, roofed(full('forest', 5341, 6.2, 1), 'forest', 'point'), 0, 0], [51.3, 6.1, 12.5, 1, full('sky', 5339, 6.1, 0, { up: 2 }), 0, 0], [57.4, 6.2, 12.5, 1, full('plumBrick', 5337, 6.2, 1), 0, 0]]);
+  S.R6e = site(1400682, 45.1, 63.6, [[45.1, 6.2, 12.5, 1, roofed(full('forest', 5341, 6.2, 1), 'forest', 'point'), 0, 0], [51.3, 6.1, 12.5, 1, full('white', 5339, 6.1, 0, { up: 2 }), 0, 0], [57.4, 6.2, 12.5, 1, full('plumBrick', 5337, 6.2, 1), 0, 0]]);
   S.R7e = re2('R7', 'copper', 'flat');
   RH.block = RH.row.map(i => i + 'e');
 })(window);
