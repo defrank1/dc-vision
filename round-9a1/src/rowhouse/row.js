@@ -43,7 +43,7 @@
     alt('R6', (o, i) => i === 0 ? bay(o, { ...pt, tile: TILE }) : i === 1 ? o : { ...o, pal: 'copper' }); alt('R7', o => ({ ...o, pal: 'redBronze' })); RH.final = RH.row.map(i => i + 'd'); }
   // Mix and match. RH.mix(finish, roof): 'point', 'low' (both halves), 'low1' (one half) or 'flat'. Brick and paint take any roof; metal and glazed bays stay flat.
   const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'buff', 'orange', 'rose', 'plumBrick', 'gray', 'ink'], RED = { coal: 1, butter: 1 };
-  const roofed = (o, pal, roof) => { if (roof !== 'flat' && ['bronze', 'redBronze', 'copper', 'redGlaze', 'greenGlaze'].includes(pal)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
+  const roofed = (o, pal, roof) => { const c = RH.PAL[pal]; if (c.bay || ![1, 11].includes(c.wall.m)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
   RH.mix = (pal, roof) => roofed(wide(pal, 417, 415), pal, roof);
   for (const p of SOLID) for (const r of ['point', 'low', 'low1', 'flat']) re('M-' + p + '-' + r, RH.mix(p, r));
   // The block again. Single-family rowhouses now fill their lots from side to side, so the row touches; the sixplexes keep their own width.
