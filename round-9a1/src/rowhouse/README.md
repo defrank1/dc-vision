@@ -1,6 +1,6 @@
 # Rowhouse-style sixplex: concept study
 
-Six homes in a building a passerby would take for a rowhouse, and one block of detached houses shown with some replaced by rowhouses and such sixplexes. **A concept study.** On December 31, 2026 Andrew approved nine styles as a concept, to be used as mix and match. Five bricks were added after that (buff, burnt orange, dusty rose, plum brown, cool gray) and he has not commented on them yet. A sixth, near-black (`ink`), is left out because it loses its brick in shade; add `'ink'` to `SOLID` in `row.js` to bring it back. None of it is used by the public map or tied to the planning figures.
+Six homes in a building a passerby would take for a rowhouse, and one block of detached houses shown with some replaced by rowhouses and such sixplexes. **A concept study.** On December 31, 2026 Andrew approved nine styles as a concept, to be used as mix and match. Of six bricks added later he kept burnt orange, dusty rose and plum brown; buff, cool gray and near-black are out (`buff`, `gray`, `ink` stay in `draw.js`, unused). Eleven painted colors were added the same day at his request and wait for his review. None of it is used by the public map or tied to the planning figures.
 
 | File | What it holds |
 |---|---|
@@ -29,7 +29,7 @@ await RH.shoot({ cam: [...], size: [1800, 1100] });                 // returns a
 - 32nd Street is zoned R-1B (city map data). The block is an illustration; current zoning may not allow it.
 - Both sixplex sites for A and B are in the Capitol Hill Historic District, so the design would need historic review.
 
-**Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; anything with a metal or terracotta skin or bays always comes out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Finishes: `coal`, `sage`, `redBrick`, `pale`, `butter`, `buff`, `orange`, `rose`, `plumBrick`, `gray`. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
+**Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; anything with a metal or terracotta skin or bays always comes out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Brick: `coal`, `redBrick`, `pale`, `orange`, `rose`, `plumBrick`. Paint: `sage`, `butter`, `barnRed`, `burgundy`, `pink`, `lemon`, `mustard`, `forest`, `mint`, `blue`, `navy`, `sky`, `white`. The paint colors were matched by eye to photos of painted rows in the city's Emerald Street and Bloomingdale historic district guidelines (planning.dc.gov). They are not measured, and no survey says how common each one is. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
 
 Light: the finished 1st Street pictures use the `morning` light. In neutral daylight that front is in shade and dark bricks lose detail.
 
