@@ -16,7 +16,7 @@
   // Painted brick, and newer materials. bay: the bays alone in something else. mod: no brick details, one skin over wall and roof.
   const paint = (c, trim, metal, door, x) => ({ ...pal(c, trim, metal, door, x), wall: mat(c, 11) }), W1 = '#ece7dc', K1 = '#2e2f31';
   Object.assign(RH.PAL, {
-    blue: paint('#5d8399', W1, K1, '#c8a24a', { frame: W1, roof: '#484c52' }),
+    blue: paint('#6a8493', W1, K1, '#c8a24a', { frame: W1, roof: '#484c52' }),
     sage: paint('#97a190', W1, K1, '#5b2f2a', { roof: '#4a4d4c' }),
     butter: paint('#d8b970', W1, K1, '#2f4a4a', { frame: W1, roof: '#54524e' }),
     coral: paint('#c47e66', '#efe6d8', K1, '#26434d', { roof: '#4a4a4d' }),
@@ -40,6 +40,15 @@
     plumBrick: pal('#5a3f42', '#8d7672', '#2a2526', '#b98a52', { roof: '#3c393c' }),
     gray: pal('#8d9092', '#c4c5c3', '#2b2e31', '#a8542f', { roof: '#43474b' }),
     ink: pal('#3b3c40', '#77777a', '#1f2022', '#c08a3e', { roof: '#33353a' }),
+    // painted brick in colors seen on real DC rowhouses: photos in the city's Emerald Street and Bloomingdale historic district guidelines
+    barnRed: paint('#8f463c', W1, K1, '#26343f', { frame: W1, roof: '#4a4c4e' }),
+    burgundy: paint('#693b43', W1, K1, '#c8a24a', { frame: W1, roof: '#46464a' }),
+    lemon: paint('#e3d08e', W1, K1, '#2f4a86', { frame: W1, roof: '#54544f' }),
+    mustard: paint('#a8935f', W1, K1, '#5a2a2c', { frame: W1, roof: '#4c4a46' }),
+    forest: paint('#566e60', W1, K1, '#8a3a2c', { frame: W1, roof: '#474b4a' }),
+    mint: paint('#a5b9ad', W1, K1, '#33475a', { frame: W1, roof: '#50565a' }),
+    pink: paint('#b98f8e', W1, K1, '#2f3f4a', { frame: W1, roof: '#4c4b4e' }),
+    white: paint('#e9e5da', '#d6d0c2', K1, '#26505a', { roof: '#4a4e52' }),
     greenGlaze: { ...pal('#8f857a', '#a79d8f', '#2b2a26', '#8a6234', { roof: '#3c3b38' }), bay: mat('#2f5143', M.glaze), fin: mat('#3a6251', M.glaze) },
     copper: { ...pal('#625e5a', '#8d8a83', '#2a2b2c', '#8a5a34', { roof: '#3a3b3d' }), bay: mat('#74877c', M.seam), fin: mat('#7f9287', M.satin) },
     redGlaze: { ...pal('#6a4a40', '#8b6f60', '#2c2624', '#2d3a3c', { roof: '#3b3634' }), bay: mat('#7a2f28', M.glaze), fin: mat('#8c3a31', M.glaze) },
