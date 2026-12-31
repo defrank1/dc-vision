@@ -30,6 +30,7 @@
     bronze: { ...pal('#574a40', '#7b6a58', '#3f3832', '#8a6234', { roof: '#3c3733', base: '#5f554b' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
     // the same idea in other materials: bays with slim upright ribs, a quiet brick behind
     paleBronze: { ...pal('#cdc2ac', '#d8d0bf', '#3f3832', '#5d4026', { roof: '#4f4d4a' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
+    redBronze: { ...pal('#823f31', '#94705e', '#3f3832', '#4a2f22', { roof: '#3f3a37', base: '#7d6455' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
     greenGlaze: { ...pal('#8f857a', '#a79d8f', '#2b2a26', '#8a6234', { roof: '#3c3b38' }), bay: mat('#2f5143', M.glaze), fin: mat('#3a6251', M.glaze) },
     copper: { ...pal('#625e5a', '#8d8a83', '#2a2b2c', '#8a5a34', { roof: '#3a3b3d' }), bay: mat('#74877c', M.seam), fin: mat('#7f9287', M.satin) },
     redGlaze: { ...pal('#6a4a40', '#8b6f60', '#2c2624', '#2d3a3c', { roof: '#3b3634' }), bay: mat('#7a2f28', M.glaze), fin: mat('#8c3a31', M.glaze) },
@@ -70,6 +71,18 @@
     for (const [u, y] of [[a, T + hs], [e, T + hs]]) { const P = [[u, y - .09, z + .07], [xc, Y - .13, z + .07], [xc, Y + .03, z + .07], [u, y + .03, z + .07]], R = u < xc ? P : [P[1], P[0], P[3], P[2]]; G.q(...R, f); const V = [[u, y + .03, z + .07], [xc, Y + .03, z + .07], [xc, Y + .03, z - .1], [u, y + .03, z - .1]]; G.q(...(u < xc ? V : [V[1], V[0], V[3], V[2]]), f); }
     if (p.fin) for (const u of [L / 2 - .03, L / 2 + .03]) S.box(u - .024, u + .024, T - .3, wy - .04, 0, .15, f);
     if (p.fin) for (const u of [.05, .18, L - .18, L - .05]) { const k = Math.min(u, L - u), y = T + hs + (Y - T - hs) * k / (L / 2) - .1; S.box(u - .024, u + .024, T - .3, y, 0, .15, f); } };
+  // Fifth round. 'lantern': a band of glass on top of the bay under a thin, low pointed lid.
+  // 'twin': the brick front itself rises in one broad gable over each half; the bay stops a floor lower. (A crown of open ribs was tried and dropped: it looked like a fence.)
+  const crest = (G, q, T, p, half) => { const m = p.bay || p.wall, f = p.fin || p.metal, x0 = q.x, x1 = q.x + q.w, xc = (x0 + x1) / 2, a = x0 + q.s, e = x1 - q.s, z = q.pj, R = G.run([[x0, 0], [a, z], [e, z], [x1, 0]]);
+    if (q.peak === 'lantern') { const hb = 1.12, Y = T + hb, o = .2; R.ledge(0, R.len, T - .06, T + .02, -.2, .06, p.metal); G.box(x0 + .02, x1 - .02, T - .02, Y, -1.7, -.02, m);
+      for (let k = 0; k < 3; k++) { const S = R.seg(k), L = S.len, n = k === 1 ? 2 : 1, g = .12, ww = (L - g * (n + 1)) / n, O = []; for (let i = 0; i < n; i++) O.push({ x: g + i * (ww + g), y: T + .06, w: ww, h: hb - .12, fy: T - 1.6, fh: 2.9, tr: [], div: [] }); S.wall(L, T, Y, O, f, .06, p.metal, {}); }
+      const B = [[x0 - o, .04], [a - o * .45, z + o], [e + o * .45, z + o], [x1 + o, .04], [x1 + o, -1.9], [x0 - o, -1.9]], A = [xc, Y + q.ph, -.35]; G.lid(B, Y, p.metal);
+      for (let i = 0; i < 6; i++) { const u = B[i], v = B[(i + 1) % 6], y = Y + .07; G.q([u[0], Y, u[1]], [v[0], Y, v[1]], [v[0], y, v[1]], [u[0], y, u[1]], p.metal); tri(G, [[u[0], y, u[1]], [v[0], y, v[1]], A], m); } return; }
+    const [h0, h1] = half, c = (h0 + h1) / 2, W = h1 - h0, S = G.sub((x, y, d) => [h0 + x, y, d]), Y = T + q.ph, ww = .9, wy = T + .05, wh = 1.35, zb = -5;
+    if (q.hi) { const y0 = q.y0, g = .55, w3 = 1.0, u = (q.w - g - 2 * w3) / 2, O = [u, u + w3 + g].map(x => ({ x, y: q.y3 + .6, w: w3, h: 1.98, fy: q.y3, fh: 2.7, tr: [.5], div: [] })); wall(G.sub((x, y, d) => [x0 + x, y, d]), q.w, y0, T, O, p); }
+    S.wall(W, T - .01, [[0, T - .01], [W, T - .01], [W, T + .02], [W / 2, Y], [0, T + .02]], [{ x: (W - ww) / 2, y: wy, w: ww, h: wh, fy: T - 1, fh: 3, tr: [], div: [] }], p.wall, .19, p.frame, {});
+    G.q([c, Y, .02], [h0, T, .02], [h0, T, zb], [c, Y, zb], p.roof, [0, 0, 0, 3.6, 5, 3.6, 5, 0]); G.q([h1, T, .02], [c, Y, .02], [c, Y, zb], [h1, T, zb], p.roof, [0, 3.6, 0, 0, 5, 0, 5, 3.6]); tri(G, [[h1, T, zb], [h0, T, zb], [c, Y, zb]], p.wall);
+    for (const s of [-1, 1]) { const u = s < 0 ? h0 : h1, P = [[u, T - .10, .05], [c, Y - .12, .05], [c, Y + .05, .05], [u, T + .07, .05]], V = [[u, T + .07, .05], [c, Y + .05, .05], [c, Y + .05, -.25], [u, T + .07, -.25]], k = X => s < 0 ? X : [X[1], X[0], X[3], X[2]]; G.q(...k(P), p.metal); G.q(...k(V), p.metal); } };
   // the way in: a deep reveal, a solid door with one tall pane, glass over it, a number, a lamp
   function entry(G, d, b, p) { const z = -(d.dep || .5), h = d.h || 2.62, dh = 2.13, x0 = d.x, x1 = d.x + d.w, F = { fy: b, fh: 2.9, rw: 2.4, id: d.id || 40 }; const lm = d.wood ? p.wood : p.trim;
     G.q([x0, b + .005, z], [x1, b + .005, z], [x1, b + .005, .02], [x0, b + .005, .02], p.stoop); G.win(x0, b + dh + .05, d.w, h - dh - .05, z, p.frame, F); G.box(x0, x1, b + dh, b + dh + .07, z - .02, z + .08, p.frame, 'x'); const lw = Math.min(1.0, d.w - .1), a = x0 + (d.w - lw) / 2; for (const [u, v] of [[x0, a], [a + lw, x1]]) if (v - u > .01) G.box(u, v, b, b + dh, z - .02, z + .07, p.frame);
@@ -92,7 +105,8 @@
       G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y1 - .02, p.flat); if (y0 > 0) G.lid([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]], y0, p.trim); if (hi < n) B.ledge(0, B.len, y1 - .12, y1 + .03, -.2, .07, p.metal); }
     // base course and cornice follow the bays round
     { const cut = [0, ...o.doors.flatMap(q => [q.x - .17, q.x + q.w + .17]).map(x => sAt(run, x)), run.len]; for (let k = 0; k < cut.length; k += 2) if (cut[k + 1] - cut[k] > .03) { run.strip(cut[k], cut[k + 1], 0, b - .02, .03, p.base, 'x'); run.ledge(cut[k], cut[k + 1], b - .03, b + .06, 0, .055, p.trim); } }
-    if (bays.some(q => q.peak)) { for (let k = 0; k < E.length; k += 2) if (E[k + 1] - E[k] > .05) cornice(G.run([[E[k], 0], [E[k + 1], 0]]), T_, p, 'full'); for (const q of bays) if (q.peak) peak(G, q, T_, p, b); else cornice(G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), T_, p, 'full'); }
+    if (bays.some(q => q.peak === 'twin')) { bays.forEach((q, i) => crest(G, { ...q, y0: Y(q.hi || n) - .1, y3: Y(q.hi || n) }, T_, p, [w * i / bays.length, w * (i + 1) / bays.length])); }
+    else if (bays.some(q => q.peak)) { for (let k = 0; k < E.length; k += 2) if (E[k + 1] - E[k] > .05) cornice(G.run([[E[k], 0], [E[k + 1], 0]]), T_, p, 'full'); for (const q of bays) if (q.peak === 'lantern') crest(G, q, T_, p); else if (q.peak) peak(G, q, T_, p, b); else cornice(G.run([[q.x, 0], [q.x + q.s, q.pj], [q.x + q.w - q.s, q.pj], [q.x + q.w, 0]]), T_, p, 'full'); }
     else cornice(run, T_, p, o.top === 'slim' ? 'slim' : o.top === 'mansard' ? 'slim' : 'full');
     if (o.top !== 'mansard') for (const q of bays) if (q.cap) spire(G, q, T_ + .05, p);
     for (const x of o.pipes || []) { G.box(x - .04, x + .04, .1, T_ - .5, .02, .10, p.metal); G.box(x - .11, x + .11, T_ - .62, T_ - .36, .01, .16, p.metal); }
