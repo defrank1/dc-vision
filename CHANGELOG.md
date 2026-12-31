@@ -2,6 +2,10 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.1 · December 31, 2026
+
+- The four worked examples now show ten new buildings drawn for those exact lots. Each place offers two or three, with a choice of materials. Homes, floors and shop area are the same as before.
+
 ## round-8.1 · December 31, 2026
 
 - The map no longer freezes for a moment when you start to move. It now makes only the picture smaller while moving, not the whole drawing area.

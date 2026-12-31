@@ -85,11 +85,11 @@
       if (me !== ticket) return; const r = R();
       if (!was) { const adv = !document.body.classList.contains('simple'); if (adv) r.toSimple(); for (let i = 0; !r.simple && i < 200; i++) await wait(50); const { st, ...v } = r.V; was = { adv, V: v, st: st ? { ...st } : null, hash: adv ? '#advanced' : /example=/.test(location.hash) ? '' : location.hash, back: null, dup: LIST.some(q => r.sites.has(q.lot)) }; }
       if (today) { r.simpleMap.before(false); today = false; }
-      E.on = true; E.study = null; dress(false); cur = e; pick = choose(e, o.building, o.material); result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
+      const same = cur === e; E.on = true; E.study = null; dress(false); cur = e; pick = choose(e, o.building, o.material); result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
       try { await load(); if (me !== ticket) return; dress(true); E.study = pick; } catch (x) { console.warn('Designs', x); }
       try { const back = await r.simple.scene(null, { lots: new Set([e.lot]), type: e.type, share: 'All', respect: true }); if (!was.back) was.back = back; result = r.simple.state.result; if (!result || !result.homes) throw Error('no building'); }
       catch (x) { console.warn('Example', x); note = 'This example did not load. Check your connection and try again.'; }
-      if (me !== ticket) return; if (was.dup) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
+      if (me !== ticket) return; if (was.dup || same) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
       await settle(me);
     });
   }
