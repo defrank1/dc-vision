@@ -41,12 +41,14 @@
   function free() { if (spare) { toss(spare); spare = null; } if (!rt) return; toss({ rt, a, b, c }); rt = c = null; W = H = 0; }
   // At rest without shading: let the full-size set go, keep the small one so that the next move does not build it again.
   function trim() { const F = root.rezone && root.rezone.full, full = q => !F || q.W === F[0] && q.H === F[1]; if (spare && full(spare)) { toss(spare); spare = null; } if (rt && full({ W, H })) { toss({ rt, a, b, c }); rt = c = null; W = H = 0; if (spare) { ({ rt, a, b, c, W, H } = spare); spare = null; } } }
+  // Whether the canvas smooths edges itself. Asked once and kept: a browser that has just lost the graphics card answers null, and an error here would stop the map for good.
+  let aa = null; const smooths = ren => { if (aa === null) { const q = ren.getContext().getContextAttributes(); if (q) aa = !!q.antialias; } return !!aa; };
   const C = {
     on: true, set(v) { C.on = v; if (!v) free(); if (root.rezone) root.rezone.redraw(); }, get active() { return using && !!rt; }, small: null, goal, scales: ren => !bad && ren.capabilities.isWebGL2 && !!T.WebGLMultisampleRenderTarget, get pixels() { return rt ? W * H + (spare ? spare.W * spare.H : 0) : 0; }, amount: .9,
     // Draws the scene to the screen. Falls back to a plain draw whenever the effect is off, unsupported or out of range.
     render(ren, scene, cam, V) {
       const d = V.st ? Math.max(20, (V.st.eye || 1.75) * 1.4) : V.d, use = C.on && !bad && ren.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget && d < 900 && !root.Look.light() && root.Look.state.on.shade;
-      const can = C.scales(ren), tiny = can ? little(ren) : null, own = can && !ren.getContext().getContextAttributes().antialias; using = !!use;   // own: the canvas does not smooth edges, so every picture goes through the smoothed target
+      const can = C.scales(ren), tiny = can ? little(ren) : null, own = can && !smooths(ren); using = !!use;   // own: the canvas does not smooth edges, so every picture goes through the smoothed target
       if (!use && !tiny && !own) { if (rt) root.Look.light() ? free() : trim(); ren.render(scene, cam); return; }
       if (!qs) make(ren); size(ren); if (spare && root.Look.light()) { toss(spare); spare = null; }
       ren.setRenderTarget(rt); ren.render(scene, cam); const auto = ren.info.autoReset; ren.info.autoReset = false;
