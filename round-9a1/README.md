@@ -1,10 +1,11 @@
 # Round 9A.1, in development
 
-Revised design studies. **Unapproved, conceptual, not code-compliant or permit-ready.** Not part of the public map: the website is made from `site/` only.
+Revised design studies. **Conceptual, not code-compliant or permit-ready.** Not part of the public map: the website is made from `site/` only.
 
 - `src/` holds only the files that differ from Round 9A. Everything else is read from `round-9a/preview/`, which stays untouched.
 - `python3 round-9a1/tools/serve.py` opens the two together. `python3 round-9a1/tools/build.py OUT` writes them as one folder.
-- Andrew approved the plan on 2026-12-29. **01 Garden villa and 08 The Wave come first, with landscape and the shared rendering work. The other eight wait for his visual approval of those two.**
+- Andrew approved the plan on 2026-12-29, 01 and 08 on 2026-12-30, and 02 to 07, 09 and 10 on 2026-12-31. **All ten designs are finished for this round.** That approves the designs only: nothing here is released, merged to `main` or in the citywide map.
+- Main materials: 01 warm timber, 04 red brick with dark bronze, 05 larch, 06 dark green frame, 08 clay with smooth round bays, 09 terracotta corner beside pale brick, 10 dark bronze. Other palettes are options. Do not change an approved design; add a new option beside it.
 - Private reference pictures never go in this repository.
 
 ## Who edits what
