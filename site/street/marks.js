@@ -102,7 +102,7 @@
   const layer = {
     name: 'marks', label: 'Street markings', get on() { return on; }, set on(v) { on = v; if (!v && X) clear(); }, init(x) { X = x; }, drop(t) { drop(t); t.mkd = null; },
     frame() {
-      if (!X || !X.city()) return false; if (!pack) { open(); return false; } let more = false; X.ren.getDrawingBufferSize(res.value); const high = X.cam.position.y > 420;
+      if (!X || !X.city()) return false; if (!pack) { open(); return false; } let more = false; root.Contact.goal(X.ren, res.value); const high = X.cam.position.y > 420;
       for (const t of X.tiles.values()) { const g = t.near && t.near.gm; if (!g) continue; const m = live.get(t.ti); if (m) { if (m.mesh.visible !== g.visible) m.mesh.visible = g.visible; const c = high ? m.near : m.all; if (m.mesh.geometry.drawRange.count !== c) m.mesh.geometry.setDrawRange(0, c); continue; } if (!t.mkd) { if (!opening.has(t)) read(t); continue; } if (!job) job = { t, g: build(t, t.mkd) }; more = true; }
       const end = performance.now() + 4; while (job && performance.now() < end) { let r; try { r = job.g.next(); } catch (e) { console.error('Street markings', e.stack || e); r = { done: true, value: null }; job.t.mkd = { M: [], L: [], X: [] }; if (failed++ > 5) { job = null; return false; } } if (r.done) { const t = job.t, m = r.value; job = null; if (m && X.tiles.get(t.ti) === t) { live.set(t.ti, m); t.grp.add(m.mesh); m.mesh.visible = t.near.gm.visible; cut(t, true); if (dbg) spots(); X.redraw(); } else if (m) m.mesh.geometry.dispose(); break; } }
       return more || !!job;

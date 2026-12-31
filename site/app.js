@@ -11,7 +11,9 @@ document.addEventListener('visibilitychange', () => { idle = 0; keys.clear(); if
 
 // ---------- renderer and shared shader ----------
 const cv = $('c'); let ren;
-try { ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+// Edges are smoothed in the picture's own targets (contact.js). Asking the canvas to do it as well made every finished picture pay for it twice, at full size. Browsers without WebGL 2 still need it.
+const webgl2 = () => { try { const g = document.createElement('canvas').getContext('webgl2'), e = g && g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return !!g; } catch (e) { return false; } };
+try { ren = new T.WebGLRenderer({ canvas: cv, antialias: !webgl2(), powerPreference: 'high-performance' }); }
 catch (e) { $('loadt').textContent = 'This map needs WebGL, which is turned off or missing in this browser.'; $('loadp').hidden = true; throw e; }
 ren.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 1, 40000);
@@ -670,15 +672,19 @@ const native = () => Look.light() ? 1 : Math.min(devicePixelRatio || 1, small ? 
 // Buttons and text are not part of it. It starts after a short sustained move, has two levels so a changing speed does not flip it back and forth, and
 // goes back to full sharpness a quarter second after the view rests. The speed tests and Sharpest hold it off.
 // If frames stay slow while moving, it uses still fewer pixels, and that is all it ever does: the page never switches streets, trees, houses or a saved choice off by itself.
-const Motion = { on: true, hold: false, level: 0, SIZE: [0, 2e6, 1.3e6, .9e6], need: 0, ema: 20, n: 0, ease: false, changes: 0, log: [], at: 0, last: -1e9, from: 0, v: 0, was: null, rest: true,
+// The canvas keeps its size: only the picture inside it is drawn smaller (Contact.small). Where a browser cannot do that, or steady is off, the canvas itself is resized as before.
+const Motion = { on: true, hold: false, steady: true, level: 0, SIZE: [0, 2e6, 1.3e6, .9e6], need: 0, ema: 20, n: 0, ease: false, changes: 0, log: [], at: 0, last: -1e9, from: 0, v: 0, was: null, rest: true,
   get ready() { return Motion.on && !Motion.hold && !(self.rezone && self.rezone.noAuto) && Look.state.quality === 'auto'; },
-  ratio() { const b = native(), w = $('map').clientWidth, h = $('map').clientHeight; return Motion.level ? Math.min(b, Math.sqrt(Motion.SIZE[Motion.level] / Math.max(1, w * h))) : b; },
+  ratio() { const b = native(), w = $('map').clientWidth, h = $('map').clientHeight; return Motion.level && !Motion.inside ? Math.min(b, Math.sqrt(Motion.SIZE[Motion.level] / Math.max(1, w * h))) : b; },
+  get inside() { return Motion.steady && Contact.scales(ren); },
+  // The size of the picture inside the canvas while moving, or null for the whole canvas.
+  small() { if (!Motion.level || !Motion.inside) return null; const f = self.rezone.full, k = Math.sqrt(Motion.SIZE[Motion.level] / Math.max(1, f[0] * f[1])); return k < 1 ? { w: Math.floor(f[0] * k), h: Math.floor(f[1] * k), of: f } : null; },
   set(v) { Motion.on = !!v; try { localStorage.setItem('rezone-dc.motion', v ? 'on' : 'off'); } catch (e) { /* private window */ } redraw(); },
   // Called with the time between two drawn pictures. Only slow movement counts. The size goes down one step at once, and back up only between movements.
   pace(gap) { if (!Motion.level) return; Motion.ema = Motion.ema * .85 + gap * .15; if (Motion.ema > 45) { Motion.ease = false; if (++Motion.n > 6 && Motion.level < 3) { Motion.need = Motion.level + 1; Motion.n = 0; Motion.ema = 30; } } else { Motion.n = 0; if (Motion.ema < 20 && Motion.level === Motion.need) Motion.ease = true; } },
   // In words, for both modes' settings.
   says() { const M = v => (v / 1e6).toFixed(1), b = native(), full = $('map').clientWidth * $('map').clientHeight * b * b, q = Look.state.quality; return q === 'high' ? 'Sharpest draws every pixel all the time, so nothing is reduced while the map moves. Choose Automatic for smoother movement.' : q === 'light' ? 'Lighter keeps one size and simpler shadows all the time, so nothing more is reduced while the map moves.' : !Motion.on ? 'Automatic, with this switched off: every pixel is drawn while the map moves.' : full <= Motion.SIZE[2] ? `Not needed in this window: ${M(full)} million pixels is already small.` : `This window has ${M(full)} million pixels. While the map moves, the 3D picture uses at most ${M(Math.min(full, Motion.SIZE[1]))} million, or as few as 0.9 million if movement is slow. Streets, trees and buildings all stay.`; },
-  use(level, now) { if (Motion.level === level) return; Motion.level = level; Motion.at = now; const r = Motion.ratio(); if (Math.abs(ren.getPixelRatio() - r) < 1e-4) return; ren.setPixelRatio(r); Motion.changes++; Motion.log.push([Math.round(now), level, cv.width, cv.height]); if (Motion.log.length > 200) Motion.log.shift(); Motion.skip = dirty = true; },
+  use(level, now) { if (Motion.level === level) return; Motion.level = level; Motion.at = now; const r = Motion.ratio(), p = Contact.small, q = Contact.small = Motion.small(), same = Math.abs(ren.getPixelRatio() - r) < 1e-4; if (same && (p && p.w) === (q && q.w) && (p && p.h) === (q && q.h)) return; if (!same) ren.setPixelRatio(r); Motion.changes++; Motion.log.push([Math.round(now), level, ...self.rezone.drawn]); if (Motion.log.length > 200) Motion.log.shift(); Motion.skip = dirty = true; },
   step(now) {
     const s = V.st || V, q = [s.x, s.y, s.yaw, s.pitch, V.st ? s.eye || 1.75 : V.d, V.st ? 1 : 0], p = Motion.was; Motion.was = q; if (!Motion.ready) { Motion.use(0, now); return false; }
     if (p && p[5] === q[5]) { const far = Math.max(8, q[4]), d = Math.hypot(q[0] - p[0], q[1] - p[1]) / far + Math.abs(q[4] - p[4]) / far + (Math.abs(Math.atan2(Math.sin(q[2] - p[2]), Math.cos(q[2] - p[2]))) + Math.abs(q[3] - p[3])) * 1.2; if (d <= 1e-5) { if (now - Motion.last > 350) Motion.rest = true; } else { if (Motion.rest) { Motion.rest = false; Motion.from = now; Motion.v = 0; Motion.n = 0; Motion.ema = 20; if (Motion.ease) { Motion.ease = false; Motion.need = Math.max(0, Motion.need - 1); } } const dt = Math.max(8, Math.min(2000, now - Motion.last)) / 1000; Motion.v = Motion.v * .7 + d / dt * .3; Motion.last = now; } }
@@ -688,7 +694,7 @@ const Motion = { on: true, hold: false, level: 0, SIZE: [0, 2e6, 1.3e6, .9e6], n
 try { if (localStorage.getItem('rezone-dc.motion') === 'off') Motion.on = false; } catch (e) { /* private window */ }
 const fit = () => { const r = Motion.ratio(); if (ren.getPixelRatio() !== r) ren.setPixelRatio(r); size(); if (N) N.lite(Look.light() ? .4 : 1); };
 let resized = 0;
-function size() { const w = $('map').clientWidth, h = $('map').clientHeight; if (!w || !h) return; resized++; const r = Motion.ratio(); if (Motion.level && Math.abs(ren.getPixelRatio() - r) > 1e-4) ren.setPixelRatio(r); ren.setSize(w, h, false); cam.aspect = w / h; redraw(); }
+function size() { const w = $('map').clientWidth, h = $('map').clientHeight; if (!w || !h) return; resized++; const r = Motion.ratio(); if (Motion.level && Math.abs(ren.getPixelRatio() - r) > 1e-4) ren.setPixelRatio(r); ren.setSize(w, h, false); Contact.small = self.rezone ? Motion.small() : null; cam.aspect = w / h; redraw(); }
 const ro = new ResizeObserver(size); ro.observe($('map'));
 let last = performance.now(), tick = 0, tick2 = 0, drawn = 0, frames = 0;
 function frame(now) {
@@ -938,7 +944,7 @@ function stats(runs=0){
 }
 $('measure').onclick=()=>{ const q=stats(20), M=n=>(n/1e6).toFixed(2)+' million', k=$('bview').value;
   $('measured').textContent=[(k?VIEWS[k].name:'Current view')+(q.settled?'':' (still loading, so measure again)'),`${q.frameMs} ms per frame (${Math.round(1000/q.frameMs)} per second), or ${q.shadowFrameMs} ms when shadows are redrawn`,`${M(q.main.triangles)} triangles in ${nf(q.main.calls)} draw calls, plus ${M(q.passes.triangles)} in ${nf(q.passes.calls)} for shadows`,`${nf(q.buildings)} buildings loaded, ${nf(q.detailed)} in full detail`,`About ${nf(q.geometryMB)} MB of shapes and ${nf(q.textureMB)} MB of images`,`${q.size.join(' × ')} pixels on ${q.gpu}`].join('\n'); };
-self.rezone = { Motion, place, fit: () => fit(), get peek() { return peek; }, get full() { const b = native(); return [Math.floor($('map').clientWidth * b), Math.floor($('map').clientHeight * b)]; }, tileLog, get resized() { return resized; }, redraw, quality: () => { Motion.need = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
+self.rezone = { Motion, get drawn() { const q = Contact.small; return q ? [q.w, q.h] : [cv.width, cv.height]; }, place, fit: () => fit(), get peek() { return peek; }, get full() { const b = native(); return [Math.floor($('map').clientWidth * b), Math.floor($('map').clientHeight * b)]; }, tileLog, get resized() { return resized; }, redraw, quality: () => { Motion.need = 0; fit(); }, get asleep() { return !!asleep; }, U, ren, scene, cam, plans, reapply, stats, restyle, view, VIEWS, visuals, frontage:()=>Frontages.describe(chosen()[0]?.frontage), get N() { return N; }, buildNew, nb, V, tiles, sites, sel, loadTile, choose, rezone, lotOf, lotAt, simpleMap, toSimple, toAdvanced, get simple() { return smp; }, get far() { return farCity; }, get moving() { return moving(); }, get frames() { return frames; }, get city() { return city; } };
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);
 }
 if (Look.sync) Look.sync();

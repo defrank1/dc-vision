@@ -34,6 +34,7 @@ A check that did not run is **NOT RUN**, never passed. Do not edit an expected n
 | Petworth and Dupont totals | `pinned.test.js`: all 140 results against `docs/simple/simple-3.csv` | Yes |
 | Before, both modes | `core_use.py` for what is shown and hidden; `detail.py` (Simple) and `toggles.py` (Advanced) for the picture | Yes; pictures `full-checks` for Simple, by hand for Advanced |
 | Streets, trees or houses disappearing | `tests/simple/detail.py`, Petworth in Simple | `full-checks` |
+| Freezing when the map starts to move: the canvas keeps its size and only the picture inside it gets smaller | `tests/simple/motion.py` for the rule; `tests/simple/steady.py` for the picture | `full-checks` for `motion.py`; `steady.py` by hand |
 | Example links | `core_use.py`; more in `examples.py` | Yes |
 | Phone layout | `core_use.py`, main controls in Simple; more in `simple.py`. Advanced has none | Yes |
 | Advanced planning results | `tests/round7d/planning.py`, 173 recorded results | `full-checks` |

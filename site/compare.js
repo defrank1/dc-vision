@@ -202,7 +202,7 @@
   const sizeNow = () => [$('map').clientWidth, $('map').clientHeight, devicePixelRatio].join();
   async function pan(o = {}) {
     if (running) return null; const stop0 = needs(); if (stop0.length) return { valid: false, reason: stop0[0][1], text: stop0.map(n => n[1]).join(' '), blocked: stop0 }; stopFly(); o = { seconds: 8, quiet: 700, load: 60000, scene: true, ...o };
-    const me = running = { stop: '' }, { V, ren, N } = R(), M_ = R().Motion, H = ren.domElement, was = { V: { ...V, st: V.st && { ...V.st } }, on: M_.on, hold: M_.hold, noAuto: R().noAuto, need: M_.need }, passes = [], log = [], why = new Set(), O = origin(), full = R().full[0] * R().full[1], view0 = sizeNow(), T0 = performance.now(); let back = null, fail = null; ui();
+    const me = running = { stop: '' }, { V, ren, N } = R(), M_ = R().Motion, H = ren.domElement, was = { V: { ...V, st: V.st && { ...V.st } }, on: M_.on, hold: M_.hold, noAuto: R().noAuto, need: M_.need }, passes = [], log = [], why = new Set(), O = origin(), full = R().full[0] * R().full[1], area = () => R().drawn[0] * R().drawn[1], view0 = sizeNow(), T0 = performance.now(); let back = null, fail = null; ui();
     const bar = document.createElement('div'); bar.id = 'chk'; bar.setAttribute('role', 'status'); bar.innerHTML = '<span></span><button type="button">Cancel</button>'; const say = s => { bar.firstChild.textContent = s; }; bar.lastChild.onclick = () => cancel(); $('map').append(bar); bar.lastChild.focus();
     const still_ = ['scard', 'find', 'bar', 'nav', 'panel'].map($).filter(e => e && !e.inert); still_.forEach(e => { e.inert = true; });
     const keysOff = e => { if (e.key !== 'Escape' && !bar.contains(e.target)) { e.stopImmediatePropagation(); if (e.key !== 'Tab') e.preventDefault(); } }; addEventListener('keydown', keysOff, true);
@@ -214,11 +214,11 @@
     async function pass(kind, timed) {
       M_.on = kind === 'on'; M_.hold = false; M_.need = timed ? me.need || 0 : 0; await rest(0, o.quiet, 8000); const A = await count(0); await frame(); await frame(); const f = [], res = [], tri = [], px = []; let reduced = false; const c0 = M_.changes, low = { ...A }; let t0 = await frame(), last = t0, end = null, seen = R().frames, drew = 0;
       for (;;) {
-        const t = (last - t0) / 1000 / S_, p = at(Math.min(10, t)), n = await frame(); check(me); const now = drag(Math.min(10, (n - t0) / 1000 / S_)), s = H.width * H.height; if (R().frames !== seen) { drew++; seen = R().frames; }
+        const t = (last - t0) / 1000 / S_, p = at(Math.min(10, t)), n = await frame(); check(me); const now = drag(Math.min(10, (n - t0) / 1000 / S_)), s = area(); if (R().frames !== seen) { drew++; seen = R().frames; }
         if (p.on || now.on) { f.push(n - last); px.push(s); if (s < full) reduced = true; end = null; } else if (px.length) { if (end == null) end = (LEG.filter(l => t >= l[1]).pop() || [0, 0])[1] * S_ * 1000 + t0; if (end > 0 && s === full) { if (reduced) res.push(n - end); reduced = false; end = -1; } }
         tri.push(ren.info.render.triangles > 10 ? ren.info.render.triangles : 0); const c = watch(kind); for (const k in low) low[k] = Math.min(low[k], c[k]); last = n; if (n - t0 > o.seconds * 1000) break;
       }
-      const sharp = await rest(10, o.quiet, 8000) && H.width * H.height === full, Z = await count(10); if (!sharp) why.add('the picture was not back at full size at the end'); if (timed) passes.push({ kind, moving: f, back: res, px, tri: top_(tri), start: A, end: Z, low, changes: M_.changes - c0, drew }); else me.need = M_.need;
+      const sharp = await rest(10, o.quiet, 8000) && area() === full, Z = await count(10); if (!sharp) why.add('the picture was not back at full size at the end'); if (timed) passes.push({ kind, moving: f, back: res, px, tri: top_(tri), start: A, end: Z, low, changes: M_.changes - c0, drew }); else me.need = M_.need;
     }
     let out = null;
     try {
