@@ -16,6 +16,14 @@ if '--page' in sys.argv:
     for d in ('tiles', 'near', 'shape'):
         for p in sorted((out / d).iterdir()): x, y = map(int, p.stem.split('_')); groups.setdefault((x // 2, y // 2), []).append(p)
     index = {}; (out / 'pack').mkdir()
+    # street detail: squares of a kilometer in groups of nine, and each Metro entrance's two files, already compressed or pictures, so stored as they are
+    more = {}
+    for p in sorted((out / 'street/detail/sq').iterdir()): e, n = map(int, p.stem.split('_')); more.setdefault(('sq', e // 3, n // 3), []).append(p)
+    for i, ps in enumerate(more[k] for k in sorted(more)):
+        b = b''
+        for p in ps: z = p.read_bytes(); index[str(p.relative_to(out))] = [f'detail-{i}.bin', len(b), len(z), 1]; b += z
+        (out / f'pack/detail-{i}.bin').write_bytes(b)
+    shutil.rmtree(out / 'street/detail/sq')
     for i, ps in enumerate(groups[k] for k in sorted(groups)):
         b = b''
         for p in ps: z = gzip.compress(p.read_bytes(), 6, mtime=0); index[str(p.relative_to(out))] = [f'tiles-{i}.bin', len(b), len(z)]; b += z

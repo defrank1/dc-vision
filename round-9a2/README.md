@@ -1,29 +1,31 @@
-# Round 9A.2: street detail at Dupont Circle and five more places
+# Round 9A.2: street detail for the whole District
 
-A development pilot. The live site in `site/` is not touched, and nothing here is approved for it.
+A development version. The live site in `site/` is not touched, and nothing here is approved for it.
 
 | File | What it does |
 |---|---|
-| `src/street/detail.js` | The new layer: lamps, signals, signs, bus flags, bike lanes, Metro entrances, Bikeshare stations, and a lighter road in the areas that have data. One area is loaded at a time. Off or failed, the map draws as before |
-| `src/street/pilot.js` | The pilot page's bar: places, Before and After, Check speed |
-| `tools/serve.py`, `tools/build.py` | Lay this folder over Round 9A.1 and Round 9A, to look at here or as one folder. `--page` packs the map squares (`tools/bundle.js`) for a hosted page |
-| `tools/opendc/place.py` | Dupont: placement from a downloaded Open DC copy. Uses `seventeenth.py` and `dupont_lanes.py`, our drawing of the lanes from the 2025 aerial photo |
-| `tools/opendc/district.py` | Any place in DC: placement from the District's own records, with Open DC's sign rules. `python3 district.py PLACE OPENDC_DIR OUT_DIR` |
-| `tools/opendc/places.py` | The places it knows: box, bus routes, and what was read by hand from the photo (Metro entrances, Bikeshare rows). `wisconsin_lanes.py` and `capitolhill_lanes.py` hold added road paint |
-| `tools/opendc/transit.py`, `metrosigns.js` | Bikeshare rows and Metro entrances. The second paints over Metro's M |
-| `tools/opendc/bake.mjs` | Turns either placement into the three files the layer loads. `sheet.py` is the shared street drawing helper |
-| `NOTICE.md` | Credits, licenses, and what is measured, inferred or guessed |
+| `src/street/detail.js` | The layer: lamps, signals, signs, bus flags, bike and bus lanes, Metro entrances, Bikeshare stations and a lighter road. It loads squares of 1 km within 600 m of the camera and drops them past 900 m. Off or failed, the map draws as before |
+| `src/street/pilot.js` | The review page's bar: places, Before and After, Check speed |
+| `tools/serve.py`, `tools/build.py` | Lay this folder over Round 9A.1 and Round 9A, to look at here or as one folder. `--page` packs squares into fewer files (`tools/bundle.js`) for a hosted page |
 
-The data files (about 8.3 MB for all six places) are **not in this repository**, because two license questions are open. They are in the project's files under
-`round-9a2/pilot-data/`; copy them to `round-9a2/src/street/detail/`, or make them again with the tools.
+## Making the data
+The data (about 9 MB) is **not in this repository**, because license questions are open. A copy is in the project's files under `round-9a2/city-data/`; copy it to `round-9a2/src/street/detail/`.
+To make it again, in `tools/opendc/`, with a downloaded Open DC (commit ed1f614) in `OPENDC` and an empty folder `CITY`:
 
-`detail.js` edits no other file. While it is on, it adds a few lines to three materials that already exist (ground in `near.js`, markings in `marks.js`, the aerial photo under the map in `app.js`),
-behind the switch `dtOn`. If the lines it looks for have changed, it leaves the material alone and says so in the console. Within 45 m the ground then uses
-a smooth shadow test with 9 readings, so thin lamp arms cast whole shadows. A Metro entrance opens a real hole in the ground within 78 m, and street trees that stood in it are left out.
+1. `city_fetch.py CITY`: the District's records.
+2. `routes_fetch.py CITY`, then `routes.py CITY OPENDC`: Metro's route pages, read slowly, about an hour.
+3. `city.py CITY OPENDC`: places everything, square by square, with `district.py` and Open DC's sign rules. 90 seconds.
+4. `metro_city.py`, `station.py`, `places.py`: Metro entrances and Bikeshare rows. The hand readings are in these files.
+5. `paintways.py CITY`, `paint_fetch.py CITY`, `paint_read.py CITY`: green and red road paint by color from the 2025 aerial photo. The photo stays out of the repository.
+6. `place.py`, `wisconsin_lanes.py`, `capitolhill_lanes.py`: Dupont's placement, and road paint read by hand in three places.
+7. `pack.sh CITY DUPONT_WORK PLACES_WORK` and `bake.mjs OPENDC CITY CITY/detail`: small files per square, one shared model file, one pair of files per Metro entrance.
 
-To add a place: give it a box in `places.py`, run `district.py` and `bake.mjs`, and add its id and box to `AREAS` in `detail.js`. The script names every Metro entrance and Bikeshare
-station that nobody has read from the photo yet, and leaves it out. Then check the road markings against the photo, read each stop's routes on Metro's page, and list any Metro canopy the map drew as a building under `hide`.
+## How it draws
+One buffer for near things, one for sign plates, one for glass, one far mesh and one paint mesh per square: about 7 to 12 draw calls. Sign faces and bus flags are painted when needed into one shared picture, 4096 pixels wide (2048 on phones), and reused.
+`detail.js` edits no other file. While it is on, it adds a few lines to three materials that already exist (ground in `near.js`, markings in `marks.js`, the aerial photo in `app.js`), behind the switch `dtOn`.
+If the lines it looks for have changed, it leaves the material alone and says so in the console. Metro openings are cut with an invisible lid drawn before the ground, not with `discard`, which can slow the M1. The smooth shadow test is skipped while the camera moves.
 
-Known limits: only six areas of about 0.3 to 0.8 square kilometers have data; the ground is flat, so slopes and the Connecticut Avenue underpass are missing; signals do not change;
-Tenleytown's west Metro entrance is inside a building and is not drawn. Andrew's M1 was measured on
-version 779c399 only: Connecticut and Q walked at 32.4 ms a frame with the layer and 16.8 without. The savings made since then are unmeasured.
+Checked in software drawing on 31 December 2026: switched off, two views match the old map pixel for pixel; after a walk the picture matches a fresh one; six places in a row and a phone-sized window gave no errors. Real speed is unmeasured.
+
+Known limits: on phones, shadows on the new objects are rough; the ground is flat, so slopes and underpasses are missing; signals do not change; see `NOTICE.md` for what is measured, placed by rule or guessed.
+Andrew's M1, version 82f52fb: Connecticut and Q walked at 32.5 ms a frame with the layer and 17.1 without, Tenleytown 32.5 and 17.6. The changes made since then are unmeasured there.
