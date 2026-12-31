@@ -283,7 +283,7 @@ function makeThings(Kit, H, THREE) {
         vec3 litR(vec3 a,vec3 n,vec3 w,vec3 gn,float D){float d=max(dot(n,sunD)*smoothstep(-.01,.14,dot(gn,sunD)),0.),s=0.;gSun=1.;if(d>0.){gSun=sunNear(w,gn);s=d*gSun;}
           float G=skyFine(w,gn),up=clamp(n.y*.5+.5,0.,1.);return a*(mix(gndC*(.45+.55*G),skyC*G,up*up*(3.-2.*up))+sunC*s);}
         // what a surface mirrors: sky above, a soft street front near the horizon, pavement below
-        vec3 seen(vec3 r,vec3 w,vec3 n){vec3 h=w+r*(24./max(.3,abs(dot(r,n))));float block=wh(vec3(floor(dot(h.xz,vec2(n.z,-n.x))/6.1),4.,2.)),line=4.5+block*3.+3.*n2(h.xz*.3);
+        vec3 seen(vec3 r,vec3 w,vec3 n){if(near91(w))return around(w,r,0.);vec3 h=w+r*(24./max(.3,abs(dot(r,n))));float block=wh(vec3(floor(dot(h.xz,vec2(n.z,-n.x))/6.1),4.,2.)),line=4.5+block*3.+3.*n2(h.xz*.3);
           vec3 far_=mix(vec3(.11,.12,.07),vec3(.36,.29,.24),step(.45,block))*(skyC*1.1+sunC*.40);vec3 rs=mix(far_,skyL(normalize(vec3(r.x,max(r.y,.03),r.z))),smoothstep(line-3.,line+3.,h.y));
           if(r.y<0.)rs=mix(gndC*1.5+sunC*.13+skyC*.10,far_,smoothstep(-.5,-.03,r.y));return rs;}
         vec3 seenR(vec3 r){float a=atan(r.z,r.x)*7.,i=floor(a),f=fract(a);float b0=wh(vec3(i,4.,2.)),b1=wh(vec3(i+1.,4.,2.)),b=mix(b0,b1,smoothstep(.85,1.,f));vec3 f_=mix(vec3(.10,.115,.07),vec3(.34,.27,.22),b)*(skyC*1.1+sunC*.35);
