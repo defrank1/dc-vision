@@ -1,7 +1,7 @@
 // Visual settings for Round 7B/7C, tucked into the panel's visual section.
 (() => {
   const host = document.createElement('details'); host.id = 'lookset'; host.innerHTML = `<summary>Light and surfaces</summary>
-    <label for="lk">Light</label><select id="lk">${Object.entries(Look.PRESETS).filter(([k]) => k !== 'night').map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('')}</select>
+    <label for="lk">Light</label><select id="lk">${Object.entries(Look.PRESETS).filter(([k]) => k !== 'night' && k !== 'late').map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('')}</select>
     <p class="small">For looks, not a shadow study. The Night box is at the bottom of the map.</p>
     <label for="lq">Quality</label><select id="lq"><option value="auto">Automatic</option><option value="high">Sharpest</option><option value="light">Lighter, for smoother movement</option></select>
     <label class="ck"><input type="checkbox" id="lm">Fewer pixels while moving, with Automatic</label><p class="small" id="lmsay"></p>

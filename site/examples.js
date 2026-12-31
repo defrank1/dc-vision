@@ -1,20 +1,39 @@
 // Round 8: four worked examples. Each is one real lot run through the same scenario engine as everything else in Simple; only the choice of front and the
 // cameras are set by hand. Nothing here loads or runs until someone opens one. Links: #example=<id>, with &view=sidewalk and &today if wanted.
+// Round 9: each place offers two or three buildings designed for that lot (designs/), asked for when an example first opens. If they do not arrive, the Round 8
+// front is drawn. A building is a picture only: homes, floors and shops come from the engine and are the same for every one. Links add &building=<name>&material=2.
 (root => {
   // o, t, n: a corner of the lot, the street's direction and the way into the lot, EPSG:26985. w: width of the front. Cameras: a along the street from the
   // middle of the front, b out from the lot line, eye height; then what they look at: along, height, into the lot; and the lens.
   const LIST = [
-    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes in one house', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [12, 14, 8, -1, 4.2, 5, 54], walk: [12, 15.5, 1.68, -1, 5, 5, 52],
-      more: 'A three-story building the size of a large house, with one shared porch. The 1931 house here today has one home. Moderate is a Simple mode setting, not a zoning district.' },
-    { id: 'capitol-hill', name: 'Capitol Hill', what: 'Five homes in a rowhouse', adr: '1112 C St SE', lot: 7004083, type: 'medium', front: ['bay', 0], o: [400789.2, 135367], t: [1, 0], n: [0, 1], w: 6.8, block: [7, 11.5, 8, .5, 5, 1, 66], via: [7, 11.5, 2], walk: [6, 18, 1.68, .3, 5.4, 1, 56],
-      more: 'A brick bay front with a slate top floor. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
-    { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes in stone', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-5, 21, 8, 1.5, 6.4, 2, 62], via: [-5, 20, 5], walk: [-7, 20.5, 1.68, .5, 7, 2, 66],
-      more: 'A five-story apartment building with a stone front and one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
+    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes on one lot', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [12, 14, 8, -1, 4.2, 5, 54], walk: [12, 15.5, 1.68, -1, 5, 5, 52],
+      more: 'Three floors on an ordinary house lot. The 1931 house here today has one home. Moderate is a Simple mode setting, not a zoning district.' },
+    { id: 'capitol-hill', name: 'Capitol Hill', what: 'Five homes in a row', adr: '1112 C St SE', lot: 7004083, type: 'medium', front: ['bay', 0], o: [400789.2, 135367], t: [1, 0], n: [0, 1], w: 6.8, block: [7, 11.5, 8, .5, 5, 1, 66], via: [7, 11.5, 2], walk: [6, 18, 1.68, .3, 5.4, 1, 56],
+      more: 'Four floors between two neighbors. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
+    { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes, one entrance', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-5, 21, 8, 1.5, 6.4, 2, 62], via: [-5, 20, 5], walk: [-7, 20.5, 1.68, .5, 7, 2, 66],
+      more: 'A five-story apartment building with one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
     { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
-      more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals.' }
+      more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' }
   ];
+  // The buildings for each place, first one first. pal: which of a design's materials are offered. plans: what the drawn floor plans hold where that differs from the engine's figure.
+  const SHOPS = 'The drawn plans hold about 65 homes and 7,500 sq ft of shops, fewer than the calculation.';
+  const OF = { 'chevy-chase': [
+      { id: 'V01', slug: 'garden-villa', name: 'Garden villa', pal: [0, 1, 2, 3], say: 'A timber house with a long pitched roof whose eave lines up with its neighbors.' },
+      { id: 'V02', slug: 'carved-house', name: 'Carved house', pal: [0, 1], say: 'One clay shape under one long slope, with a tall cut for the shared door and two balconies.' },
+      { id: 'V03', slug: 'corner-rooms', name: 'Corner rooms', pal: [0, 1], say: 'A calm brick house with one corner opened on two sides at every floor.' }],
+    'capitol-hill': [
+      { id: 'V04', slug: 'bronze-bay', name: 'Bronze bay', pal: [0, 1], say: 'A narrow brick rowhouse with one tall dark bronze bay.' },
+      { id: 'V05', slug: 'folded-front', name: 'Folded front', pal: [0, 1], say: 'One timber front folded like paper, so the living rooms turn toward the afternoon sun.' }],
+    'dupont-circle': [
+      { id: 'V06', slug: 'the-shelf', name: 'The Shelf', pal: [0, 1], say: 'A stack of front porches, one for every home that faces the street.' },
+      { id: 'V07', slug: 'garden-court', name: 'Garden court', pal: [0, 1], plans: 'The drawn plans hold 29 homes, two fewer than the calculation.', say: 'Two brick houses with an open garden between them that everyone walks through to get home.' }],
+    'wisconsin-avenue': [
+      { id: 'V08', slug: 'the-wave', name: 'The Wave', pal: [0, 1, 2], plans: SHOPS, say: 'Rounded bays along the avenue and a round corner, over shops.' },
+      { id: 'V09', slug: 'twin-frontages', name: 'Twin frontages', pal: [0, 1], plans: SHOPS, say: 'Two buildings side by side: rounded terracotta at the corner and pale brick beside it.' },
+      { id: 'V10', slug: 'metropolitan-frame', name: 'Metropolitan frame', pal: [0, 1], plans: SHOPS, say: 'A slim bronze frame that turns the corner in one curve, with an outdoor room for each home.' }] };
+  const FILES = ['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-large', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'probe'];
   const R = () => root.rezone, wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * k * (k * (k * 6 - 15) + 10), nf = n => Math.round(n).toLocaleString('en-US'), calm = () => root.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let box = null, card = null, open_ = false, cur = null, was = null, chain = Promise.resolve(), ticket = 0, view = 'block', today = false, orb = null, move = null, note = '', loading = false, result = null, hold = null, info = false;
+  let box = null, card = null, open_ = false, cur = null, was = null, chain = Promise.resolve(), ticket = 0, view = 'block', today = false, orb = null, move = null, note = '', loading = false, result = null, hold = null, info = false, pick = null, kit = null, plain = null;
   const SECONDS = 9;
 
   // ---------- cameras ----------
@@ -39,28 +58,51 @@
     const me = move = { to }; let t0 = null; const step = now => { if (move !== me) return; t0 = t0 ?? now; const k = clamp((now - t0) / 1000 / SECONDS, 0, 1); orb = blend(a, to, ease(k), cur.via); put(); if (k >= 1) { move = null; paint(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); paint();
   }
 
+  // ---------- the buildings ----------
+  // All files are asked for at once, then run in order. One that failed is asked for again the next time an example opens; one that ran never runs twice.
+  const ran = new Set(); let coming = null;
+  const load = () => coming = coming || (async () => {
+    const L = FILES.filter(f => !ran.has(f)); await Promise.all(L.map(async f => { const r = await fetch(`designs/${f}.js`); if (!r.ok) throw Error(f + ' ' + r.status); await r.text(); }));
+    for (const f of L) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `designs/${f}.js`; s.onload = ok; s.onerror = () => no(Error(f)); document.head.append(s); }).then(() => ran.add(f));
+  })().catch(e => { coming = null; throw e; });
+  const design = () => cur && pick && OF[cur.id].find(d => d.id === pick[0]) || null;
+  const choose = (e, slug, n) => { const L = OF[e.id], d = L.find(q => q.slug === slug) || L[0]; return [d.id, d.pal[clamp((n | 0) - 1, 0, d.pal.length - 1)]]; };
+  // The new buildings need more materials than the map's own, so while one is on view the map builds with a larger set. It gets its own back on the way out.
+  const dress = on => { const r = R(); if (on && plain === null) { kit = kit || root.Kit9Material(r.U); plain = r.useKit(kit) || 0; } else if (!on && plain !== null) { r.useKit(plain || null); plain = null; } };
+  async function build(id, v) {
+    if (!cur || !E.study || pick[0] === id && pick[1] === v) return; stopMove(true); if (hold) hold(false); const me = ticket; E.study = pick = [id, v]; note = ''; loading = true; placed = false; if (today) show(false); link(); paint(); R().simpleMap.redo(); await settle(me); }
+  // First the map's own work, then the light on the new building (probe.js), which starts only when the first is over: placed says so. Each part gives up after 30 seconds, and waited records it.
+  let placed = true; const waited = [];
+  async function settle(me) {
+    const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); q = f() ? 0 : q + 1; } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n]); };
+    placed = false; await until(4, () => r.N.busy(true) || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles); if (!mine()) return;
+    placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy()); if (mine()) { loading = false; paint(); }
+  }
+
   // ---------- in and out ----------
-  const link = () => { if (cur) history.replaceState(null, '', `#example=${cur.id}${view === 'sidewalk' ? '&view=sidewalk' : ''}${today ? '&today' : ''}`); };
+  const link = () => { if (cur) history.replaceState(null, '', `#example=${cur.id}${view === 'sidewalk' ? '&view=sidewalk' : ''}${today ? '&today' : ''}${asLink()}`); };
+  // The first building in its first material is what a plain link opens, so only another choice is written down.
+  const asLink = () => { const d = E.study && design(); if (!d) return ''; const n = d.pal.indexOf(pick[1]); return (n || d !== OF[cur.id][0] ? `&building=${d.slug}` : '') + (n ? `&material=${n + 1}` : ''); };
   function show(t) { today = t; if (cur) R().simpleMap.before(t); link(); paint(); }
   const queue = f => chain = chain.then(f, f);
   async function enter(id, o = {}) {
-    const e = LIST.find(q => q.id === id); if (!e) return; const me = ++ticket; move = null; open_ = true; note = ''; loading = true; if (hold) hold(false);
+    const e = LIST.find(q => q.id === id); if (!e) return; const me = ++ticket; move = null; open_ = true; note = ''; loading = true; placed = false; if (hold) hold(false);
     await queue(async () => {
       if (me !== ticket) return; const r = R();
       if (!was) { const adv = !document.body.classList.contains('simple'); if (adv) r.toSimple(); for (let i = 0; !r.simple && i < 200; i++) await wait(50); const { st, ...v } = r.V; was = { adv, V: v, st: st ? { ...st } : null, hash: adv ? '#advanced' : /example=/.test(location.hash) ? '' : location.hash, back: null, dup: LIST.some(q => r.sites.has(q.lot)) }; }
       if (today) { r.simpleMap.before(false); today = false; }
-      E.on = true; cur = e; result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
+      const same = cur === e; E.on = true; E.study = null; dress(false); cur = e; pick = choose(e, o.building, o.material); result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
+      try { await load(); if (me !== ticket) return; dress(true); E.study = pick; } catch (x) { console.warn('Designs', x); }
       try { const back = await r.simple.scene(null, { lots: new Set([e.lot]), type: e.type, share: 'All', respect: true }); if (!was.back) was.back = back; result = r.simple.state.result; if (!result || !result.homes) throw Error('no building'); }
       catch (x) { console.warn('Example', x); note = 'This example did not load. Check your connection and try again.'; }
-      if (me !== ticket) return; if (was.dup) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
-      const t0 = performance.now(); let q = 0; while (me === ticket && q < 4 && performance.now() - t0 < 30000) { await wait(150); q = r.N.busy() || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles ? 0 : q + 1; }
-      if (me === ticket) { loading = false; paint(); }
+      if (me !== ticket) return; if (was.dup || same) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
+      await settle(me);
     });
   }
   async function exit() {
     ticket++; move = null; open_ = false; if (hold) hold(false);
     await queue(async () => {
-      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; cur = null; orb = null; result = null; loading = false; note = '';
+      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; E.study = pick = null; dress(false); cur = null; orb = null; result = null; loading = false; placed = true; note = '';
       if (w.back) await w.back(); if (w.dup) r.simpleMap.redo(); Object.assign(r.V, w.V); r.V.st = w.st; was = null; history.replaceState(null, '', location.pathname + location.search + w.hash); r.simpleMap.highlight(r.simple.bright); paint(); r.redraw(); if (w.adv) await r.toAdvanced();
     });
   }
@@ -76,28 +118,32 @@
       V.st = keep; root.Contact.set(false); root.Contact.set(true); r.fit(); r.place(); N.trees(true); r.redraw(); if (out) break; }
     return out;
   }
-  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
+  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { if (move) stopMove(true); const at = cur; for (let i = 0; loading && cur === at && i < 400; i++) await wait(150); /* the finished light, not the one on the way */ if (cur !== at) return; const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${E.study ? design().slug + '-' : ''}${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
   async function share() { link(); try { await navigator.clipboard.writeText(location.href); note = 'Link copied.'; } catch (e) { note = 'Copy the address from the address bar.'; } paint(); }
 
   // ---------- card ----------
   const seg = (name, L, now, k) => `<div class="sseg" role="radiogroup" aria-label="${name}">${L.map(([v, t]) => `<button type="button" role="radio" data-${k}="${v}" aria-checked="${v === now}" tabindex="${v === now ? 0 : -1}">${t}</button>`).join('')}</div>`;
   const four = () => `<div class="exl">${LIST.map(e => `<button type="button" data-ex="${e.id}" ${cur === e ? 'aria-current="true"' : ''}><b>${e.name}</b><span>${e.what}</span></button>`).join('')}</div>`;
+  const choices = () => { const d = design(), P = root.Studies.D[d.id].pal, name = i => P[i].n.replace(/^\d+\. /, ''); return `<div class="exd"><label>Building<select data-pick="building">${OF[cur.id].map(q => `<option value="${q.id}" ${q === d ? 'selected' : ''}>${q.name}</option>`).join('')}</select></label><label>Material<select data-pick="material">${d.pal.map(i => `<option value="${i}" ${i === pick[1] ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label></div><p class="sm exs">${about()}</p>`; };
+  const about = () => { const d = design(); return d.say + (d.plans ? ' ' + d.plans : ''); };
   function paint() {
     if (!box) return; const act = document.activeElement, f = act && box.contains(act) ? Object.entries(act.dataset)[0] : null; card.classList.toggle('ex', !!cur);
     if (!cur) box.innerHTML = `<button type="button" class="exo" data-x="list" aria-expanded="${open_}">Explore examples</button>${open_ ? four() : ''}`;
     else { const t = result;
       box.innerHTML = `<div class="exh"><h2>${cur.name}</h2><button type="button" class="lnk" data-x="exit">Exit examples</button></div><p class="exw">${cur.what}, ${cur.adr}</p>
       ${note && !t ? '' : t ? `<p class="exn"><b>+${nf(t.homes - t.was)} homes</b><span>${nf(t.was)} today, ${nf(t.homes)} with new homes · ${t.tall} floors</span></p>` : '<p class="exn"><b>Loading</b><span>Drawing the block</span></p>'}
+      ${E.study ? choices() : ''}
       ${seg('Show', [['1', 'Today'], ['0', 'With new homes']], today ? '1' : '0', 'today')}${seg('View', [['block', 'Block view'], ['sidewalk', 'Sidewalk view']], view, 'view')}
       <div class="exb">${move ? '<button type="button" data-x="skip">Skip to the end</button>' : '<button type="button" data-x="hold" aria-pressed="false">Hold for before</button>'}<button type="button" data-x="save" ${t ? '' : 'disabled'}>Save image</button><button type="button" data-x="share">Copy link</button></div>
       <p class="sm" role="status" aria-live="polite">${note || (loading && t ? 'Adding detail' : '')}</p>
-      <details ${info ? 'open' : ''}><summary>About this example</summary><p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
+      <details ${info ? 'open' : ''}><summary>About this example</summary>${E.study ? `<p class="sm exm">${about()}</p>` : ''}<p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
       <h3>Other examples</h3>${four()}`; }
     if (f) { const n = box.querySelector(`[data-${f[0]}="${f[1]}"]`); if (n) n.focus({ preventScroll: true }); }
   }
   function mount(el, c) {
     box = el; card = c; paint();
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.x !== 'skip' && move && !d.view) stopMove(true); if (d.ex) { if (!cur || cur.id !== d.ex) enter(d.ex); } else if (d.today) show(d.today === '1'); else if (d.view) go(d.view); else if (d.x === 'list') { open_ = !open_; paint(); } else if (d.x === 'exit') exit(); else if (d.x === 'skip') stopMove(true); else if (d.x === 'save') save(); else if (d.x === 'share') share(); });
+    box.addEventListener('change', e => { const k = e.target.dataset.pick; if (!k || !cur) return; const v = e.target.value; k === 'building' ? build(v, OF[cur.id].find(d => d.id === v).pal[0]) : build(pick[0], +v); });
     box.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') info = e.target.open; }, true);
     box.addEventListener('keydown', e => { const b = e.target.closest('[role=radio]'); if (b && /^Arrow/.test(e.key)) { e.preventDefault(); e.stopPropagation(); const o = [...b.parentNode.children].find(q => q !== b), k = Object.entries(o.dataset)[0]; o.click(); const n = box.querySelector(`[data-${k[0]}="${k[1]}"]`); if (n) n.focus(); } });
     hold = v => { const b = box.querySelector('[data-x=hold]'); if (!cur || hold.v === v) return; hold.v = v; R().simpleMap.before(v || today); if (b) { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Today' : 'Hold for before'; } };
@@ -120,11 +166,11 @@
   root.addEventListener('resize', () => { if (cur) setTimeout(put, 60); });
 
   // ---------- links ----------
-  const asked = () => { const q = new URLSearchParams(location.hash.slice(1)), id = q.get('example'); return id && LIST.some(e => e.id === id) ? { id, view: q.get('view'), today: q.has('today') } : null; };
-  async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id) enter(q.id, q); }
+  const asked = () => { const q = new URLSearchParams(location.hash.slice(1)), id = q.get('example'); return id && LIST.some(e => e.id === id) ? { id, view: q.get('view'), today: q.has('today'), building: q.get('building'), material: q.get('material') } : null; };
+  async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id || E.study && choose(cur, q.building, q.material).join() !== pick.join()) enter(q.id, q); }
   root.addEventListener('hashchange', follow);
 
-  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on && s.lots[0] === cur.lot ? E.study || cur.front : null, study: null,
-    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
+  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on && s.lots[0] === cur.lot ? E.study || cur.front : null, study: null, OF, build,
+    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
   follow();
 })(window);

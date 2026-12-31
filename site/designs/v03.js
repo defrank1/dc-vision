@@ -1,0 +1,26 @@
+// V03 Corner rooms, Round 9A.1. A calm brick house, level on top, with one corner opened on two sides at every floor. The detail is all in the brick: ribs between floors and a pierced parapet.
+(root => {
+  const { Kit9, Mat9: M, Studies, S9 } = root, { mat, shade } = Kit9, W0 = 10.2;
+  const pal = [
+    { n: 'Rose-gray brick, oak', swatch: [182, 152, 136], wall: mat('#b8978a', 1), wood: mat('#b98a5c', M.board), lining: mat('#b98a5c', M.beam), frame: mat('#8f6843', M.beam), metal: mat('#4c463d', M.satin), stone: mat('#b7b1a5', M.render), cap: mat('#c0a498', M.render), light: mat('#efe8da', M.render), door: mat('#3f6a5c', M.satin) },
+    { n: 'Cocoa brick, white oak', swatch: [142, 108, 92], wall: mat('#967263', 1), wood: mat('#d0a878', M.board), lining: mat('#d0a878', M.beam), frame: mat('#b98d5f', M.beam), metal: mat('#4a3c34', M.satin), stone: mat('#b7b1a5', M.render), cap: mat('#a68472', M.render), light: mat('#efe8da', M.render), door: mat('#d8a03c', M.satin) }];
+  Studies.add('V03', { name: '03 Corner rooms, revised', site: 'chevy-chase', rev: 'S03', pal, look: { room: 1, linen: 1, lamp: 1 }, note: 'Planning figure: 6 homes; two on each floor.', draw(G, c) {
+    const { d, H, p } = c, x0 = (c.w - W0) / 2, x1 = x0 + W0, zf = -.85, b = .2, f = 3.12, Y = i => b + i * f, n = 3, top = Y(3) + .62, s0 = Y(3) + .16, rw = 3.75, rd = 3.0, pier = .42, xa = W0 - rw, rh = 2.72, F = G.sub((x, y, z) => [x0 + x, y, z + zf]), S = F.sub((x, y, z) => [W0 + z, y, -x]);
+    const A = [.85, 1.1], A2 = [2.4, 1.1], Bx = [4.45, 1.4], hh = 2.35, O = [{ x: Bx[0] - .22, y: b, w: 1.85, h: 2.62, k: 'open', rev: 1.3, line: p.wood, sill: 0 }]; for (let i = 0; i < n; i++) { for (const q of [A, A2]) O.push({ x: q[0], y: Y(i) + .3, w: q[1], h: hh, fy: Y(i), fh: 2.85, rw: 3.6, rx: .6 }); if (i) O.push({ x: Bx[0], y: Y(i) + .3, w: Bx[1], h: hh, fy: Y(i), fh: 2.85, div: [] }); O.push({ x: xa + .2, y: Y(i), w: rw - .2 - pier, h: rh, k: 'open', rev: .24, sill: 0 }); }
+    F.wall(W0, 0, s0, O, p.wall, .38, p.frame, { line: p.lining }); S9.entry(F, Bx[0] - .22, Bx[0] + 1.63, b, 2.62, 1.3, p, { no: '5435' });
+    // ribbed brick under every window above the ground floor, so each stack reads as one tall piece
+    for (let i = 1; i < n; i++) for (const [x, w] of [[A[0], A2[0] + A2[1] - A[0]], Bx]) S9.ribs(F, x, x + w, Y(i) - f + .3 + hh + .06, Y(i) + .24, p.wall);
+    if (G.F) for (const i of [1, 2]) for (const [x, w] of [A, A2, Bx]) F.sub((u, y, z) => [u, y, z - .05]).rail([x + .02, 0], [x + w - .02, 0], Y(i) + .3, p.metal, .78, { nopost: 1 });
+    // the corner rooms: oak ceiling and back walls, open to the street and to the garden side
+    const L = d + zf, sideO = [0, 1, 2].map(i => ({ x: pier, y: Y(i), w: rd - pier - .2, h: rh, k: 'open', rev: .24, sill: 0 })); S.wall(rd, 0, s0, sideO, p.wall, .24, p.frame);
+    for (let i = 0; i < n; i++) { const y = Y(i), cy = y + rh, a = xa, e = W0; F.q([a, y + .005, -.02], [e - .02, y + .005, -.02], [e - .02, y + .005, -rd], [a, y + .005, -rd], i ? p.lining : p.stone, [0, a, 0, e, rd, e, rd, a]); F.q([a, cy, -rd], [e, cy, -rd], [e, cy, -.2], [a, cy, -.2], p.wood, [a, rd, e, rd, e, 0, a, 0]);
+      const Bk = F.sub((x, v, z) => [x + a, v, z - rd]), id = 40 + i * 31; Bk.wall(rw, y, cy, [{ x: .25, y: y + .02, w: 2.75, h: 2.45, div: [.33, .67], fy: y, fh: 2.8, id }], p.wood, .1, p.frame); const Ck = F.sub((x, v, z) => [a + z, v, -rd + x]).sub((x, v, z) => [x, v, z]); Ck.wall(rd, y, cy, [{ x: .35, y: y + .02, w: 1.5, h: 2.45, div: [], fy: y, fh: 2.8, id }], p.wood, .1, p.frame);
+      if (i) { const rl = (Z, u, v, z) => { Z.box(u, v, y + 1.02, y + 1.065, z - .035, z + .035, p.lining, 'x'); Z.box(u, v, y + .08, y + .11, z - .012, z + .012, p.metal, 'x'); if (G.B.far9) return; const m = Math.round((v - u) / (G.F ? .105 : .3)); for (let k = 1; k < m; k++) { const x = u + (v - u) * k / m; Z.box(x - .007, x + .007, y + .11, y + 1.02, z - .015, z + .015, p.metal, 'y', 'tu'); } }; rl(F, a + .2, e - pier, -.12); rl(S, pier, rd - .2, -.12); }
+      F.lamp(a + rw * .45, cy - .005, -1.4, .09); F.chair(a + 1.1 + .3 * i, y, -1.6, .5 - .3 * i, p.lining); F.chair(a + 2.2, y, -1.5, -.5, p.lining); F.table(a + 1.7, y, -1.15, .28, p.light); if (i) S9.pots(F.sub((x, v, z) => [x, v, z]), i === 1 ? a + .35 : a + 1.7, i === 1 ? a + 1.6 : e - .55, y, -.22, p.stone, .44, .8); }
+    // pierced parapet: brick fins you can see the sky through, under a thin brick cap; it runs all the way around
+    const y0 = s0, y1 = top - .07, fins = (Z, L9) => { Z.box(0, L9, y1, top, -.24, .02, p.cap, 'x'); if (G.B.far9) { Z.q([0, y0, 0], [L9, y0, 0], [L9, y1, 0], [0, y1, 0], p.wall); return; } const m = Math.round(L9 / (G.F ? .235 : .47)), w = G.F ? .115 : .23; for (let k = 0; k <= m; k++) { const x = (L9 - w) * k / m; Z.box(x, x + w, y0, y1, -.22, 0, p.wall, 'y', 'tuB'); } }; fins(F, W0); fins(S, L); fins(F.sub((x, y, z) => [-z, y, -L + x]), L); fins(F.sub((x, y, z) => [W0 - x, y, -L - z]), W0);
+    G.lid([[x0, zf], [x1, zf], [x1, -d], [x0, -d]], s0 - .01, mat('#a5a196', M.render));
+    S9.sides(G, x0, x1, zf, d, [s0, s0], Y, n, p, { from: [0, rd], at: [[4.4, .95], [6.7, .95], [12.6, .95], [L - 2.9, .95]], h: 2.05 }); S9.rear(G, x0, x1, d, [[0, s0], [W0, s0]], Y, n, p);
+    S9.yard(G, c, p, x0, x1, x0 + Bx[0] + .7, { one: 1 }); c.report = { homes: 6 };
+  } });
+})(window);
