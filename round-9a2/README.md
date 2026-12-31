@@ -25,7 +25,7 @@ To make it again, in `tools/opendc/`, with a downloaded Open DC (commit ed1f614)
 7. `pack.sh CITY DUPONT_WORK PLACES_WORK` and `bake.mjs OPENDC CITY CITY/detail`: small files per square, one shared model file, one pair of files per Metro entrance.
 
 ## The public version
-Andrew decided on 31 December 2026 that the public version carries everything: Metrobus flags, Metro's M, the District's sign inventory, shelters, and also litter cans and more street-name signs. No license was found for the first four; `NOTICE-public.md` says so and goes with the data as `NOTICE-street-detail.md`. The data is in the project's files under `round-9a2/city-data-public/` (9 MB), with an exact copy beside it as a `.tar`. `src/street/detail.js` is unchanged. After step 6:
+Andrew decided on 31 December 2026 that the public version carries everything: Metrobus flags, Metro's M, the District's sign inventory, shelters, and also litter cans and more street-name signs. No license was found for the first four; `NOTICE-public.md` says so and goes with the data as `NOTICE-street-detail.md`. The data is in the project's files under `round-9a2/city-data-public/` (9 MB), with an exact copy beside it as a `.tar`. Use `src/street/detail.js` from the same commit: street names used to read backward from behind. After step 6:
 
 1. `names_city.py CITY OPENDC DUPONT_WORK`: street-name signs by rule, about 5 minutes. `cans_city.py CITY OPENDC`: litter cans, about 5 minutes.
 2. `city_pack.py CITY OUT DUPONT_WORK PLACES_WORK TILES --public`, then `bake.mjs OPENDC CITY OUT --public`.
