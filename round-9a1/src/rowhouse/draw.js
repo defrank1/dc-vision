@@ -26,6 +26,7 @@
     sky: paint('#a3bcc4', W1, '#3b4146', '#7c3a30', { frame: W1, roof: '#4d5157' }),
     // unpainted, but not red: pale brick with bronze bays, charcoal brick
     bone: { ...pal('#cdc2ac', '#ddd6c6', '#4b3d31', '#6b4a33', { roof: '#4f4d4a' }), bay: mat('#8a765c', M.seam) },
+    pale: pal('#cdc2ac', '#ddd6c6', '#4b3d31', '#6b4a33', { roof: '#4f4d4a' }),
     coal: pal('#6b6965', '#a39f97', '#26272a', '#c08a3e', { roof: '#393b3f' }),
     bronze: { ...pal('#574a40', '#7b6a58', '#3f3832', '#8a6234', { roof: '#3c3733', base: '#5f554b' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
     // the same idea in other materials: bays with slim upright ribs, a quiet brick behind
