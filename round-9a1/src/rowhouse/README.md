@@ -29,3 +29,5 @@ await RH.shoot({ cam: [...], size: [1800, 1100] });                 // returns a
 - Both sixplex sites for A and B are in the Capitol Hill Historic District, so the design would need historic review.
 
 **Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; bronze, copper and glazed terracotta always come out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Finishes: `coal`, `sage`, `redBrick`, `pale`, `butter`, `buff`, `orange`, `rose`, `plumBrick`, `gray`, `ink`. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
+
+Known flaw: a faint dotted line shows up close where a painted low triangle meets the wall below. A backing strip did not hide it, and a cover piece lost the brick texture; both were taken out.
