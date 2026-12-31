@@ -6,7 +6,7 @@
   // o, t, n: a corner of the lot, the street's direction and the way into the lot, EPSG:26985. w: width of the front. Cameras: a along the street from the
   // middle of the front, b out from the lot line, eye height; then what they look at: along, height, into the lot; and the lens.
   const LIST = [
-    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes on one lot', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [12, 14, 8, -1, 4.2, 5, 54], walk: [12, 15.5, 1.68, -1, 5, 5, 52],
+    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes on one lot', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [3.5, 14.5, 6.5, 5.4, 4.4, 4, 60], walk: [3.5, 14.5, 1.68, 5.6, 5.2, 4, 62] /* clear of the utility pole the District records in front */,
       more: 'Three floors on an ordinary house lot. The 1931 house here today has one home. Moderate is a Simple mode setting, not a zoning district.' },
     { id: 'capitol-hill', name: 'Capitol Hill', what: 'Five homes in a row', adr: '1112 C St SE', lot: 7004083, type: 'medium', front: ['bay', 0], o: [400789.2, 135367], t: [1, 0], n: [0, 1], w: 6.8, block: [7, 11.5, 8, .5, 5, 1, 66], via: [7, 11.5, 2], walk: [6, 18, 1.68, .3, 5.4, 1, 56],
       more: 'Four floors between two neighbors. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
@@ -75,7 +75,7 @@
   let placed = true; const waited = [];
   async function settle(me) {
     const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); q = f() ? 0 : q + 1; } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n]); };
-    placed = false; await until(4, () => r.N.busy(true) || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles); if (!mine()) return;
+    placed = false; await until(4, () => r.N.busy(true) || r.simple.busy() || root.Street && Street.busy() || root.Detail && Detail.busy() || r.loadingTiles); if (!mine()) return;
     placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy()); if (mine()) { loading = false; paint(); }
   }
 

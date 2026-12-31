@@ -2,6 +2,14 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.2 · December 31, 2026
+
+- The streets now have their lamps, traffic signals, signs, bus stops, Metro entrances, bike racks and Bikeshare stations, across the whole District.
+- Roads are lighter and less worn, and more green bike lanes and red bus lanes are drawn.
+- "Street detail" at the bottom of the map turns all of it off.
+- Many positions come from city records. Some are placed by rule or guessed: the notes on the page say which. Do not use the signs for parking or driving, or the bus stops for a trip.
+- Zoning rules, protected land and all home counts are unchanged.
+
 ## round-9.1 · December 31, 2026
 
 - The four worked examples now show ten new buildings drawn for those exact lots. Each place offers two or three, with a choice of materials. Homes, floors and shop area are the same as before.

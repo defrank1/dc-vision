@@ -11,6 +11,7 @@ Uses three.js r128 (UMD) and clipper-lib 6.4.2, with custom shaders.
 | `zoning.js` | **Zoning engine**, no rendering. Zone tables `Z` (offered) and `X` (today only), `lookup()` for zone suffixes, `heightAct()`, `frame()` (finds a lot's front, depth, corner, alley), `plex()` (sixplex and fourplex), `alley()`, `design()`/`core()` (main fit), `blocks()`/`court()` (parked courtyard blocks). Works in Node too |
 | `buildings.js` | **Building designs** ("Kit"). A `pen` writes boxes, walls with openings and windows into a mesh buffer. `S` holds small designs (lean, twin, eave, corner, row, fold, shelf), `FA` large facades (steel, wave, twinw, grid, haus), `house()` draws today's houses |
 | `designs/` | Ten buildings for the four worked examples, loaded when one opens. See [Round 9.1](round-9/README.md) |
+| `street/detail.js`, `street/detail/` | Lamps, signals, signs, bus stops, Metro entrances, Bikeshare, bike and bus lane paint, a lighter road. One file per square kilometer, loaded within 600 m of the camera. See [street detail](round-9/STREET-DETAIL.md) |
 | `near.js` | Close-up layer: sun shadows, sky shading, crisp streets, trees, detailed houses near the camera |
 | `app.js` | Tile streaming, camera, picking, selection, rezoning and scenarios, results table, search, undo |
 | `city.json` | Zone, use and historic district names, tile index, water, Metro points, L'Enfant boundary |
