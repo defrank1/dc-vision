@@ -1,7 +1,9 @@
 """Citywide, step 4 (before bake.mjs): one small file per square kilometer, from what city.py placed.
 python3 -I city_pack.py CITY_DIR OUT_DIR DUPONT_WORK_DIR PLACES_WORK_DIR MAP_TILES_DIR
+--public (last): leaves out bus stop flags, shelters, litter bins and everything that came from the sign inventory, and hangs the plates of names_city.py instead. Writes CITY_DIR/bake-public.json.
 Inside the Dupont box the pilot's own placement stays, which place.py took from Open DC. Writes OUT_DIR/sq/E_N.bin, OUT_DIR/index.json, CITY_DIR/bake.json."""
 import sys,json,math,gzip,struct,re,shutil,collections; from pathlib import Path; import numpy as np
+PUB=sys.argv[-1]=='--public'; NOT={'busflag','shelter','trash','recycle'} if PUB else set()
 C,OUT,DUP=map(Path,sys.argv[1:4]); D=json.loads((DUP/'place.json').read_text()); M=json.loads((C/'metro.json').read_text()); BX=D['box']; T0=12
 SQ={p.name:json.loads((p/'place.json').read_text()) for p in sorted((C/'sq').iterdir()) if (p/'place.json').exists()}
 sq=lambda x,z:f'{int((x+399000)//1000)}_{int((138000-z)//1000)}'; indup=lambda x,z:BX[0]<=x<BX[2] and BX[1]<=z<BX[3]
@@ -10,13 +12,21 @@ def state(p):
 Q=collections.defaultdict(lambda:dict(props=[],posts=[],signs=[]))
 def take(d,keep):
     for p in d['props']:
-        if keep(p[1],p[3]) and p[0]!='lift': Q[sq(p[1],p[3])]['props'].append([state(p) if p[0] in('sighead','pedhead') else p[0],*p[1:7],p[8]])
+        if keep(p[1],p[3]) and p[0]!='lift' and p[0] not in NOT: Q[sq(p[1],p[3])]['props'].append([state(p) if p[0] in('sighead','pedhead') else p[0],*p[1:7],p[8]])
+    if PUB: return
     for q in d['posts']:
         if q[4]!=5 and keep(q[0],q[2]): Q[sq(q[0],q[2])]['props'].append([f'post{q[4] if q[4]<5 else 0}',q[0],q[1],q[2],q[3],1,q[6],''])
     for k,x,y,z,r in d['signs']:
         if keep(x,z): Q[sq(x,z)]['signs'].append((d['keys'][k],x,y,z,r))
 for d in SQ.values(): take(d,lambda x,z:not indup(x,z))
 take(D,indup); sheds=[]
+if PUB:
+    done=set()   # a junction on the edge of two squares is named once
+    for f in sorted((C/'names').glob('*.json')):
+        for k,x,y,z,r in json.loads(f.read_text()):
+            t=(k,round(x/3),round(z/3))
+            if any((k,t[1]+i,t[2]+j) in done for i in(-1,0,1) for j in(-1,0,1)): continue
+            Q[sq(x,z)]['signs'].append((k,x,y,z,r)); done.add(t)
 for b in D['bars']: Q[sq(b[1],b[3])]['props'].append(['flexpost',*b[1:5],1,1,''])
 for x,y,z,r,w,l,c in D['sheds']: Q[sq(x,z)]['props'].append([f'shed{len(sheds)}',x,y,z,r,1,1,'']); sheds.append([w,l,c])
 for p in M['lifts']: Q[sq(p[1],p[3])]['props'].append(p[:7]+[''])
@@ -56,5 +66,5 @@ for g,L in(('metro',M['hide']),('sheds',D['hide'])):
         if (t,i) in seen: continue
         seen.add((t,i)); X,Z=[int(v)*1500 for v in t.split('_')]; r=json.loads((Path(sys.argv[5])/f'{t}.json').read_text())['b'][i][3]; x=np.cumsum(r[::2])/10; y=np.cumsum(r[1::2])/10; H[t].append([i,round(X-399000+float(x.mean()),1),round(138000-Z-float(y.mean()),1),g])
 (OUT/'index.json').write_text(json.dumps(dict(names=names,sq=sorted(Q),metro=[[round(m['x'],1),round(m['z'],1)] for m in M['metro']],hide=H),separators=(',',':')))
-(C/'bake.json').write_text(json.dumps(dict(names=names,sheds=sheds,metro=M['metro'])))
+(C/('bake-public.json' if PUB else 'bake.json')).write_text(json.dumps(dict(names=names,sheds=sheds,metro=M['metro'])))
 print(len(Q),'squares',round(tot/1e6,2),'MB, largest',max(idx.items(),key=lambda v:v[1])); print(sum(len(q['props']) for q in Q.values()),'things',sum(len(q['signs']) for q in Q.values()),'sign plates'); print(names)

@@ -44,7 +44,7 @@ return [mk(0), mk(1), mk(2)]; };
     if (m = n.match(/^(sighead|pedhead)(\d)$/)) make(n, G[m[1]], { state: +m[2] }); else if (n === 'flexpost') make(n, [post(0), post(1)]); else if (m = n.match(/^shed(\d+)$/)) make(n, shed(sheds[m[1]]));
     else if (m = n.match(/^post(\d)$/)) { const t = +m[1], p = () => { const p = new PB(from.white); p.mat(TINT[t] || TINT[0], .55, .45).box(THK[t] || .05, 1, t < 2 ? .03 : THK[t], 0, 0, 0, 'd'); return p.geometry(); }; make(n, [p(), p()]); }
     else if (G[n]) make(n, G[n], { face: n === 'busflag' }); else throw Error('no model for ' + n); }
-  const g = G.shelterGlass[0], gp = g.attributes.position.array, shelter = [...g.index.array].flatMap(i => [gp[i * 3], gp[i * 3 + 1], gp[i * 3 + 2]]);
+  const g = G.shelterGlass[0], gp = g.attributes.position.array, shelter = !names.includes('shelter') ? [] : [...g.index.array].flatMap(i => [gp[i * 3], gp[i * 3 + 1], gp[i * 3 + 2]]);
   return { ...pack(out), models, shelter, picture: url(), tris: models.map(m => m.n + ' ' + m.l.map(q => q[3] / 3).join('/')) };
 };
 

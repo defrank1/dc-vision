@@ -24,6 +24,17 @@ To make it again, in `tools/opendc/`, with a downloaded Open DC (commit ed1f614)
 6. `place.py`, `wisconsin_lanes.py`, `capitolhill_lanes.py`: Dupont's placement, and road paint read by hand in three places.
 7. `pack.sh CITY DUPONT_WORK PLACES_WORK` and `bake.mjs OPENDC CITY CITY/detail`: small files per square, one shared model file, one pair of files per Metro entrance.
 
+## The public version
+A copy without anything whose license is missing: no bus stop flags, no Metro M or seal, nothing from the sign inventory (plates and their posts), no shelters, no litter cans. They are taken out of the files, not switched off. Street-name signs are made instead from the District's street centerlines, at mapped signal poles.
+`NOTICE-public.md` goes with it, as `NOTICE-street-detail.md`. The built copy is in the project's files under `round-9a2/city-data-public/`, about 7 MB. `src/street/detail.js` is the same for both. After step 6:
+
+1. `names_city.py CITY OPENDC DUPONT_WORK`: the signs, about 5 minutes.
+2. `city_pack.py CITY OUT DUPONT_WORK PLACES_WORK TILES --public`, then `bake.mjs OPENDC CITY OUT --public`.
+3. `check_public.py OUT CITY/detail` opens every file and stops if something is in it that must not be.
+4. `node ../../tests/signs.cjs OUT` paints every sign face once.
+
+`serve.py --detail OUT` shows it here.
+
 ## How it draws
 One buffer for near things, one for sign plates, one for glass, one far mesh and one paint mesh per square: about 7 to 12 draw calls. Sign faces and bus flags are painted when needed into one shared picture, 4096 pixels wide (2048 on phones), and reused.
 `detail.js` edits no other file. While it is on, it adds a few lines to three materials that already exist (ground in `near.js`, markings in `marks.js`, the aerial photo in `app.js`), behind the switch `dtOn`.
