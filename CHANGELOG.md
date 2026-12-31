@@ -2,6 +2,11 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-8.1 · December 31, 2026
+
+- The map no longer freezes for a moment when you start to move. It now makes only the picture smaller while moving, not the whole drawing area.
+- Zoning rules, protected land, designs and all home counts are unchanged.
+
 ## round-8 · December 28, 2026
 
 - New homes drawn as buildings that belong on their block: porch houses, brick bay fronts, stone apartments, and shops with real shopfronts.
