@@ -45,6 +45,7 @@
   // buff, cool gray and near-black ('buff', 'gray', 'ink') were turned down or left out on December 31, 2026. So were four paints: 'sky', 'lemon', 'mustard', 'mint'. Their colors stay in draw.js
   const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'orange', 'rose', 'plumBrick', 'barnRed', 'burgundy', 'forest', 'blue', 'navy', 'pink', 'white'], RED = { coal: 1, butter: 1 };
   const roofed = (o, pal, roof) => { const c = RH.PAL[pal]; if (c.bay || ![1, 11].includes(c.wall.m)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
+  Object.assign(RH, { slim, roofed, SOLID });   // for fill.js
   RH.mix = (pal, roof) => roofed(wide(pal, 417, 415), pal, roof);
   for (const p of SOLID) for (const r of ['point', 'low', 'low1', 'flat']) re('M-' + p + '-' + r, RH.mix(p, r));
   // The block again. Single-family rowhouses now fill their lots from side to side, so the row touches; the sixplexes keep their own width.
