@@ -25,15 +25,15 @@ To make it again, in `tools/opendc/`, with a downloaded Open DC (commit ed1f614)
 7. `pack.sh CITY DUPONT_WORK PLACES_WORK` and `bake.mjs OPENDC CITY CITY/detail`: small files per square, one shared model file, one pair of files per Metro entrance.
 
 ## The public version
-A copy without anything whose license is missing: no bus stop flags, no Metro M or seal, nothing from the sign inventory (plates and their posts), no shelters, no litter cans. They are taken out of the files, not switched off. Street-name signs are made instead from the District's street centerlines, at mapped signal poles.
-`NOTICE-public.md` goes with it, as `NOTICE-street-detail.md`. The built copy is in the project's files under `round-9a2/city-data-public/`, about 7 MB. `src/street/detail.js` is the same for both. After step 6:
+Andrew decided on 31 December 2026 that the public version carries everything: Metrobus flags, Metro's M, the District's sign inventory, shelters, and also litter cans and more street-name signs. No license was found for the first four; `NOTICE-public.md` says so and goes with the data as `NOTICE-street-detail.md`. The data is in the project's files under `round-9a2/city-data-public/` (9 MB), with an exact copy beside it as a `.tar`. `src/street/detail.js` is unchanged. After step 6:
 
-1. `names_city.py CITY OPENDC DUPONT_WORK`: the signs, about 5 minutes.
+1. `names_city.py CITY OPENDC DUPONT_WORK`: street-name signs by rule, about 5 minutes. `cans_city.py CITY OPENDC`: litter cans, about 5 minutes.
 2. `city_pack.py CITY OUT DUPONT_WORK PLACES_WORK TILES --public`, then `bake.mjs OPENDC CITY OUT --public`.
-3. `check_public.py OUT CITY/detail` opens every file and stops if something is in it that must not be.
-4. `node ../../tests/signs.cjs OUT` paints every sign face once.
+3. `check_public.py OUT` opens every file; `node ../../tests/signs.cjs OUT` paints every sign face once.
 
-`serve.py --detail OUT` shows it here.
+If a part must go: with `--licensed` in place of `--public`, both steps leave out everything without a license (from the files, not only from view). `check_licensed.py OUT CITY/detail` checks that, and `NOTICE-licensed.md` goes with it. A copy is in `round-9a2/city-data-licensed.tar`. To hide one group only: `Detail.show('flags', false)`, and the same for `signs`, `shelters`, `bins`, `metro`.
+
+`serve.py --detail OUT` shows either one here.
 
 ## How it draws
 One buffer for near things, one for sign plates, one for glass, one far mesh and one paint mesh per square: about 7 to 12 draw calls. Sign faces and bus flags are painted when needed into one shared picture, 4096 pixels wide (2048 on phones), and reused.

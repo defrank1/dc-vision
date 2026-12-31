@@ -1,4 +1,4 @@
-// The public version's stand-in for Open DC's src/models/metrosigns.js: station names and line colors stay; Metro's M becomes the plain word METRO, and the bronze seal of two welcome walls becomes a plain disc.
+// The licensed-only version's stand-in for Open DC's src/models/metrosigns.js: station names and line colors stay; Metro's M becomes the plain word METRO, and the bronze seal of two welcome walls becomes a plain disc.
 import { streetAtlas as S, WHITMAN } from 'opendc/src/models/metrosigns.js';
 export { WHITMAN };
 export function streetAtlas(...a) {
