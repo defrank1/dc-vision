@@ -4,6 +4,7 @@ Newest first. One entry for each choice someone might otherwise reopen: date, wh
 
 | Date | Decision | Who | Why | Look again when |
 |---|---|---|---|---|
+| 2026-12-31 | The public street detail includes Metro's flag and M, the sign inventory, shelters and litter cans | Andrew | He weighed that no license was found for some of them. See [licenses](DATA_AND_LICENSES.md) | An owner objects, or a license is found |
 | 2026-12-31 | The ten Round 9.1 buildings appear first only at the four example places | Coordinator and lead engineer, within Andrew's request to release work as it is ready | Each was approved on that exact lot and has not been tried on others. See [Round 9.1](round-9/README.md) | They have been tried on other lot sizes and Andrew has reviewed them there |
 | 2026-12-29 | Work goes issue, branch, draft pull request, independent review, preview, Andrew's approval, release | Andrew | To run development in plain English without risking the live site | It slows small fixes more than it catches |
 | 2026-12-29 | `deploy.yml` stays as it is; new checks sit in a separate file that cannot publish | Lead engineer | It works, and a mistake in it could take the site down | The two files start repeating each other |
