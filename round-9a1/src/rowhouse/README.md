@@ -1,6 +1,6 @@
 # Rowhouse-style sixplex: concept study
 
-Six homes in a building a passerby would take for a rowhouse, and one block of detached houses shown with some replaced by rowhouses and such sixplexes. **A study for review. Nothing here is approved, used by the public map, or tied to the planning figures.**
+Six homes in a building a passerby would take for a rowhouse, and one block of detached houses shown with some replaced by rowhouses and such sixplexes. **A concept study.** On December 31, 2026 Andrew approved nine styles as a concept, to be used as mix and match. The six bricks added after that (buff, burnt orange, dusty rose, plum brown, cool gray, near-black) are still waiting for a decision. None of it is used by the public map or tied to the planning figures.
 
 | File | What it holds |
 |---|---|
@@ -8,7 +8,7 @@ Six homes in a building a passerby would take for a rowhouse, and one block of d
 | `draw.js` | The building: brick, bay, windows, door, steps, cornice, slate roof, and its colors |
 | `sites.js` | Version A (324 G St SE, 24.9 ft wide) and version B (415 and 417 1st St SE, 40.7 ft wide) |
 | `block.js` | The block: 5343, 5347, 5355 and 5359 32nd St NW become four rowhouses and two sixplexes |
-| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), the same block with two new roofs (`RH.row2`), version B in ten colors and materials (`B1` to `B10`; `B5`, `B6` and `B10` use the shared dark bronze), version B with other roofs (`P1` folded and `P2` sharp gable, both turned down; `Q1` glass lantern, `Q3` twin brick gables, both turned down; `S1` and `S2` a low triangle over a square bay, after the brick fronts of 616 to 626 3rd St NE, and `RH.row3` the block with it; `T1` and `T2` a shingled point with no finial). **`RH.final` is the block to use: all three roofs mixed**. Current suite: `T1`, `T2`, `S1`, `S2` (pale brick), `B2`, `B5`, `B8`, `B9`, `B10`. Green terracotta (`B7`) was dropped and stays only for the older blocks, and version A in metal (`A1`) and terracotta (`A2`) |
+| `row.js` | Second round: the whole east side of the 5300 block of 32nd St NW (`RH.row`), the same block with two new roofs (`RH.row2`), version B in ten colors and materials (`B1` to `B10`; `B5`, `B6` and `B10` use the shared dark bronze), version B with other roofs (`P1` folded and `P2` sharp gable, both turned down; `Q1` glass lantern, `Q3` twin brick gables, both turned down; `S1` and `S2` a low triangle over a square bay, after the brick fronts of 616 to 626 3rd St NE, and `RH.row3` the block with it; `T1` and `T2` a shingled point with no finial). `RH.final` was the block with all three roofs mixed, before the rowhouses were widened; use `RH.block`. The nine approved styles: `T1`, `T2`, `S1`, `S2` (pale brick), `B2`, `B5`, `B8`, `B9`, `B10`. Green terracotta (`B7`) was dropped and stays only for the older blocks. Also here: version A in metal (`A1`) and terracotta (`A2`), not pursued |
 
 New files only. No shared file was changed, and the review page does not load these by itself.
 
@@ -25,9 +25,12 @@ await RH.shoot({ cam: [...], size: [1800, 1100] });                 // returns a
 
 ## Assumptions to keep visible
 - Each design has six homes on three floors. The plans are sketches, not code-checked drawings.
+- **Lot lines are redrawn for this illustration.** The city maps seven lots here, six about 12.2 m (40 ft) wide and one irregular. The block divides the same land into seven strips from 6.5 to 18.5 m wide. The rowhouses fill those redrawn lots, not today's.
 - 32nd Street is zoned R-1B (city map data). The block is an illustration; current zoning may not allow it.
 - Both sixplex sites for A and B are in the Capitol Hill Historic District, so the design would need historic review.
 
-**Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; bronze, copper and glazed terracotta always come out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Finishes: `coal`, `sage`, `redBrick`, `pale`, `butter`, `buff`, `orange`, `rose`, `plumBrick`, `gray`, `ink`. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
+**Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; anything with a metal or terracotta skin or bays always comes out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Finishes: `coal`, `sage`, `redBrick`, `pale`, `butter`, `buff`, `orange`, `rose`, `plumBrick`, `gray`, `ink`. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
+
+Light: the finished 1st Street pictures use the `morning` light. In neutral daylight that front is in shade and dark bricks lose detail.
 
 Known flaw: a faint dotted line shows up close where a painted low triangle meets the wall below. A backing strip did not hide it, and a cover piece lost the brick texture; both were taken out.
