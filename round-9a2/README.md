@@ -16,7 +16,7 @@ To make it again, in `tools/opendc/`, with a downloaded Open DC (commit ed1f614)
 2. `routes_fetch.py CITY`, then `routes.py CITY OPENDC`: Metro's route pages, read slowly, about an hour.
 3. `city.py CITY OPENDC`: places everything, square by square, with `district.py` and Open DC's sign rules. 90 seconds.
 4. `metro_city.py`, `station.py`, `places.py`: Metro entrances and Bikeshare rows. The hand readings are in these files.
-5. `paintways.py CITY`, `paint_fetch.py CITY`, `paint_read.py CITY`: green and red road paint by color from the 2025 aerial photo. The photo stays out of the repository.
+5. `paintways.py CITY`, `paint_fetch.py CITY`, `paint_read.py CITY`: green and red road paint by color from the 2025 aerial photo. The photo stays out of the repository. Then `node marks_have.cjs ../../../round-9a/preview > CITY/paint-have.json`: what our own markings already draw, so nothing is painted twice.
 6. `place.py`, `wisconsin_lanes.py`, `capitolhill_lanes.py`: Dupont's placement, and road paint read by hand in three places.
 7. `pack.sh CITY DUPONT_WORK PLACES_WORK` and `bake.mjs OPENDC CITY CITY/detail`: small files per square, one shared model file, one pair of files per Metro entrance.
 

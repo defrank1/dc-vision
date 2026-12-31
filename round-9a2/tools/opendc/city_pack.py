@@ -23,10 +23,17 @@ for p in M['lifts']: Q[sq(p[1],p[3])]['props'].append(p[:7]+[''])
 # green bike paint and red bus lanes, found by color in the aerial photo (paint_read.py), as triangles
 from shapely.geometry import Polygon; from shapely import constrained_delaunay_triangles as tri_
 PT=collections.defaultdict(list); f=C/'paint.json'
+# what our own markings already draw there (marks_have.cjs) is left to them
+from shapely.geometry import LineString; from shapely.ops import unary_union
+HV={m:unary_union([LineString(h[2]).buffer(h[1]+.35,cap_style=2) for h in json.loads((C/'paint-have.json').read_text()) if h[0]==t and len(h[2])>1]) for t,m in((11,2),(12,10))}; AD=collections.Counter()
 for k,r,_ in json.loads(f.read_text()) if f.exists() else []:
-    g=Polygon(r).buffer(0)
-    if not g.is_empty: E,N=g.representative_point().coords[0]; PT[sq(E-399000,138000-N)]+=[(k,list(t.exterior.coords)[:3]) for t in tri_(g).geoms]
+    g=Polygon(r).buffer(0); d=g.difference(HV[k])
+    if d.area<g.area-.01: d=d.buffer(-.4,join_style=2).buffer(.4,join_style=2)
+    for g in getattr(d,'geoms',[d]):
+        if g.is_empty or g.area<(6 if k==10 else .3): continue
+        AD[k]+=g.area; E,N=g.representative_point().coords[0]; PT[sq(E-399000,138000-N)]+=[(k,list(t.exterior.coords)[:3]) for t in tri_(g).geoms]
 for k in PT: Q[k]
+print('added paint, m2: green',round(AD[2]),'red',round(AD[10]))
 names=sorted({p[0] for q in Q.values() for p in q['props']}); (OUT/'sq').mkdir(parents=True,exist_ok=True); [p.unlink() for p in(OUT/'sq').iterdir()]; tot=0; idx={}
 for k,q in sorted(Q.items()):
     e,n=map(int,k.split('_')); X,Z=e*1000+500-399000,138000-n*1000-500; W=lambda r:round((r%(2*math.pi))/(2*math.pi)*65536)%65536; keys={}; texts=[]; I=[]; S=[]; c16=lambda v:max(-32768,min(32767,round(v)))
