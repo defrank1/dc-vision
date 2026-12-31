@@ -11,8 +11,8 @@ def pick(k, v): g.evaluate("([k,v])=>{const s=document.querySelector(`#sexp [dat
 STATE = "()=>{const s=rezone.simple.state;return JSON.stringify([[...s.stations],s.miles,s.lots,s.type,s.share,s.respect,s.shown,s.undo,s.result&&[s.result.homes,s.result.was,s.result.sel.length],rezone.V.x,rezone.V.y,rezone.V.d,rezone.V.pitch,rezone.V.yaw,Look.state.preset])}"
 KEPT = "()=>{let n=0;for(const t of rezone.tiles.values())for(const q of t.near&&t.near.T||[])if(q.keep)n++;return n}"
 g = page(W, H); g.evaluate(STUB); g.wait_for_function('!!rezone.far&&!!document.querySelector("[data-station]")')
+ok('nothing about these two is loaded at the start', g.evaluate('!window.RH&&Examples.plan===null'))   # an ordinary rowhouse may load the drawing later: Round 9.4
 g.evaluate("""()=>{document.querySelector('[data-station="Petworth"],[data-station^="Georgia Ave"]').click()}"""); g.wait_for_timeout(500); click('#sshow'); g.wait_for_function('rezone.simple.state.shown&&!!rezone.simple.state.result&&!rezone.simple.state.busy'); g.wait_for_timeout(1500); before = g.evaluate(STATE)
-ok('nothing about these two is loaded at the start', g.evaluate('!window.RH&&Examples.plan===null'))
 g.evaluate("location.hash='#example=32nd-street'"); g.wait_for_function('Examples.state.id==="32nd-street"'); calm(); r = g.evaluate('Examples.state'); text = g.inner_text('#sexp')
 ok('32nd Street: 7 homes to 30 on seven lots', [r['result']['was'], r['result']['homes']] == [7, 30] and not r['note'] and g.evaluate("Examples.LIST.find(e=>e.id==='32nd-street').lots.every(k=>rezone.sites.has(k))&&rezone.sites.size===7"), r['result'])
 ok('  it says the lot lines are redrawn, before anything is opened', 'lot lines redrawn' in text.lower() or 'lot lines are redrawn' in text.lower()); ok('  no other lot is drawn, and no engine building stands there', g.evaluate('[...rezone.sites.values()].every(s=>!!s.rh)'))
