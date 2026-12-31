@@ -22,6 +22,8 @@
   // fourth round: bronze on the bays only, three more materials, and two modern pointed roofs
   re('B6', wide('paleBronze', 417, 415)); re('B7', wide('greenGlaze', 417, 415)); re('B8', wide('copper', 417, 415)); re('B9', wide('redGlaze', 417, 415));
   const top = (pal, k) => { const o = wide(pal, 417, 415); return { ...o, bays: o.bays.map(q => ({ ...q, ...k })) }; };
+  // sixth round: the low brick triangle of 3rd St NE. S1 on both halves in red brick, S2 on one half only in green terracotta
+  const sq = { s: .012, fins: 0 }, tri = { ...sq, peak: 'low', ph: .98 }; re('S1', top('redBrick', tri)); { const o = top('greenGlaze', sq); o.bays[1] = { ...o.bays[1], ...tri }; re('S2', o); }
   // fifth round: bronze with a warm dark red brick, and two other ways to end the bay
   re('B10', wide('redBronze', 417, 415));
   re('Q1', top('redBronze', { peak: 'lantern', ph: 1.0 })); re('Q3', top('redBronze', { peak: 'twin', ph: 2.35, hi: 2 }));
@@ -32,4 +34,6 @@
   // the same block with the two new roofs on two of the sixplexes
   const swap = (id, o) => { S[id + 'b'] = { ...S[id], b: [{ ...S[id].b[0], o: { ...S[id].b[0].o, bays: S[id].b[0].o.bays.map(q => ({ ...q, ...o })) } }] }; };
   swap('R3', { peak: 'twin', ph: 2.35, hi: 2 }); swap('R5', { peak: 'lantern', ph: 1.0 }); RH.row2 = RH.row.map(i => S[i + 'b'] ? i + 'b' : i);
+  // the same block with the low brick triangle: both halves of the red one and one half of the green one. Copper keeps a flat top: no metal triangles
+  { const lowOn = (id, pal, on) => { const e = S[id], b0 = e.b[0]; S[id + 'c'] = { ...e, b: [{ ...b0, o: { ...b0.o, pal, bays: b0.o.bays.map((q, i) => ({ ...q, ...(on[i] ? tri : sq) })) } }] }; }; lowOn('R3', 'redBrick', [1, 1]); lowOn('R5', 'greenGlaze', [1, 0]); S.R1c = { ...S.R1, b: [{ ...S.R1.b[0], o: { ...S.R1.b[0].o, pal: 'copper' } }] }; RH.row3 = RH.row.map(i => S[i + 'c'] ? i + 'c' : i); }
 })(window);
