@@ -15,7 +15,7 @@ Run browser checks from the repository root with `.venv/bin/python`.
 | Every pull request | "Candidate": protected land and known totals, Before, example links, phone width, the workflow files and notes, and proof that the checks fail on a broken copy | GitHub |
 | When there is something to look at | Preview build and its check | Label `preview` |
 | Before a release that changes the app | The longer browser checks | Label `full-checks` |
-| When street signs, lamps or Metro entrances change | `tests/simple/furniture.py`, part of `full-checks` | Label `full-checks` |
+| When street signs, lamps or Metro entrances change | `tests/simple/furniture.py`, about four minutes. It draws whole streets in software, and timed out on GitHub's computers on December 31, 2026 | By hand, in a Claude cloud session |
 | Before a release that changes Simple | `tests/simple/simple.py`, over 15 minutes. GitHub's computers are too slow for its real clicks: tried December 29, 2026, it timed out waiting for a button, with no wrong result before that | By hand, in a Claude cloud session |
 | Before a release that changes Advanced or the street layer | `tests/round7e/toggles.py`. It fails on GitHub's computers: see the audit below | By hand, in a Claude cloud session |
 | When you change that part | The suites in `tests/round7d/all.sh` and `tests/round7e/all.sh` | By hand |

@@ -156,7 +156,7 @@
   function stream(c) {
     for (const [n, D] of sq) if (away(c, D.box) > DROP) { if (D.mesh) { X.scene.remove(D.mesh.m); D.mesh.g.dispose(); } if (D.paint) { X.scene.remove(D.paint); D.paint.geometry.dispose(); } sq.delete(n); at = null; }
     for (const [i, D] of metro) if (dist(D, c) > 600) { if (D.slot) D.slot.key = null; metro.delete(i); at = null; }
-    if (job || c.y > 900) return; const L = [], e = M.floor((c.x + 399000) / 1000), n = M.floor((138000 - c.z) / 1000);
+    stream.left = 0; if (job || c.y > 900) return; const L = [], e = M.floor((c.x + 399000) / 1000), n = M.floor((138000 - c.z) / 1000);
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (e + i) + '_' + (n + j), b = [(e + i) * 1000 - 399000, 137000 - (n + j) * 1000]; if (I.has.has(k) && !sq.has(k)) L.push([away(c, [b[0], b[1], b[0] + 1000, b[1] + 1000]), () => loadSquare(k).then(D => sq.set(k, D)), k]); }
     I.metro.forEach(([x, z], i) => { if (!metro.has(i)) { const d = M.hypot(x - c.x, z - c.z); if (d < 420) L.push([d * .8, () => loadMetro(i).then(D => { metro.set(i, D); }), 'm' + i]); } });
     for (const a of LANES) if (!lanes || lanes.a !== a) { const d = away(c, a.box); if (d < 500 && (!lanes || away(c, lanes.a.box) > d)) L.push([d, () => loadLanes(a), a.id]); }
@@ -189,13 +189,13 @@
     B.x.set([v, v + 2, v + 3, v, v + 3, v + 1], B.i); B.v += 4; B.i += 6; } } send(B); }
   function show(v) { for (const B of [near, plates, glass]) if (B) B.m.visible = v; if (lanes) lanes.m.visible = v; for (const D of sq.values()) if (D.paint) D.paint.visible = v; if (!v) for (const D of sq.values()) if (D.mesh) D.mesh.m.visible = false; U.dtOn.value = v ? 1 : 0; if (!v && X && I) { swap(null); openings({ x: 0, z: 0 }, false); } }
   const layer = {
-    name: 'detail', label: 'Street signs, lamps, bus stops and Metro entrances', get on() { return on; }, set on(v) { on = v; if (state === 2) { show(v); at = null; if (X) X.changed(); } }, init(x) { X = x; }, attach() { at = null; },   // a map square that arrives late still gets its brick boxes put aside
+    name: 'detail', label: 'Street signs, lamps, bus stops and Metro entrances', get on() { return on; }, set on(v) { on = v; if (state === 2) { show(v); at = null; if (X) X.changed(); } }, init(x) { X = x; }, attach() { at = null; if (X) X.redraw(); },   // a map square that arrives late still gets its brick boxes put aside
     // no street tree stands in an open Metro entrance
     hidesTree(x, y) { if (!U.dtOn.value) return false; const H = U.dtH.value; for (let i = 0; i < 8; i += 2) { const a = H[i], b = H[i + 1]; if (b.x < .1) continue; const dx = x - a.x, dz = -y - a.y, p = a.z * dx - a.w * dz, q = a.w * dx + a.z * dz; if (M.abs(p) < b.x + .6 && q > b.y - .6 && q < b.z + 5 || M.hypot(p, q + b.w) < b.w + .6) return true; } return false; },
     frame() {
       if (!X || !X.city() || state < 0) return false; const c = X.cam.position, t = performance.now();
       if (!state) { if (c.y > 1500) return false; state = 1; start().then(() => X.redraw()).catch(e => { state = -1; console.warn('Street detail did not load:', e.message); }); return false; }
-      if (state < 2) return false; edits(); if (c.y > 1500) { if (at) { for (const B of [near, plates, glass]) B.m.visible = false; for (const D of sq.values()) if (D.mesh) D.mesh.m.visible = false; swap(null); at = null; } U.dtOn.value = 1; return false; }
+      if (state < 2) return false; edits(); if (c.y > 1500) { if (at) { for (const B of [near, plates, glass]) B.m.visible = false; for (const D of sq.values()) if (D.mesh) D.mesh.m.visible = false; swap(null); at = null; } U.dtOn.value = 1; stream.left = 0; return false; }
       if (!was || was.distanceTo(c) > .01) { if (was) movedAt = t; was = c.clone(); } const mv = t - movedAt < 200 ? 1 : 0; if (mv) { clearTimeout(rest); rest = setTimeout(() => X.redraw(), 260); } U.dtMove.value = mv; U.dtOn.value = 1; stream(c);
       const s = [...hidden].join(); if (!at || s !== seen || at.distanceTo(c) > M.max(4, c.y * .06)) { const fresh = !at || s !== seen; at = c.clone(); seen = s; const t1 = performance.now(); openings(c, !hidden.has('metro')); swap(c); fill(c); if (lanes) lanes.m.visible = true; layer.ms = performance.now() - t1; if (fresh || !shAt || shAt.distanceTo(c) > 24) { shAt = c.clone(); X.changed(); } }   // the map redraws its shadows by itself every 23 m; more often costs time and shows nothing
       if (want.length) { const f = want.some(k => k[0] === 'B'); paintFaces(mv ? 1.5 : 8); if (f && !want.some(k => k[0] === 'B')) at = null; hang(); X.redraw(); }

@@ -38,6 +38,8 @@ const shot = p.snapshot(); const b2 = p.assign([1], 'RF-1'); assert.equal(p.of(1
 p.clear([2, 3]); assert.equal(p.list().length, 1); p.restore(JSON.parse(JSON.stringify(shot))); assert.equal(p.size, 3); assert.ok(p.of(1).area && p.of(2).picks.has(2) && p.of(1).looks.get(1).col === 2);
 console.log('Zoning choices: passed');
 
-// --- packs and the host's file limit
-let files = 0; (function walk(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) e.isDirectory() ? walk(q + '/' + e.name) : files++; })(root);
-assert.ok(files <= 500, files + ' files. The old host stopped at 512. GitHub Pages does not, but fewer files still start faster.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, ${512 - files} free`);
+// --- packs, and how many files the site has
+// The first public host stopped at 512 files. GitHub Pages has no such limit. The street detail is one small file per square kilometer, read only when the camera is near, so it has its own limit.
+let files = 0, squares = 0; (function walk(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) e.isDirectory() ? walk(q + '/' + e.name) : q.includes('street/detail') ? squares++ : files++; })(root);
+assert.ok(squares <= 300, squares + ' files of street detail. More than one per square kilometer?');
+assert.ok(files <= 500, files + ' files. Fewer files start faster.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, and ${squares} of street detail`);

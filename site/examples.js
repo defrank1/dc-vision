@@ -6,11 +6,11 @@
   // o, t, n: a corner of the lot, the street's direction and the way into the lot, EPSG:26985. w: width of the front. Cameras: a along the street from the
   // middle of the front, b out from the lot line, eye height; then what they look at: along, height, into the lot; and the lens.
   const LIST = [
-    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes on one lot', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [3.5, 14.5, 6.5, 5.4, 4.4, 4, 60], walk: [3.5, 14.5, 1.68, 5.6, 5.2, 4, 62] /* clear of the utility pole the District records in front */,
+    { id: 'chevy-chase', name: 'Chevy Chase', what: 'Six homes on one lot', adr: '5435 32nd St NW', lot: 1400037, type: 'moderate', front: ['porch', 0], o: [394473.1, 143869.3], t: [0, -1], n: [1, 0], w: 12.2, block: [3.5, 14.5, 6.5, 1.5, 4.4, 4, 60], walk: [3.5, 14.5, 1.68, 1.8, 5.2, 4, 62] /* between the street tree and the utility pole the District records in front */,
       more: 'Three floors on an ordinary house lot. The 1931 house here today has one home. Moderate is a Simple mode setting, not a zoning district.' },
     { id: 'capitol-hill', name: 'Capitol Hill', what: 'Five homes in a row', adr: '1112 C St SE', lot: 7004083, type: 'medium', front: ['bay', 0], o: [400789.2, 135367], t: [1, 0], n: [0, 1], w: 6.8, block: [7, 11.5, 8, .5, 5, 1, 66], via: [7, 11.5, 2], walk: [6, 18, 1.68, .3, 5.4, 1, 56],
       more: 'Four floors between two neighbors. The 1972 building here today has two homes. The city lists it as not contributing to the Capitol Hill Historic District. New work would still need historic review.' },
-    { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes, one entrance', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-5, 21, 8, 1.5, 6.4, 2, 62], via: [-5, 20, 5], walk: [-7, 20.5, 1.68, .5, 7, 2, 66],
+    { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes, one entrance', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-3, 19.8, 8, 1.5, 6.4, 2, 63], via: [-3.5, 19.6, 5], walk: [-4, 19.4, 1.68, .5, 7, 2, 67] /* past the street lamp */,
       more: 'A five-story apartment building with one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
     { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
       more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' }
@@ -74,9 +74,9 @@
   // First the map's own work, then the light on the new building (probe.js), which starts only when the first is over: placed says so. Each part gives up after 30 seconds, and waited records it.
   let placed = true; const waited = [];
   async function settle(me) {
-    const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); q = f() ? 0 : q + 1; } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n]); };
-    placed = false; await until(4, () => r.N.busy(true) || r.simple.busy() || root.Street && Street.busy() || root.Detail && Detail.busy() || r.loadingTiles); if (!mine()) return;
-    placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy()); if (mine()) { loading = false; paint(); }
+    const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0, seen = -1, at = t0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); if (!f()) { q++; continue; } q = 0; if (r.frames !== seen) { seen = r.frames; at = performance.now(); } else if (performance.now() - at > 1000) { at = performance.now(); r.redraw(); } /* some of the work is done only while the map draws */ } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n, q >= n ? '' : f() || 'only just done']); };
+    placed = false; await until(4, () => r.N.busy(true) ? 'near' : r.simple.busy() ? 'simple' : root.Street && Street.busy() ? 'fronts' : root.Detail && Detail.busy() ? 'street detail' : r.loadingTiles ? 'tiles' : ''); if (!mine()) return;
+    placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy() ? 'light' : ''); if (mine()) { loading = false; paint(); }
   }
 
   // ---------- in and out ----------
