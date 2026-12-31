@@ -34,5 +34,6 @@ if '--page' in sys.argv:
         (out / f'pack/tiles-{i}.bin').write_bytes(b)
     (out / 'pack/index.json').write_text(json.dumps(index, separators=(',', ':')))
     for d in ('tiles', 'near', 'shape'): shutil.rmtree(out / d)
-    shutil.copy(HERE / 'tools/bundle.js', out); t = (out / 'index.html').read_text(); (out / 'index.html').write_text(t.replace('<script src="page-shim.js">', '<script src="bundle.js"></script>\n<script src="page-shim.js">'))
+    shutil.copy(HERE / 'tools/bundle.js', out); e = out / 'simple/engine.js'; q = e.read_text(); w = "importScripts('../vendor/clipper.js'"; assert q.count(w) == 1; e.write_text(q.replace(w, "importScripts('../bundle.js', '../vendor/clipper.js'"))   # the zoning engine's worker needs the packed files too
+    t = (out / 'index.html').read_text(); (out / 'index.html').write_text(t.replace('<script src="page-shim.js">', '<script src="bundle.js"></script>\n<script src="page-shim.js">'))
 f = [p for p in out.rglob('*') if p.is_file()]; print(len(f), 'files,', round(sum(p.stat().st_size for p in f) / 1e6, 1), 'MB')
