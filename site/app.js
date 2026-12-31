@@ -806,6 +806,7 @@ const simpleMap = (() => {
     land: landing, motion: Motion, V, focus, redraw, tip, lotOf, tiles, go, ground, title, get far() { return farCity; }, get city() { return city; }, origin: () => [X0, Y0], toAdvanced, draw: b => mode(b), get drawing() { return picking; }, view: () => { const r = cv.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; },
     // Show these buildings and nothing else. Whatever does not change keeps its drawing and stays still. A newer call drops what an older one had not shown yet.
     show(next, rise) {
+      if (self.Examples && Examples.plan) next = Examples.plan;   // two of the examples stand on hand-drawn lots, not on what the engine worked out
       drop(); begun = 0; plan = next; for (const k of [...made.keys()]) if (!next.has(k)) made.delete(k);
       const by = new Map(), fresh = new Set(), now = [], close = []; for (const [k, p] of next) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, new Map()).get(q)).set(k, p); }
       for (const q of by.keys()) if (!cells.has(q)) { const [x, y] = q.split(',').map(Number); cells.set(q, { x: (x + .5) * CW, y: (y + .5) * CW, cur: new Map(), want: null, grp: null, trees: [], old: false }); }

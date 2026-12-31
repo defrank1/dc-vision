@@ -13,8 +13,18 @@
     { id: 'dupont-circle', name: 'Dupont Circle', what: '31 homes, one entrance', adr: '1625 Q St NW', lot: 3200356, type: 'medium', front: ['avenue', 5], o: [396704.1, 138154.5], t: [1, 0], n: [0, 1], w: 25, block: [-3, 19.8, 8, 1.5, 6.4, 2, 63], via: [-3.5, 19.6, 5], walk: [-4, 19.4, 1.68, .5, 7, 2, 67] /* past the street lamp */,
       more: 'A five-story apartment building with one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
     { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
-      more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' }
+      more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' },
+    // Round 9.3. own: drawn by hand (designs/rowblock.js), not worked out by the engine, so the card says so and the homes come from the drawing.
+    { id: '32nd-street', name: '32nd Street', what: 'One block, seven houses', adr: '5300 block of 32nd St NW, east side', own: 'block', lots: [1401748, 1400477, 1400476, 1400594, 1400465, 1400682, 1400085], lot: 1400476, type: 'moderate', o: [394461.41, 143646.82], t: [-.3287, -.9444], n: [.9444, -.3287], w: 89.6, block: [21.4, 12, 3.5, -2.6, 4.5, 9, 68], walk: [21.4, 12, 1.68, -2.6, 4.5, 9, 68],
+      say: 'Four sixplexes and six rowhouses, in the shapes and colors of older DC rows. Lot lines are redrawn for this illustration.',
+      more: 'Seven detached houses stand here today. The block is zoned R-1B, and current zoning may not allow this. The seven real lots would have to be divided again: six are about 40 feet wide, and the new ones are about 21 to 61 feet. The homes are counted from the drawing, not worked out by the zoning rules in this map.' },
+    { id: '1st-street', name: '1st Street SE', what: 'A sixplex like a rowhouse', adr: '415 and 417 1st St SE', own: 'pair', lots: [5802423, 5801514], lot: 5802423, type: 'moderate', o: [399472.3, 135176.3], t: [0, 1], n: [-1, 0], w: 12.4, light: 'morning', block: [6.3, 9, 3.6, -.5, 4.6, 1, 78], walk: [6.3, 9, 1.68, -.5, 4.6, 1, 78] /* between the two street trees */,
+      say: 'Six homes in a building two rowhouses wide, with two front doors.',
+      more: 'Two houses from 1961 stand here today, on two lots that would be joined. This is a concept drawing. The homes are counted from the drawing, not worked out by the zoning rules in this map. The site is in the Capitol Hill Historic District, so new work would need historic review.' }
   ];
+  // The finishes and roofs for the 1st Street building. Metal and glazed fronts always have a flat roof.
+  const FINISH = [['redBronze', 'Red brick, bronze bays'], ['bronze', 'Dark bronze'], ['redGlaze', 'Red terracotta'], ['copper', 'Aged copper'], ['redBrick', 'Red brick'], ['pale', 'Pale brick'], ['coal', 'Charcoal brick'], ['orange', 'Burnt orange brick'], ['rose', 'Dusty rose brick'], ['plumBrick', 'Plum brown brick'], ['sage', 'Sage paint'], ['butter', 'Yellow paint'], ['navy', 'Navy paint'], ['blue', 'Slate blue paint'], ['barnRed', 'Barn red paint'], ['burgundy', 'Burgundy paint'], ['pink', 'Rose pink paint'], ['white', 'White paint'], ['forest', 'Deep green paint']];
+  const ROOF = [['flat', 'Flat, with a cornice'], ['low1', 'One low triangle'], ['low', 'Two low triangles'], ['point', 'Shingled points']], slug = s => s.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
   // The buildings for each place, first one first. pal: which of a design's materials are offered. plans: what the drawn floor plans hold where that differs from the engine's figure.
   const SHOPS = 'The drawn plans hold about 65 homes and 7,500 sq ft of shops, fewer than the calculation.';
   const OF = { 'chevy-chase': [
@@ -31,7 +41,7 @@
       { id: 'V08', slug: 'the-wave', name: 'The Wave', pal: [0, 1, 2], plans: SHOPS, say: 'Rounded bays along the avenue and a round corner, over shops.' },
       { id: 'V09', slug: 'twin-frontages', name: 'Twin frontages', pal: [0, 1], plans: SHOPS, say: 'Two buildings side by side: rounded terracotta at the corner and pale brick beside it.' },
       { id: 'V10', slug: 'metropolitan-frame', name: 'Metropolitan frame', pal: [0, 1], plans: SHOPS, say: 'A slim bronze frame that turns the corner in one curve, with an outdoor room for each home.' }] };
-  const FILES = ['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-large', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'probe'];
+  const OWN = ['rowhouse', 'rowblock'], FILES = ['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-large', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'probe'];
   const R = () => root.rezone, wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * k * (k * (k * 6 - 15) + 10), nf = n => Math.round(n).toLocaleString('en-US'), calm = () => root.matchMedia('(prefers-reduced-motion:reduce)').matches;
   let box = null, card = null, open_ = false, cur = null, was = null, chain = Promise.resolve(), ticket = 0, view = 'block', today = false, orb = null, move = null, note = '', loading = false, result = null, hold = null, info = false, pick = null, kit = null, plain = null;
   const SECONDS = 9;
@@ -61,12 +71,19 @@
   // ---------- the buildings ----------
   // All files are asked for at once, then run in order. One that failed is asked for again the next time an example opens; one that ran never runs twice.
   const ran = new Set(); let coming = null;
-  const load = () => coming = coming || (async () => {
-    const L = FILES.filter(f => !ran.has(f)); await Promise.all(L.map(async f => { const r = await fetch(`designs/${f}.js`); if (!r.ok) throw Error(f + ' ' + r.status); await r.text(); }));
+  const load = own => coming = coming || (async () => {
+    const L = [...FILES, ...own ? OWN : []].filter(f => !ran.has(f)); await Promise.all(L.map(async f => { const r = await fetch(`designs/${f}.js`); if (!r.ok) throw Error(f + ' ' + r.status); await r.text(); }));
     for (const f of L) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `designs/${f}.js`; s.onload = ok; s.onerror = () => no(Error(f)); document.head.append(s); }).then(() => ran.add(f));
+    coming = null;
   })().catch(e => { coming = null; throw e; });
-  const design = () => cur && pick && OF[cur.id].find(d => d.id === pick[0]) || null;
+  // The 1st Street front faces east, so it is shown in morning light. The light a visitor had comes back, and nothing is saved.
+  let lit = null; const light = k => { const L = root.Look, to = k || lit; if (k && lit === null) lit = L.state.preset; if (!k) lit = null; if (to && L.state.preset !== to) { L.state.preset = to; L.apply(); R().redraw(); } };
+  const design = () => cur && !cur.own && pick && OF[cur.id].find(d => d.id === pick[0]) || null;
   const choose = (e, slug, n) => { const L = OF[e.id], d = L.find(q => q.slug === slug) || L[0]; return [d.id, d.pal[clamp((n | 0) - 1, 0, d.pal.length - 1)]]; };
+  // For the two drawn by hand: a finish and a roof.
+  const mixed = (e, f, r) => { const a = FINISH.find(q => slug(q[0]) === f) || FINISH[0], b = ROOF.find(q => q[0] === r) || ROOF[0]; return [a[0], root.RH && !root.RH.takes(a[0]) ? 'flat' : b[0]]; };
+  const lay = () => { E.plan = root.RH.plan(cur.own, pick); R().simpleMap.show(E.plan, false); root.RH.trees(true); result = root.RH.count(); };
+  async function remix(f, r) { if (!cur || !cur.own || !E.plan) return; const q = mixed(cur, slug(f), r); if (q.join() === pick.join()) { paint(); return; } stopMove(true); if (hold) hold(false); const me = ticket; pick = q; note = ''; loading = true; placed = false; if (today) show(false); lay(); link(); paint(); await settle(me); }
   // The new buildings need more materials than the map's own, so while one is on view the map builds with a larger set. It gets its own back on the way out.
   const dress = on => { const r = R(); if (on && plain === null) { kit = kit || root.Kit9Material(r.U); plain = r.useKit(kit) || 0; } else if (!on && plain !== null) { r.useKit(plain || null); plain = null; } };
   async function build(id, v) {
@@ -76,13 +93,13 @@
   async function settle(me) {
     const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0, seen = -1, at = t0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); if (!f()) { q++; continue; } q = 0; if (r.frames !== seen) { seen = r.frames; at = performance.now(); } else if (performance.now() - at > 1000) { at = performance.now(); r.redraw(); } /* some of the work is done only while the map draws */ } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n, q >= n ? '' : f() || 'only just done']); };
     placed = false; await until(4, () => r.N.busy(true) ? 'near' : r.simple.busy() ? 'simple' : root.Street && Street.busy() ? 'fronts' : root.Detail && Detail.busy() ? 'street detail' : r.loadingTiles ? 'tiles' : ''); if (!mine()) return;
-    placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy() ? 'light' : ''); if (mine()) { loading = false; paint(); }
+    if (cur.own && E.plan && root.RH) root.RH.trees(true); placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy() ? 'light' : ''); if (mine()) { loading = false; paint(); }
   }
 
   // ---------- in and out ----------
   const link = () => { if (cur) history.replaceState(null, '', `#example=${cur.id}${view === 'sidewalk' ? '&view=sidewalk' : ''}${today ? '&today' : ''}${asLink()}`); };
   // The first building in its first material is what a plain link opens, so only another choice is written down.
-  const asLink = () => { const d = E.study && design(); if (!d) return ''; const n = d.pal.indexOf(pick[1]); return (n || d !== OF[cur.id][0] ? `&building=${d.slug}` : '') + (n ? `&material=${n + 1}` : ''); };
+  const asLink = () => { if (cur.own) return cur.own === 'pair' && pick && pick.join() !== mixed(cur).join() ? `&finish=${slug(pick[0])}&roof=${pick[1]}` : ''; const d = E.study && design(); if (!d) return ''; const n = d.pal.indexOf(pick[1]); return (n || d !== OF[cur.id][0] ? `&building=${d.slug}` : '') + (n ? `&material=${n + 1}` : ''); };
   function show(t) { today = t; if (cur) R().simpleMap.before(t); link(); paint(); }
   const queue = f => chain = chain.then(f, f);
   async function enter(id, o = {}) {
@@ -91,9 +108,9 @@
       if (me !== ticket) return; const r = R();
       if (!was) { const adv = !document.body.classList.contains('simple'); if (adv) r.toSimple(); for (let i = 0; !r.simple && i < 200; i++) await wait(50); const { st, ...v } = r.V; was = { adv, V: v, st: st ? { ...st } : null, hash: adv ? '#advanced' : /example=/.test(location.hash) ? '' : location.hash, back: null, dup: LIST.some(q => r.sites.has(q.lot)) }; }
       if (today) { r.simpleMap.before(false); today = false; }
-      const same = cur === e; E.on = true; E.study = null; dress(false); cur = e; pick = choose(e, o.building, o.material); result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
-      try { await load(); if (me !== ticket) return; dress(true); E.study = pick; } catch (x) { console.warn('Designs', x); }
-      try { const back = await r.simple.scene(null, { lots: new Set([e.lot]), type: e.type, share: 'All', respect: true }); if (!was.back) was.back = back; result = r.simple.state.result; if (!result || !result.homes) throw Error('no building'); }
+      const same = cur === e; E.on = true; E.study = null; dress(false); if (root.RH) root.RH.trees(false); E.plan = null; cur = e; light(e.light); pick = e.own ? null : choose(e, o.building, o.material); result = null; view = o.view === 'sidewalk' ? 'sidewalk' : 'block'; orb = from(e, view === 'sidewalk' ? e.walk : e.block); info = false; paint(); put();
+      try { await load(e.own); if (me !== ticket) return; dress(true); if (e.own) pick = mixed(e, o.finish, o.roof); E.study = e.own ? ['RH', 0] : pick; if (e.own) E.plan = root.RH.plan(e.own, pick); } catch (x) { console.warn('Designs', x); if (e.own) E.plan = new Map(); }
+      try { const back = await r.simple.scene(null, { lots: new Set(e.lots || [e.lot]), type: e.type, share: 'All', respect: true }); if (!was.back) was.back = back; result = null; if (me !== ticket) return; if (e.own) { if (!E.study) throw Error('no drawing'); for (let i = 0; !e.lots.every(r.simpleMap.lotOf) && i < 400 && me === ticket; i++) { r.redraw(); await wait(50); } if (me !== ticket) return; lay(); } else { result = r.simple.state.result; if (!result || !result.homes) throw Error('no building'); } }
       catch (x) { console.warn('Example', x); note = 'This example did not load. Check your connection and try again.'; }
       if (me !== ticket) return; if (was.dup || same) r.simpleMap.redo(); r.simpleMap.highlight(false); put(); if (o.today) show(true); link(); paint();
       await settle(me);
@@ -102,7 +119,7 @@
   async function exit() {
     ticket++; move = null; open_ = false; if (hold) hold(false);
     await queue(async () => {
-      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; E.study = pick = null; dress(false); cur = null; orb = null; result = null; loading = false; placed = true; note = '';
+      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; E.study = pick = E.plan = null; if (root.RH) root.RH.trees(false); light(null); dress(false); cur = null; orb = null; result = null; loading = false; placed = true; note = '';
       if (w.back) await w.back(); if (w.dup) r.simpleMap.redo(); Object.assign(r.V, w.V); r.V.st = w.st; was = null; history.replaceState(null, '', location.pathname + location.search + w.hash); r.simpleMap.highlight(r.simple.bright); paint(); r.redraw(); if (w.adv) await r.toAdvanced();
     });
   }
@@ -118,14 +135,15 @@
       V.st = keep; root.Contact.set(false); root.Contact.set(true); r.fit(); r.place(); N.trees(true); r.redraw(); if (out) break; }
     return out;
   }
-  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { if (move) stopMove(true); const at = cur; for (let i = 0; loading && cur === at && i < 400; i++) await wait(150); /* the finished light, not the one on the way */ if (cur !== at) return; const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${E.study ? design().slug + '-' : ''}${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
+  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { if (move) stopMove(true); const at = cur; for (let i = 0; loading && cur === at && i < 400; i++) await wait(150); /* the finished light, not the one on the way */ if (cur !== at) return; const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${cur.own ? (cur.own === 'pair' && pick ? pick.map(slug).join('-') + '-' : '') : E.study ? design().slug + '-' : ''}${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
   async function share() { link(); try { await navigator.clipboard.writeText(location.href); note = 'Link copied.'; } catch (e) { note = 'Copy the address from the address bar.'; } paint(); }
 
   // ---------- card ----------
   const seg = (name, L, now, k) => `<div class="sseg" role="radiogroup" aria-label="${name}">${L.map(([v, t]) => `<button type="button" role="radio" data-${k}="${v}" aria-checked="${v === now}" tabindex="${v === now ? 0 : -1}">${t}</button>`).join('')}</div>`;
   const four = () => `<div class="exl">${LIST.map(e => `<button type="button" data-ex="${e.id}" ${cur === e ? 'aria-current="true"' : ''}><b>${e.name}</b><span>${e.what}</span></button>`).join('')}</div>`;
-  const choices = () => { const d = design(), P = root.Studies.D[d.id].pal, name = i => P[i].n.replace(/^\d+\. /, ''); return `<div class="exd"><label>Building<select data-pick="building">${OF[cur.id].map(q => `<option value="${q.id}" ${q === d ? 'selected' : ''}>${q.name}</option>`).join('')}</select></label><label>Material<select data-pick="material">${d.pal.map(i => `<option value="${i}" ${i === pick[1] ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label></div><p class="sm exs">${about()}</p>`; };
-  const about = () => { const d = design(); return d.say + (d.plans ? ' ' + d.plans : ''); };
+  const drop = (n, k, L, now) => `<label>${n}<select data-pick="${k}">${L.map(([v, t]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const choices = () => { if (cur.own) return (cur.own === 'pair' ? `<div class="exd">${drop('Finish', 'finish', FINISH, pick[0])}${drop('Roof', 'roof', root.RH.takes(pick[0]) ? ROOF : ROOF.slice(0, 1), pick[1])}</div>` : '') + `<p class="sm exs">${about()}</p>`; const d = design(), P = root.Studies.D[d.id].pal, name = i => P[i].n.replace(/^\d+\. /, ''); return `<div class="exd"><label>Building<select data-pick="building">${OF[cur.id].map(q => `<option value="${q.id}" ${q === d ? 'selected' : ''}>${q.name}</option>`).join('')}</select></label><label>Material<select data-pick="material">${d.pal.map(i => `<option value="${i}" ${i === pick[1] ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label></div><p class="sm exs">${about()}</p>`; };
+  const about = () => { if (cur.own) return cur.say; const d = design(); return d.say + (d.plans ? ' ' + d.plans : ''); };
   function paint() {
     if (!box) return; const act = document.activeElement, f = act && box.contains(act) ? Object.entries(act.dataset)[0] : null; card.classList.toggle('ex', !!cur);
     if (!cur) box.innerHTML = `<button type="button" class="exo" data-x="list" aria-expanded="${open_}">Explore examples</button>${open_ ? four() : ''}`;
@@ -136,14 +154,14 @@
       ${seg('Show', [['1', 'Today'], ['0', 'With new homes']], today ? '1' : '0', 'today')}${seg('View', [['block', 'Block view'], ['sidewalk', 'Sidewalk view']], view, 'view')}
       <div class="exb">${move ? '<button type="button" data-x="skip">Skip to the end</button>' : '<button type="button" data-x="hold" aria-pressed="false">Hold for before</button>'}<button type="button" data-x="save" ${t ? '' : 'disabled'}>Save image</button><button type="button" data-x="share">Copy link</button></div>
       <p class="sm" role="status" aria-live="polite">${note || (loading && t ? 'Adding detail' : '')}</p>
-      <details ${info ? 'open' : ''}><summary>About this example</summary>${E.study ? `<p class="sm exm">${about()}</p>` : ''}<p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
+      <details ${info ? 'open' : ''}><summary>About this example</summary>${E.study ? `<p class="sm exm">${about()}</p>` : ''}<p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. ${cur.own ? 'The new buildings are drawings.' : `It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing.`} Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
       <h3>Other examples</h3>${four()}`; }
     if (f) { const n = box.querySelector(`[data-${f[0]}="${f[1]}"]`); if (n) n.focus({ preventScroll: true }); }
   }
   function mount(el, c) {
     box = el; card = c; paint();
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.x !== 'skip' && move && !d.view) stopMove(true); if (d.ex) { if (!cur || cur.id !== d.ex) enter(d.ex); } else if (d.today) show(d.today === '1'); else if (d.view) go(d.view); else if (d.x === 'list') { open_ = !open_; paint(); } else if (d.x === 'exit') exit(); else if (d.x === 'skip') stopMove(true); else if (d.x === 'save') save(); else if (d.x === 'share') share(); });
-    box.addEventListener('change', e => { const k = e.target.dataset.pick; if (!k || !cur) return; const v = e.target.value; k === 'building' ? build(v, OF[cur.id].find(d => d.id === v).pal[0]) : build(pick[0], +v); });
+    box.addEventListener('change', e => { const k = e.target.dataset.pick; if (!k || !cur) return; const v = e.target.value; k === 'finish' ? remix(v, pick[1]) : k === 'roof' ? remix(pick[0], v) : k === 'building' ? build(v, OF[cur.id].find(d => d.id === v).pal[0]) : build(pick[0], +v); });
     box.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') info = e.target.open; }, true);
     box.addEventListener('keydown', e => { const b = e.target.closest('[role=radio]'); if (b && /^Arrow/.test(e.key)) { e.preventDefault(); e.stopPropagation(); const o = [...b.parentNode.children].find(q => q !== b), k = Object.entries(o.dataset)[0]; o.click(); const n = box.querySelector(`[data-${k[0]}="${k[1]}"]`); if (n) n.focus(); } });
     hold = v => { const b = box.querySelector('[data-x=hold]'); if (!cur || hold.v === v) return; hold.v = v; R().simpleMap.before(v || today); if (b) { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Today' : 'Hold for before'; } };
@@ -166,11 +184,11 @@
   root.addEventListener('resize', () => { if (cur) setTimeout(put, 60); });
 
   // ---------- links ----------
-  const asked = () => { const q = new URLSearchParams(location.hash.slice(1)), id = q.get('example'); return id && LIST.some(e => e.id === id) ? { id, view: q.get('view'), today: q.has('today'), building: q.get('building'), material: q.get('material') } : null; };
-  async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id || E.study && choose(cur, q.building, q.material).join() !== pick.join()) enter(q.id, q); }
+  const asked = () => { const q = new URLSearchParams(location.hash.slice(1)), id = q.get('example'); return id && LIST.some(e => e.id === id) ? { id, view: q.get('view'), today: q.has('today'), building: q.get('building'), material: q.get('material'), finish: q.get('finish'), roof: q.get('roof') } : null; };
+  async function follow() { const q = asked(); if (!q) return; for (let i = 0; i < 1200 && !(R() && document.getElementById('load').hidden && (R().simple || !document.body.classList.contains('simple'))); i++) await wait(100); if (!cur || cur.id !== q.id || E.study && (cur.own ? mixed(cur, q.finish, q.roof) : choose(cur, q.building, q.material)).join() !== pick.join()) enter(q.id, q); }
   root.addEventListener('hashchange', follow);
 
-  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on && s.lots[0] === cur.lot ? E.study || cur.front : null, study: null, OF, build,
-    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
+  const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on ? cur.own ? s.rh ? ['RH', 0] : null : s.lots[0] === cur.lot ? E.study || cur.front : null : null, study: null, plan: null, FINISH, ROOF, mix: remix, OF, build,
+    get state() { return { id: cur && cur.id, pick: pick && pick.slice(), result, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
   follow();
 })(window);
