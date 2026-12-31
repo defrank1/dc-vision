@@ -7,7 +7,7 @@
 - "Street detail" at the bottom of the map is the switch. Off, or if its files do not arrive, the map is the one without it. `tests/simple/furniture.py` checks both, and the return after a lost graphics card.
 - `Detail.show('flags', false)` hides one group. The groups are `flags`, `signs`, `shelters`, `bins`, `hydrants`, `barriers`, `sheds`, `metro`, `bikeshare` and `other`. To take one out for good, rebuild the data without it.
 - An example waits for it before the glass records the street (`examples.js`, `settle`).
-- **Rebuilding the data:** the tools are on the branch `claude/project-thread-d1rh0p` at `fd5987a`, in `round-9a2/tools/opendc/`. Its README has every step.
+- **Rebuilding the data:** the tools are on the branch `claude/project-thread-d1rh0p` at `52aecb5`, in `round-9a2/tools/opendc/`. Its README has every step.
 - What is recorded, placed by rule or guessed: [the notice](../../site/street/detail/NOTICE-street-detail.md).
 
 ## Speed
