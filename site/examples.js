@@ -70,8 +70,14 @@
   // The new buildings need more materials than the map's own, so while one is on view the map builds with a larger set. It gets its own back on the way out.
   const dress = on => { const r = R(); if (on && plain === null) { kit = kit || root.Kit9Material(r.U); plain = r.useKit(kit) || 0; } else if (!on && plain !== null) { r.useKit(plain || null); plain = null; } };
   async function build(id, v) {
-    if (!cur || !E.study || pick[0] === id && pick[1] === v) return; stopMove(true); if (hold) hold(false); const me = ticket; E.study = pick = [id, v]; note = ''; loading = true; if (today) show(false); link(); paint(); R().simpleMap.redo(); await settle(me); }
-  async function settle(me) { const r = R(), t0 = performance.now(), p = pick; let q = 0; while (me === ticket && p === pick && q < 4 && performance.now() - t0 < 30000) { await wait(150); q = r.N.busy() || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles ? 0 : q + 1; } if (me === ticket && p === pick) { loading = false; paint(); } }
+    if (!cur || !E.study || pick[0] === id && pick[1] === v) return; stopMove(true); if (hold) hold(false); const me = ticket; E.study = pick = [id, v]; note = ''; loading = true; placed = false; if (today) show(false); link(); paint(); R().simpleMap.redo(); await settle(me); }
+  // First the map's own work, then the light on the new building (probe.js), which starts only when the first is over: placed says so. Each part gives up after 30 seconds, and waited records it.
+  let placed = true; const waited = [];
+  async function settle(me) {
+    const r = R(), p = pick, mine = () => me === ticket && p === pick, until = async (n, f) => { const t0 = performance.now(); let q = 0; while (mine() && q < n && performance.now() - t0 < 30000) { await wait(150); q = f() ? 0 : q + 1; } if (mine()) waited.push([n > 1 ? 'map' : 'light', Math.round(performance.now() - t0), q >= n]); };
+    placed = false; await until(4, () => r.N.busy(true) || r.simple.busy() || root.Street && Street.busy() || r.loadingTiles); if (!mine()) return;
+    placed = true; r.redraw(); await until(1, () => root.Probe && root.Probe.busy()); if (mine()) { loading = false; paint(); }
+  }
 
   // ---------- in and out ----------
   const link = () => { if (cur) history.replaceState(null, '', `#example=${cur.id}${view === 'sidewalk' ? '&view=sidewalk' : ''}${today ? '&today' : ''}${asLink()}`); };
@@ -80,7 +86,7 @@
   function show(t) { today = t; if (cur) R().simpleMap.before(t); link(); paint(); }
   const queue = f => chain = chain.then(f, f);
   async function enter(id, o = {}) {
-    const e = LIST.find(q => q.id === id); if (!e) return; const me = ++ticket; move = null; open_ = true; note = ''; loading = true; if (hold) hold(false);
+    const e = LIST.find(q => q.id === id); if (!e) return; const me = ++ticket; move = null; open_ = true; note = ''; loading = true; placed = false; if (hold) hold(false);
     await queue(async () => {
       if (me !== ticket) return; const r = R();
       if (!was) { const adv = !document.body.classList.contains('simple'); if (adv) r.toSimple(); for (let i = 0; !r.simple && i < 200; i++) await wait(50); const { st, ...v } = r.V; was = { adv, V: v, st: st ? { ...st } : null, hash: adv ? '#advanced' : /example=/.test(location.hash) ? '' : location.hash, back: null, dup: LIST.some(q => r.sites.has(q.lot)) }; }
@@ -96,7 +102,7 @@
   async function exit() {
     ticket++; move = null; open_ = false; if (hold) hold(false);
     await queue(async () => {
-      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; E.study = pick = null; dress(false); cur = null; orb = null; result = null; loading = false; note = '';
+      if (!was) { paint(); return; } const r = R(), w = was; r.simpleMap.before(false); today = false; E.on = false; E.study = pick = null; dress(false); cur = null; orb = null; result = null; loading = false; placed = true; note = '';
       if (w.back) await w.back(); if (w.dup) r.simpleMap.redo(); Object.assign(r.V, w.V); r.V.st = w.st; was = null; history.replaceState(null, '', location.pathname + location.search + w.hash); r.simpleMap.highlight(r.simple.bright); paint(); r.redraw(); if (w.adv) await r.toAdvanced();
     });
   }
@@ -112,13 +118,14 @@
       V.st = keep; root.Contact.set(false); root.Contact.set(true); r.fit(); r.place(); N.trees(true); r.redraw(); if (out) break; }
     return out;
   }
-  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
+  async function save() { const b = box.querySelector('[data-x=save]'); if (b) b.disabled = true; try { if (move) stopMove(true); const at = cur; for (let i = 0; loading && cur === at && i < 400; i++) await wait(150); /* the finished light, not the one on the way */ if (cur !== at) return; const c = await shoot(); if (!c) throw Error('no picture'); const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) throw Error('no picture'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DC-Vision-${cur.id}-${E.study ? design().slug + '-' : ''}${view}-${today ? 'today' : 'with-new-homes'}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); note = `Saved, ${c.width} by ${c.height} pixels.`; } catch (e) { note = 'The picture could not be made on this device.'; } paint(); }
   async function share() { link(); try { await navigator.clipboard.writeText(location.href); note = 'Link copied.'; } catch (e) { note = 'Copy the address from the address bar.'; } paint(); }
 
   // ---------- card ----------
   const seg = (name, L, now, k) => `<div class="sseg" role="radiogroup" aria-label="${name}">${L.map(([v, t]) => `<button type="button" role="radio" data-${k}="${v}" aria-checked="${v === now}" tabindex="${v === now ? 0 : -1}">${t}</button>`).join('')}</div>`;
   const four = () => `<div class="exl">${LIST.map(e => `<button type="button" data-ex="${e.id}" ${cur === e ? 'aria-current="true"' : ''}><b>${e.name}</b><span>${e.what}</span></button>`).join('')}</div>`;
-  const choices = () => { const d = design(), P = root.Studies.D[d.id].pal, name = i => P[i].n.replace(/^\d+\. /, ''); return `<div class="exd"><label>Building<select data-pick="building">${OF[cur.id].map(q => `<option value="${q.id}" ${q === d ? 'selected' : ''}>${q.name}</option>`).join('')}</select></label><label>Material<select data-pick="material">${d.pal.map(i => `<option value="${i}" ${i === pick[1] ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label></div><p class="sm">${d.say}${d.plans ? ' ' + d.plans : ''}</p>`; };
+  const choices = () => { const d = design(), P = root.Studies.D[d.id].pal, name = i => P[i].n.replace(/^\d+\. /, ''); return `<div class="exd"><label>Building<select data-pick="building">${OF[cur.id].map(q => `<option value="${q.id}" ${q === d ? 'selected' : ''}>${q.name}</option>`).join('')}</select></label><label>Material<select data-pick="material">${d.pal.map(i => `<option value="${i}" ${i === pick[1] ? 'selected' : ''}>${name(i)}</option>`).join('')}</select></label></div><p class="sm exs">${about()}</p>`; };
+  const about = () => { const d = design(); return d.say + (d.plans ? ' ' + d.plans : ''); };
   function paint() {
     if (!box) return; const act = document.activeElement, f = act && box.contains(act) ? Object.entries(act.dataset)[0] : null; card.classList.toggle('ex', !!cur);
     if (!cur) box.innerHTML = `<button type="button" class="exo" data-x="list" aria-expanded="${open_}">Explore examples</button>${open_ ? four() : ''}`;
@@ -129,7 +136,7 @@
       ${seg('Show', [['1', 'Today'], ['0', 'With new homes']], today ? '1' : '0', 'today')}${seg('View', [['block', 'Block view'], ['sidewalk', 'Sidewalk view']], view, 'view')}
       <div class="exb">${move ? '<button type="button" data-x="skip">Skip to the end</button>' : '<button type="button" data-x="hold" aria-pressed="false">Hold for before</button>'}<button type="button" data-x="save" ${t ? '' : 'disabled'}>Save image</button><button type="button" data-x="share">Copy link</button></div>
       <p class="sm" role="status" aria-live="polite">${note || (loading && t ? 'Adding detail' : '')}</p>
-      <details ${info ? 'open' : ''}><summary>About this example</summary><p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
+      <details ${info ? 'open' : ''}><summary>About this example</summary>${E.study ? `<p class="sm exm">${about()}</p>` : ''}<p class="sm">${cur.more}</p><p class="sm">An illustrative scenario on a possible location, not a proposal by anyone. It uses the ${root.SimpleTable.types[cur.type].name} scale with historic preservation respected. The new front is a drawing. Neighboring buildings follow city outlines and heights; their doors, windows and colors are partly estimated.</p></details>
       <h3>Other examples</h3>${four()}`; }
     if (f) { const n = box.querySelector(`[data-${f[0]}="${f[1]}"]`); if (n) n.focus({ preventScroll: true }); }
   }
@@ -164,6 +171,6 @@
   root.addEventListener('hashchange', follow);
 
   const E = root.Examples = { LIST, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on && s.lots[0] === cur.lot ? E.study || cur.front : null, study: null, OF, build,
-    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
+    get state() { return { id: cur && cur.id, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
   follow();
 })(window);

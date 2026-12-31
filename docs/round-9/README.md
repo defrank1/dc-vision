@@ -19,6 +19,7 @@ Links: `#example=chevy-chase&building=corner-rooms&material=2`. Without `buildin
 - `host.js` hands the engine's outline, height, floors and homes to a design, which draws a picture. Nothing goes back to the calculations.
 - `materials.js` makes a larger building material, used only while an example is open. `rezone.useKit()` swaps it in and out.
 - `probe.js` records what the glass reflects and how much sky each spot sees, once for each building. The matching rules in `look.js`, `near.js` and `show/build.js` are off (`v91 = 0`) whenever no such building is on view. Take these files from one version only.
+- An opening or a switch finishes in two steps: the map's own work, then the light on the new building. `Examples.placing()` tells `probe.js` that the first is over. If the second waited for `Examples.busy()`, each would wait for the other. `Examples.waited` records both, and the test fails if either reaches its 30-second limit.
 - The light is the map's usual daylight. The studies were also reviewed in late afternoon light, which the public page does not offer.
 
 ## Keep visible

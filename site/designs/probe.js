@@ -58,7 +58,7 @@
   function tick(x) {
     sync(); if (!want) return false; if (want === key && !plan) return false;
     if (plan && plan.for !== want) { if (tidy) { tidy(); tidy = null; } plan = null; still = 0; }
-    if (!plan) { const F = root.Studies.frame; if (!F || F.id !== root.Examples.study[0] || !x.quiet || x.sig !== sig || root.Examples.busy() || root.rezone.simple && root.rezone.simple.busy && root.rezone.simple.busy()) { sig = x.sig; still = 0; return false; } if (++still < 8) return false; plan = { for: want, it: make(x) }; }
+    if (!plan) { const F = root.Studies.frame; if (!F || F.id !== root.Examples.study[0] || !x.quiet || x.sig !== sig || root.Examples.placing() || root.rezone.simple && root.rezone.simple.busy && root.rezone.simple.busy()) { sig = x.sig; still = 0; return false; } if (++still < 8) return false; plan = { for: want, it: make(x) }; }
     try { if (plan.it.next().done) { key = plan.for; plan = null; still = 0; } } catch (e) { S.error = String(e); console.warn('Street record', e); key = plan.for; plan = null; if (tidy) { tidy(); tidy = null; } }
     return true;
   }
