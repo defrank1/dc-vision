@@ -33,6 +33,13 @@
     paleBronze: { ...pal('#cdc2ac', '#d8d0bf', '#3f3832', '#5d4026', { roof: '#4f4d4a' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
     redBronze: { ...pal('#823f31', '#94705e', '#3f3832', '#4a2f22', { roof: '#3f3a37', base: '#7d6455' }), bay: mat('#574a40', M.seam), fin: mat('#7a604a', M.satin) },
     redBrick: pal('#823f31', '#8a6656', '#3f3832', '#4a2f22', { roof: '#3f3a37', base: '#7d6455' }),
+    // more brick, all unpainted
+    buff: pal('#b89a6c', '#d6c7a6', '#3a332b', '#2f4a4a', { roof: '#4a4640' }),
+    orange: pal('#a8603c', '#c9a585', '#33302e', '#26434d', { roof: '#45423f' }),
+    rose: pal('#a8786c', '#d2bdb0', '#38322f', '#3b4a3d', { roof: '#4a484a' }),
+    plumBrick: pal('#5a3f42', '#8d7672', '#2a2526', '#b98a52', { roof: '#3c393c' }),
+    gray: pal('#8d9092', '#c4c5c3', '#2b2e31', '#a8542f', { roof: '#43474b' }),
+    ink: pal('#3b3c40', '#77777a', '#1f2022', '#c08a3e', { roof: '#33353a' }),
     greenGlaze: { ...pal('#8f857a', '#a79d8f', '#2b2a26', '#8a6234', { roof: '#3c3b38' }), bay: mat('#2f5143', M.glaze), fin: mat('#3a6251', M.glaze) },
     copper: { ...pal('#625e5a', '#8d8a83', '#2a2b2c', '#8a5a34', { roof: '#3a3b3d' }), bay: mat('#74877c', M.seam), fin: mat('#7f9287', M.satin) },
     redGlaze: { ...pal('#6a4a40', '#8b6f60', '#2c2624', '#2d3a3c', { roof: '#3b3634' }), bay: mat('#7a2f28', M.glaze), fin: mat('#8c3a31', M.glaze) },
@@ -88,7 +95,7 @@
   // Sixth round. 'low': after the brick fronts of 616 to 626 3rd St NE (1892), where a broad, low triangle sits over the bay with three windows tucked under it.
   // Square bay, same material to the top, a thin plain coping, and the middle window a little taller. Pitch about 30 degrees.
   const low = (G, q, y3, T, p, sy, wh) => { const m = p.bay || p.wall, W = q.w - 2 * q.s, x0 = q.x + q.s, S = G.sub((x, y, d) => [x0 + x, y, q.pj + d]), c = W / 2, Y = T + q.ph, g = .16, e = .27, ww = (W - 2 * e - 2 * g) / 3, zb = -3.4, y = y3 + sy, O = [0, 1, 2].map(i => ({ x: e + i * (ww + g), y, w: ww, h: wh + (i === 1 ? .46 : 0), fy: y3, fh: 3.1, tr: [], div: [] }));
-    S.wall(W, y3, [[0, y3], [W, y3], [W, T], [c, Y], [0, T]], O, m, .17, p.frame, {}); S.box(e - .05, W - e + .05, y - .08, y, -.02, .06, p.trim, 'x');
+    S.wall(W, y3, [[0, y3], [W, y3], [W, T], [c, Y], [0, T]], O, m, .17, p.frame, {}); S.q([.03, T - .12, -.012], [W - .03, T - .12, -.012], [W - .4, T + .12, -.012], [.4, T + .12, -.012], m); /* closes a hairline where the triangle meets the wall */ S.box(e - .05, W - e + .05, y - .08, y, -.02, .06, p.trim, 'x');
     const R = (a, b, z) => [x0 + a, b, z]; G.q(R(c, Y, q.pj), R(0, T, q.pj), R(0, T, zb), R(c, Y, zb), p.roof, [0, 0, 0, 2, 4, 2, 4, 0]); G.q(R(W, T, q.pj), R(c, Y, q.pj), R(c, Y, zb), R(W, T, zb), p.roof, [0, 2, 0, 0, 4, 0, 4, 2]); tri(G, [R(W, T, zb), R(0, T, zb), R(c, Y, zb)], p.wall);
     for (const s of [-1, 1]) { const u = s < 0 ? -.05 : W + .05, z = q.pj + .07, k = X => s < 0 ? X : [X[1], X[0], X[3], X[2]], t = .15; G.q(...k([R(u, T - .06, z), R(c, Y - .03, z), R(c, Y + t, z), R(u, T + t - .03, z)]), p.trim); G.q(...k([R(u, T + t - .03, z), R(c, Y + t, z), R(c, Y + t, z - .34), R(u, T + t - .03, z - .34)]), p.trim); G.q(...k([R(c, Y - .03, z), R(u, T - .06, z), R(u, T - .06, q.pj), R(c, Y - .03, q.pj)]), p.trim); G.q(...k([R(u, T - .06, z - .34), R(u, T - .06, z), R(u, T + t - .03, z), R(u, T + t - .03, z - .34)]), p.trim); } };
   // Final round. 'point': the shingled point of the painted rows, over an angled bay. Tile red or slate, a crisp dark eave, thin hips, and a small plain cap instead of a finial.

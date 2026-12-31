@@ -41,4 +41,20 @@
   { const alt = (id, f) => { S[id + 'd'] = { ...S[id], b: S[id].b.map((b, i) => ({ ...b, o: f(b.o, i) })) }; }, bay = (o, k) => ({ ...o, bays: o.bays.map(q => ({ ...q, ...k })) });
     alt('R1', o => ({ ...bay(o, { ...pt, tile: TILE }), pal: 'coal' })); alt('R2', (o, i) => i ? o : { ...bay(o, pt), pal: 'plum' }); S.R3d = S.R3c; S.R4d = S.R4; S.R5d = S.R5c;
     alt('R6', (o, i) => i === 0 ? bay(o, { ...pt, tile: TILE }) : i === 1 ? o : { ...o, pal: 'copper' }); alt('R7', o => ({ ...o, pal: 'redBronze' })); RH.final = RH.row.map(i => i + 'd'); }
+  // Mix and match. RH.mix(finish, roof): 'point', 'low' (both halves), 'low1' (one half) or 'flat'. Brick and paint take any roof; metal and glazed bays stay flat.
+  const SOLID = ['coal', 'sage', 'redBrick', 'pale', 'butter', 'buff', 'orange', 'rose', 'plumBrick', 'gray', 'ink'], RED = { coal: 1, butter: 1 };
+  const roofed = (o, pal, roof) => { if (roof !== 'flat' && ['bronze', 'redBronze', 'copper', 'redGlaze', 'greenGlaze'].includes(pal)) roof = 'flat'; return { ...o, pal, bays: o.bays.map((q, i) => ({ ...q, cap: 0, ...(roof === 'point' ? { ...pt, tile: RED[pal] ? TILE : 0 } : roof === 'low' || (roof === 'low1' && i === o.bays.length - 1) ? tri : roof === 'low1' ? sq : {}) })) }; };
+  RH.mix = (pal, roof) => roofed(wide(pal, 417, 415), pal, roof);
+  for (const p of SOLID) for (const r of ['point', 'low', 'low1', 'flat']) re('M-' + p + '-' + r, RH.mix(p, r));
+  // The block again. Single-family rowhouses now fill their lots from side to side, so the row touches; the sixplexes keep their own width.
+  const full = (pal, no, w, k, o) => { const r = slim(pal, no, w, k, o); if (!k) { const x = w - 1.68; r.cols = [r.cols[0], { x: (.55 + x) / 2, w: .95 }, { x, w: .95 }]; } return r; };
+  const re2 = (id, pal, roof) => ({ ...S[id], b: [{ ...S[id].b[0], o: roofed(S[id].b[0].o, pal, roof) }] });
+  S.R1e = re2('R1', 'redBrick', 'point');
+  S.R2e = site(1400477, 1.7, 12.7, [[1.7, 5.5, 12.5, 1, roofed(slim('butter', 5355, 5.5, 1), 'butter', 'low'), 0, 0], [7.2, 5.5, 12.5, 1, slim('gray', 5353, 5.5, 0, { up: 2, door: { hood: 1 } }), 0, 0]]);
+  S.R3e = re2('R3', 'sage', 'low');
+  S.R4e = site(1400594, 26.2, 32.7, [[26.2, 6.5, 12.5, 1, full('navy', 5347, 6.5, 0, { door: { wood: 1 } }), 0, 0]]);
+  S.R5e = re2('R5', 'buff', 'low1');
+  S.R6e = site(1400682, 45.1, 63.6, [[45.1, 6.2, 12.5, 1, roofed(full('orange', 5341, 6.2, 1), 'orange', 'point'), 0, 0], [51.3, 6.1, 12.5, 1, full('sky', 5339, 6.1, 0, { up: 2 }), 0, 0], [57.4, 6.2, 12.5, 1, full('plumBrick', 5337, 6.2, 1), 0, 0]]);
+  S.R7e = re2('R7', 'copper', 'flat');
+  RH.block = RH.row.map(i => i + 'e');
 })(window);

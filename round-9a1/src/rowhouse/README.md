@@ -27,3 +27,5 @@ await RH.shoot({ cam: [...], size: [1800, 1100] });                 // returns a
 - Each design has six homes on three floors. The plans are sketches, not code-checked drawings.
 - 32nd Street is zoned R-1B (city map data). The block is an illustration; current zoning may not allow it.
 - Both sixplex sites for A and B are in the Capitol Hill Historic District, so the design would need historic review.
+
+**Mix and match (December 31, 2026).** `RH.mix(finish, roof)` puts any finish on any roof: `'point'`, `'low'` (both halves), `'low1'` (one half) or `'flat'`. Brick and paint take every roof; bronze, copper and glazed terracotta always come out flat. Ready-made ids are `M-<finish>-<roof>`, such as `M-sage-low`. Finishes: `coal`, `sage`, `redBrick`, `pale`, `butter`, `buff`, `orange`, `rose`, `plumBrick`, `gray`, `ink`. **`RH.block` is now the block to use** (it replaces `RH.final`): the single-family rowhouses fill their lots from side to side, and the sixplexes keep their own width.
