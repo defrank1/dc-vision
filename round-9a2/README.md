@@ -7,6 +7,9 @@ A development version. The live site in `site/` is not touched, and nothing here
 | `src/street/detail.js` | The layer: lamps, signals, signs, bus flags, bike and bus lanes, Metro entrances, Bikeshare stations and a lighter road. It loads squares of 1 km within 600 m of the camera and drops them past 900 m. Off or failed, the map draws as before |
 | `src/street/pilot.js` | The review page's bar: places, Before and After, Check speed |
 | `tools/serve.py`, `tools/build.py` | Lay this folder over Round 9A.1 and Round 9A, to look at here or as one folder. `--page` packs squares into fewer files (`tools/bundle.js`) for a hosted page |
+| `together/together.js` | The ten approved 9A.1 buildings with the street detail around them: a switch and its own speed check, over the 9A.1 review page |
+
+`serve.py --together` opens that version here; `build.py OUT --page --together` makes its hosted page. It uses the 9A.1 designs at 47a8c7d. The freeze fix on `claude/project-thread-490r6r` and the rowhouse sixplex are not in it.
 
 ## Making the data
 The data (about 9 MB) is **not in this repository**, because license questions are open. A copy is in the project's files under `round-9a2/city-data/`; copy it to `round-9a2/src/street/detail/`.

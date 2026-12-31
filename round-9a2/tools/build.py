@@ -1,15 +1,19 @@
 """Puts the street detail pilot together as one ordinary folder: Round 9A preview, Round 9A.1 over it, Round 9A.2 over that, with the pilot's bar.
 python3 round-9a2/tools/build.py OUT          OUT must not exist yet and must be outside the repository
-python3 round-9a2/tools/build.py OUT --page   the same with the map squares in fewer files, for a hosted page"""
+python3 round-9a2/tools/build.py OUT --page   the same with the map squares in fewer files, for a hosted page
+... --together         the 9A.1 buildings with the street detail around them, in place of the pilot (also works with --page)"""
 import gzip, json, pathlib, shutil, sys
-from page import page
-HERE = pathlib.Path(__file__).resolve().parent.parent; R = HERE.parent; out = pathlib.Path(sys.argv[1]).resolve()
+from page import page, together
+HERE = pathlib.Path(__file__).resolve().parent.parent; R = HERE.parent; out = pathlib.Path(sys.argv[1]).resolve(); both = '--together' in sys.argv
 if out.exists() or R in out.parents: raise SystemExit('Choose a new folder outside the repository.')
 shutil.copytree(R / 'round-9a/preview', out); shutil.copytree(R / 'round-9a1/src', out, dirs_exist_ok=True); shutil.copytree(HERE / 'src', out, dirs_exist_ok=True)
-for x in ('review-tools', 'READ ME FIRST.txt', 'start.py', 'review.html', 'studies'):   # not part of the pilot, and the building studies stay private to their own page
+if both: shutil.copytree(HERE / 'together', out, dirs_exist_ok=True); review = (out / 'review.html').read_text()
+for x in ('review-tools', 'READ ME FIRST.txt', 'start.py', 'review.html') + (() if both else ('studies',)):   # not part of the page; the pilot leaves the building studies out too
     p = out / x; shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
-shutil.copy(R / 'round-9a1/tools/page-shim.js', out); t = page((out / 'index.html').read_text()); assert t.count('</head>') == 1
-t = t.replace('<title>Rezone DC</title>', '<title>Street detail pilot</title>')
+shutil.copy(R / 'round-9a1/tools/page-shim.js', out); t = together(review) if both else page((out / 'index.html').read_text()); assert t.count('</head>') == 1
+import re; t = re.sub('<title>.*?</title>', '<title>' + ('New buildings and street detail' if both else 'Street detail pilot') + '</title>', t, count=1)
+bad = [p for p in out.rglob('*') if p.suffix.lower() in ('.pdf', '.zip', '.heic') or 'reference' in p.name.lower()]
+if bad: raise SystemExit(f'Not for a hosted page: {bad}')
 (out / 'index.html').write_text(t.replace('</head>', '<script src="page-shim.js"></script>\n</head>')); shutil.copy(HERE / 'NOTICE.md', out / 'NOTICE-street-detail.md')
 if '--page' in sys.argv:
     groups = {}
