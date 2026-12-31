@@ -104,6 +104,8 @@
       u.matOn.value = 1; redraw();
     }).catch(() => { asked = false; });
   }
+  // The surface pictures are dropped from memory once the graphics card has them. If the card was lost and came back, they are read again; plain colors stand in until then.
+  function again() { if (!asked) return; asked = false; u.matOn.value = 0; materials(Look.aniso); }
   function apply() { u.lite.value = +Look.light();
     const p = PRESETS[Look.dark ? 'night' : state.preset], v = (k, a) => u[k].value.fromArray(a);
     u.sunD.value.copy(state.on.light ? dir(p.az, p.el) : new T.Vector3(-.45, .62, .64).normalize()); v('sunC', p.sun); v('skyC', p.sky); v('gndC', p.gnd); u.horC.value.copy(lin(p.hor)); u.zenC.value.copy(lin(p.zen)); u.haze.value = p.haze; u.soft.value = p.soft; u.expo.value = p.expo; u.dayL.value = (p.sky[1] * 1.4 + p.sun[1] * .6); Look.cloud.value = p.cloud;
@@ -124,7 +126,7 @@
     if (!B.n) return; gear = new T.Mesh(X.Kit.geometry(B), X.mat()); gear.frustumCulled = false; gear.layers.enable(1); X.scene.add(gear); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window */ } };
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && PRESETS[s.preset]) { state.preset = s.preset; for (const k in SW) if (s.on && k in s.on) state.on[k] = !!s.on[k]; if (['auto', 'high', 'light'].includes(s.quality)) state.quality = s.quality; } } catch (e) { /* start fresh */ } }
-  const Look = root.Look = { GL, GL2, PRESETS, SW, state, u, uniforms, EXTRA, roofs, pilot, equip, get pilotArea() { return want; }, cloud: { value: .6 }, aniso: 4, apply, load,
+  const Look = root.Look = { GL, GL2, PRESETS, SW, state, u, uniforms, EXTRA, roofs, pilot, equip, get pilotArea() { return want; }, cloud: { value: .6 }, aniso: 4, apply, again, load,
     init(o) { redraw = o.redraw; changed = o.changed; Look.aniso = o.aniso; apply(); },
     dark: false, night(b) { Look.dark = b; apply(); }, set(k, v) { state.on[k] = v; save(); apply(); }, all(v) { for (const k in SW) state.on[k] = v; save(); apply(); }, preset(k) { state.preset = k; save(); apply(); }, quality(q) { state.quality = q; save(); u.lite.value = +Look.light(); changed(); redraw(); },
     // Lighter only when a person asks for it. Automatic never turns into it: it lowers the 3D resolution while moving and nothing else.

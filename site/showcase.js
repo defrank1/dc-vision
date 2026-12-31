@@ -14,13 +14,18 @@
   // Code, pictures and their texture arrays, shared by the showcase scenes and the street layer. Each user takes a set of textures and gives
   // it back; one copy of a size exists however many use it, and it is freed when nobody does.
   const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); }), image = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
-  function sheet(im, S) { const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }), D = new Uint8Array(S * S * 32), q = im.width / 4; x.translate(0, S); x.scale(1, -1); for (let i = 0; i < 8; i++) { x.drawImage(im, i % 4 * q, (i >> 2) * q, q, q, 0, 0, S, S); D.set(x.getImageData(0, 0, S, S).data, i * S * S * 4); }
-    const t = new T.DataTexture2DArray(D, S, S, 8); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, X.ren.capabilities.getMaxAnisotropy()); t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }
+  function pixels(im, S) { const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }), D = new Uint8Array(S * S * 32), q = im.width / 4; x.translate(0, S); x.scale(1, -1); for (let i = 0; i < 8; i++) { x.drawImage(im, i % 4 * q, (i >> 2) * q, q, q, 0, 0, S, S); D.set(x.getImageData(0, 0, S, S).data, i * S * S * 4); } return D; }
+  // The graphics card keeps these, so the page's own copy is dropped once it has been sent.
+  const send = t => { t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; return t; };
+  function sheet(im, S) {
+    const t = new T.DataTexture2DArray(pixels(im, S), S, S, 8); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, X.ren.capabilities.getMaxAnisotropy()); return send(t); }
   const sets = new Map(); let code = null;   // size -> { n users, tex, p }
   const Parts = root.StreetParts = {
     code: () => code = code || script('show/build.js').catch(e => { code = null; throw e; }),
     take(S) { let q = sets.get(S); if (!q) { sets.set(S, q = { n: 0, tex: null }); q.p = Promise.all([image('show/color.webp'), image('show/relief.webp'), image('leaf.webp')]).then(I => { if (!q.n) return null; const leaf = new T.Texture(I[2]); leaf.anisotropy = 4; leaf.needsUpdate = true; return q.tex = { color: sheet(I[0], S), relief: sheet(I[1], S), leaf }; }); q.p.catch(() => { if (sets.get(S) === q) sets.delete(S); }); } q.n++; let held = true;
       return { S, ready: q.p, get tex() { return q.tex; }, give() { if (!held) return; held = false; if (--q.n) return; if (sets.get(S) === q) sets.delete(S); if (q.tex) for (const k in q.tex) q.tex[k].dispose(); q.tex = null; } }; },
+    // The graphics card was lost and came back empty: read the pictures again, into the same textures.
+    again() { for (const [S, q] of sets) { const x = q.tex; if (x) Promise.all([image('show/color.webp'), image('show/relief.webp')]).then(I => { if (q.tex !== x) return; [x.color, x.relief].forEach((t, k) => { t.image.data = pixels(I[k], S); send(t); }); X.redraw(); }).catch(e => console.error('Showcase pictures', e)); } },
     info: () => [...sets].map(([S, q]) => [S, q.n, !!q.tex])
   };
   const need = () => asked = asked || Promise.all([Parts.code(), fetch('show/scenes.json').then(r => r.json())]).then(([, d]) => { kit = d; X.redraw(); }).catch(e => { console.error('Showcase parts', e); });
