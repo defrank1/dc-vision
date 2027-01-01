@@ -39,7 +39,8 @@ p.clear([2, 3]); assert.equal(p.list().length, 1); p.restore(JSON.parse(JSON.str
 console.log('Zoning choices: passed');
 
 // --- packs, and how many files the site has
-// The first public host stopped at 512 files. GitHub Pages has no such limit. The street detail is one small file per square kilometer, read only when the camera is near, so it has its own limit.
-let files = 0, squares = 0; (function walk(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) e.isDirectory() ? walk(q + '/' + e.name) : q.includes('street/detail') ? squares++ : files++; })(root);
+// The first public host stopped at 512 files. GitHub Pages has no such limit. The street detail is one small file per square kilometer, read only when the camera is near, so it has its own limit. So do the fountain and statues (two files a place, read only when the camera is near).
+let files = 0, squares = 0, spots = 0; (function walk(q) { for (const e of fs.readdirSync(q, { withFileTypes: true })) e.isDirectory() ? walk(q + '/' + e.name) : q.includes('street/detail') ? squares++ : q.endsWith('landmarks/sites') ? spots++ : files++; })(root);
 assert.ok(squares <= 300, squares + ' files of street detail. More than one per square kilometer?');
-assert.ok(files <= 500, files + ' files. Fewer files start faster.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, and ${squares} of street detail`);
+assert.ok(spots <= 61, spots + ' files of fountains and statues. Thirty places is the most.');
+assert.ok(files <= 500, files + ' files. Fewer files start faster.'); console.log(`Packs: ${city.tiles.length} tiles read, ${files} files in site, ${squares} of street detail and ${spots} of fountains and statues`);
