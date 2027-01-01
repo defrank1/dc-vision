@@ -2,6 +2,14 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.4 · December 31, 2026
+
+- New rowhouses stand side by side, fill their lots and take varied colors, across the city.
+- They use the brick and paint colors of the 32nd Street example. Where a house stands on the street decides its color, so neighbors differ and a house keeps its color.
+- The real lot lines are kept, to within 6 inches. On lots where the rule does not fit, the map's earlier fronts stay.
+- Homes, floors, floor area, zoning rules and protected land are unchanged: only where the houses stand on their lot and how they look.
+- In Advanced, choosing a style for a lot still gives that style.
+
 ## round-9.3 · December 31, 2026
 
 - Two more worked examples: a block of 32nd Street NW as rowhouses and sixplexes, and a sixplex that looks like a rowhouse on 1st Street SE.

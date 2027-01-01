@@ -155,9 +155,10 @@ ${BODY91}      if(m==26.){float id=floor(vC.r*255.+.5),W=vC.g*255./16.,H=vC.b*25
       if(abs(n.y)<.3)al*=1.-.10*(1.-smoothstep(0.,.9,vW.y));c=toS(al);kl=1.;}}
     `;
   // Asked for by examples.js while an example is open. Every other building on the map keeps the map's own, smaller material.
-  root.Kit9Material = function (U) {
+  // rooms: the windows of ordinary new rowhouses show the same rooms and curtains as an open example does. Nothing else of the example drawing is turned on.
+  root.Kit9Material = function (U, rooms) {
     const m = root.Kit.material(U); let f = m.fragmentShader; const put = (a, b) => { if (f.split(a).length !== 2) throw Error('study material: ' + a.slice(0, 40)); f = f.replace(a, () => b); };
     put('void main(){vec3 n=', LIB + LIB91 + 'void main(){vec3 n='); put('if(q_surf>.5&&(m<=2.', BODY + 'if(q_surf>.5&&(m<=2.');
-    put('litL(kl>.5?al:toL(c),nn,vW,m==12.||m==5.?.4:0.,n);', 'litL(kl>.5?al:toL(c),nn,vW,m==12.||m==5.?.4:0.,n);if(m>19.5)o_+=v91>.5?spec9:spec9*mix(.35,1.,skyAt(vW,n));'); m.fragmentShader = f; return m;
+    put('litL(kl>.5?al:toL(c),nn,vW,m==12.||m==5.?.4:0.,n);', 'litL(kl>.5?al:toL(c),nn,vW,m==12.||m==5.?.4:0.,n);if(m>19.5)o_+=v91>.5?spec9:spec9*mix(.35,1.,skyAt(vW,n));'); if (rooms) put('vec3 gc=room9(vW,q,max(W,.6),max(H,1.),n,Tu,id,ao,s_*max(dot(n,sunD),0.),D);', 'gSun=s_;vec3 gc=home91(vW,q,max(W,.6),max(H,1.),n,Tu,id,ao,s_,D);'); m.fragmentShader = f; return m;
   };
 })(window);

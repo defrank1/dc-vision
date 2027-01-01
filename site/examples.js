@@ -72,12 +72,11 @@
 
   // ---------- the buildings ----------
   // All files are asked for at once, then run in order. One that failed is asked for again the next time an example opens; one that ran never runs twice.
-  const ran = new Set(); let coming = null;
-  const load = own => coming = coming || (async () => {
-    const L = [...FILES, ...own ? OWN : []].filter(f => !ran.has(f)); await Promise.all(L.map(async f => { const r = await fetch(`designs/${f}.js`); if (!r.ok) throw Error(f + ' ' + r.status); await r.text(); }));
+  const ran = new Set(); let line = Promise.resolve();
+  const get = list => line = line.catch(() => {}).then(async () => {
+    const L = list.filter(f => !ran.has(f)); await Promise.all(L.map(async f => { const r = await fetch(`designs/${f}.js`); if (!r.ok) throw Error(f + ' ' + r.status); await r.text(); }));
     for (const f of L) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `designs/${f}.js`; s.onload = ok; s.onerror = () => no(Error(f)); document.head.append(s); }).then(() => ran.add(f));
-    coming = null;
-  })().catch(e => { coming = null; throw e; });
+  }), load = own => get([...FILES, ...own ? OWN : []]);
   // The 1st Street front faces east, so it is shown in morning light. The light a visitor had comes back. Look.held keeps it, so other settings saved meanwhile save that one. If they pick a light themselves while here, theirs stays.
   let lit = false; const light = k => { const L = root.Look, to = k || lit && L.held; if (k && !lit) { L.held = L.state.preset; lit = true; } if (!k) { lit = false; L.held = null; } if (to && L.state.preset !== to) { L.state.preset = to; L.apply(); R().redraw(); } };
   const design = () => cur && !cur.own && pick && OF[cur.id].find(d => d.id === pick[0]) || null;
@@ -193,7 +192,7 @@
 
   // For the Appendix: what a hand-drawn example shows. The engine's own answer for these lots is not on the map, so it is not given.
   const sheet = () => cur && cur.own ? { lots: cur.lots.length, drawn: cur.drawn, law: cur.law, ...(result || {}) } : null;
-  const E = root.Examples = { LIST, sheet, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on ? cur.own ? s.rh ? ['RH', 0] : null : s.lots[0] === cur.lot ? E.study || cur.front : null : null, study: null, plan: null, FINISH, ROOF, mix: remix, OF, build,
+  const E = root.Examples = { LIST, sheet, get, on: false, mount, enter, exit, go, show, shoot, stop: () => stopMove(true), front: s => cur && E.on ? cur.own ? s.rh ? ['RH', 0] : null : s.lots[0] === cur.lot ? E.study || cur.front : null : null, study: null, plan: null, FINISH, ROOF, mix: remix, OF, build,
     get state() { return { id: cur && cur.id, pick: pick && pick.slice(), result, view, today, moving: !!move, loading, note, cam: orb && { ...orb }, held: !!was }; }, busy: () => loading || !!move, placing: () => !placed || !!move, waited, spot, from, set(c) { orb = { ...orb, ...c }; put(); } };
   follow();
 })(window);

@@ -416,8 +416,22 @@ const flat = P => P.map(p => [p[0], -p[1]]);
 function clearOv() { for (const m of ov.children) m.geometry.dispose(); ov.clear(); }
 const hash = k => { let h = k ^ 0x9e3779b9; h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); return (h ^ h >>> 16) >>> 0; };
 const mats = {}, HOUSEY = ['twin', 'porch', 'villa', 'eave', 'corner', 'porch', 'fold', 'villa', 'shelf'], ROWY = ['row', 'bay', 'recess', 'bay', 'shelf', 'stone', 'fold'], TALL = ['twinw', 'avenue', 'avenue', 'wave'], MIDR = ['avenue', 'twinw', 'avenue', 'grid'];
+// Rowhouse lots, one rule for the whole city (designs/lotfill.js): the houses stand side by side, fill the lot and touch. It moves the pieces after the engine has decided
+// homes and floor area, so no count changes. Its files are asked for the first time such a lot is drawn; until they are here, or if they never come, the older fronts stay.
+const ROWS = ['RF-1', 'RF-4', 'RF-5', 'R-3', 'R-2'], rows = { on: false, asked: false, mat: null, wait: false };
+function askRows() {
+  if (rows.asked || !self.Examples || !Examples.get) return; rows.asked = rows.wait = true; const go = () => { if (rows.wait) { rows.wait = false; redraw(); } }; setTimeout(go, 8000);   // Simple holds its new buildings back this long at most, so the older fronts do not flash by first
+  Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'rowhouse', 'rowblock', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
+}
+// These fronts need a few more materials than the map's own. Everything else looks the same in either.
+const rowMat = () => { if (rows.on && rows.mat && kitM !== rows.mat && !(self.Examples && Examples.on)) kitM = rows.mat; };
+function rowed(s) {
+  const z = s.zone === 'SAME' ? s.from : s.zone; if (!ROWS.includes(z) || s.court || s.style || s.rh || s.lots.length > 1 || s.res.shopSf || !s.res.fps || self.Examples && Examples.on) return null; if (!rows.on) { askRows(); return null; }
+  const l = lotOf(s.lots[0]), q = LotFill.pieces(Q, s, z, frontOf(s), parseInt(l && l.adr) || 0); if (!q) return null; s.res = { ...s.res, fps: q.fps, fps0: s.res.fps }; return q.pc;
+}
 // Pieces of a site that suit a small-building design: near-rectangular, up to 4 floors, house-width.
 function pieces(s) {
+  if (s.res.fps0) s.res = { ...s.res, fps: s.res.fps0, fps0: null }; const own = rowed(s); if (own) return own;
   const r = s.res, f = r.frame; if (r.rect) return [{ fr: f, q: r.rect, n: r.floors }]; if (r.shopSf || r.floors > 4 || r.z && r.z.pdr) return null; const out = [];
   for (const p of r.fps) { if (p.length !== 1) return null; const U = p[0].map(a => [(a[0] - f.o[0]) * f.t[0] + (a[1] - f.o[1]) * f.t[1], (a[0] - f.o[0]) * f.n[0] + (a[1] - f.o[1]) * f.n[1]]), u0 = Math.min(...U.map(a => a[0])), u1 = Math.max(...U.map(a => a[0])), v0 = Math.min(...U.map(a => a[1])), v1 = Math.max(...U.map(a => a[1])), w = u1 - u0, d = v1 - v0; if (w < 3.8 || w > 15 || d < 5 || d > 30 || Q.area(p[0]) < .9 * w * d) return null;
     const flip = r.lots > 1 && (v0 + v1) / 2 > (f.v0 + f.v1) / 2 && v0 - f.v0 > d * .8; const gl = r.fps.length === 1 ? u0 - f.u0 > .7 : false, gr = r.fps.length === 1 ? f.u1 - u1 > .7 : false;
@@ -427,7 +441,7 @@ function pieces(s) {
 // Simple mode: masonry first, a small range of quiet colors, and the same choice for a lot whatever scale is picked.
 function calmLook(s, i) {
   const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], n = hash(h + 7) % 10, pick = L => L[hash(h) % L.length], red = [0, 1, 2, 4, 1, 3, 5, 0, 2, 3];
-  const own = self.Examples && Examples.front(s); if (own) return { st: own[0], h, col: own[1], p };   // the four curated examples, only while one is shown
+  if (p && p.q.rh && p.q.rh.city) return { st: 'RH', h, col: 0, p }; const own = self.Examples && Examples.front(s); if (own) return { st: own[0], h, col: own[1], p };   // the four curated examples, only while one is shown
   const f8 = front8(p, P, n, pick, h); if (f8) return { st: f8, h, col: hash(h + 5) % Kit.PAL[f8].length, p };
   if (p) { const w = p.q.w; if (w > 8.2 && p.n === 3 && n < 4 && P.length < 3) return { st: pick(['lean', 'eave', 'corner']), h, col: hash(h + 3) % 2, p }; if (w <= 8.2 && n > 4) return { st: 'row', h, col: pick([0, 0, 3, 12, 14, 6]), p }; return { st: 'infill', h, col: pick(red), p }; }
   if (n < 8 || s.res.shopSf > 0) return { st: 'mason', h, col: pick(red), p }; if (n < 9) return { st: 'grid', h, col: pick([0, 1, 3]), p }; return { st: 'twinw', h, col: pick([0, 2]), p };
@@ -440,7 +454,7 @@ function front8(p, P, n, pick, h) {
 function look(s, i = 0) {
   if (s.calm) return calmLook(s, i);
   if (s.court) { const h = hash(s.lots[0] * 31 + i * 977), st = Kit.COURT.includes(s.style) ? s.style : ['haus', 'haus', 'haus', 'grid', 'haus', 'twinw'][h % 6]; return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p: null }; }
-  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; let st = s.style;
+  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; if (p && p.q.rh) return { st: 'RH', h, col: 0, p }; let st = s.style;
   if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf', 'bay', 'recess', 'stone'].includes(q) || p.q.w > 6.5 && q === 'lean') && fits8(q, p) && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
   else if (!Kit.BIG.includes(st)) { const pool = s.res.floors >= 7 ? TALL : MIDR; st = pool[h % pool.length]; }
   return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p };
@@ -464,7 +478,7 @@ function buildNew() {
   if (smp) { smp.redo(); return; }
   if (peek) { stale = true; nb.visible = false; if (N) N.yardTrees([]); return; } stale = false; nb.visible = true; newTrees = [];
   for (const m of nb.children) m.geometry.dispose(); nb.clear(); partial = false; const f = focus(); builtAt = f.slice(); if (N) { N.yardTrees([]); N.changed(); } if (peek || !sites.size) return; Stage.fine(sites, f, V.st ? !(V.st.eye > 260) : V.d < 420);
-  kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), by = {}, max = small ? 1.6e6 : 5e6;
+  rowMat(); kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), by = {}, max = small ? 1.6e6 : 5e6;
   const L = [...sites.values()].filter(s => s.res && s.res.fps).map(s => [Math.hypot((s.bb[0] + s.bb[2]) / 2 - f[0], (s.bb[1] + s.bb[3]) / 2 - f[1]), s]).sort((a, b) => a[0] - b[0]);
   for (const [d, s] of L) {
     const r = s.res, zc = hex(zoneColor(s.zone === 'SAME' ? s.from : s.zone)), k0 = look(s);
@@ -639,7 +653,7 @@ for (const i of ['hw', 'hh']) $(i).onchange = () => { $('hh').disabled = !$('hw'
 $('fine').onchange = e => { N.set(e.target.checked); $('trees').disabled = !e.target.checked; }; $('trees').onchange = e => N.showTrees(e.target.checked); $('furn').onchange = e => { Detail.layer.on = e.target.checked; if (self.Probe) Probe.free(); /* the glass mirrors the street */ redraw(); }; $('sight').onchange=e=>N.sight(e.target.checked);
 $('mark').onchange = e => { U.mark.value = e.target.checked ? 1 : 0; redraw(); };
 const mySites = () => [...new Set(chosen().map(l => sites.get(siteOf.get(l.k))).filter(Boolean))];
-$('style').onchange = e => { save(); for (const s of mySites()) { s.style = e.target.value || undefined; s.col = undefined; plans.look(s.lots, s.style, s.col); } after(); }; $('col').onchange = e => { save(); for (const s of mySites()) { s.col = e.target.value === '' ? undefined : +e.target.value; plans.look(s.lots, s.style, s.col); } after(); };
+$('style').onchange = e => { save(); for (const s of mySites()) { s.style = e.target.value || undefined; s.col = undefined; s.pc = undefined; plans.look(s.lots, s.style, s.col); } after(); }; $('col').onchange = e => { save(); for (const s of mySites()) { s.col = e.target.value === '' ? undefined : +e.target.value; plans.look(s.lots, s.style, s.col); } after(); };
 function looks() { const S = mySites(), one = S.length === 1; $('looks').hidden = !S.length; if (!S.length) return; const ct = S.every(s => s.court), sm = S.some(s => look(s).p), bg = !ct && S.some(s => !look(s).p), k = look(S[0]); $('style').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.STYLES[k.st]})` : 'Automatic mix', '')); for (const q of [...(sm ? Kit.SMALL : []), ...(bg ? Kit.BIG : []), ...(ct ? Kit.COURT : [])]) $('style').add(new Option(Kit.STYLES[q], q)); const st = [...new Set(S.map(s => s.style || ''))]; $('style').value = st.length === 1 ? st[0] : ''; const same = [...new Set(S.flatMap(s => s.court ? s.res.blds.map((b, i) => look(s, i).st) : look(s).st))]; $('col').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.PAL[k.st][k.col].n})` : 'Automatic mix', '')); if (same.length === 1) Kit.PAL[same[0]].forEach((p, i) => $('col').add(new Option(p.n, i))); $('col').disabled = same.length > 1 || Kit.PAL[same[0]].length < 2; const c = [...new Set(S.map(s => s.col == null ? '' : s.col))]; $('col').value = c.length === 1 ? c[0] : ''; }
 $('limit').onchange = () => { rebuild(); redraw(); }; $('zcol').onchange = e => { U.zc.value = e.target.checked ? 1 : 0; for (const t of tiles.values()) zoneGround(t); redraw(); };
 $('night').onchange = e => { Look.night(e.target.checked); U.night.value = e.target.checked ? 1 : 0; U.sky.value.set(e.target.checked ? '#101828' : '#c5d6e0'); scene.background = U.sky.value; N.changed(); redraw(); };
@@ -763,10 +777,10 @@ const simpleMap = (() => {
   const cellOf = c => Math.floor(c[0] / CW) + ',' + Math.floor(c[1] / CW), washM = new T.MeshBasicMaterial({ color: '#23507a', transparent: true, opacity: .34, side: T.DoubleSide, depthWrite: false, depthTest: false });
   const same = (a, b) => a && b && (a === b || a.z === b.z && a.shops === b.shops), tileOf = k => Math.floor(k / 100000), toss = g => { if (g) { g.children.forEach(m => m.geometry.dispose()); nb.remove(g); } };
   const undraw = c => { if (!c.grp) return; toss(c.grp); c.grp = null; c.trees = []; for (const k of c.cur.keys()) { sites.delete(k); if (farCity) farCity.plan(k, true); } };
-  const site = (k, p) => { let m = made.get(k); if (!m || !same(m.p, p)) { const l = lotOf(k); if (!l) return null; made.set(k, m = { p, s: SimpleEngine.design(l, p.z, p.shops, p.front) }); m.s.calm = true; look(m.s); } return m.s; };
+  const site = (k, p) => { let m = made.get(k); if (!m || !same(m.p, p) || m.rows !== rows.on) { const l = lotOf(k); if (!l) return null; made.set(k, m = { p, rows: rows.on, s: SimpleEngine.design(l, p.z, p.shops, p.front) }); m.s.calm = true; look(m.s); } return m.s; };
   // The finished meshes for one cell. `from`: what stood there before; sites that differ from it are marked to rise.
   function make(c, L, from) {
-    kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(), S = [], R = [];
+    rowMat(); kitM = kitM || Kit.material(U); const B = Kit.buffer(), G = builder(), grp = new T.Group(), S = [], R = [];
     for (const [k, p] of L) { const s = site(k, p); if (!s || !s.res.fps) continue; const n = B.n, i = B.i.length; B.flat = null; drawSite(B, G, s, hex(zoneColor(p.z))); S.push([k, s, n, B.n]); if (from && !same(from.get(k), p)) R.push([n, B.n, i, B.i.length, B.flat]); }
     let rising = null; if (B.n) { const g = Kit.geometry(B), m = new T.Mesh(g, kitM); g.computeBoundingSphere(); m.layers.enable(1); grp.add(m);
       if (R.length) { const up = new Float32Array(B.n); for (const [n0, n1, i0, i1, flat] of R) { let H = 0; for (let v = n0; v < n1; v++) H = Math.max(H, B.p[v * 3 + 1]); up.fill(H + .4, n0, n1);
@@ -795,7 +809,7 @@ const simpleMap = (() => {
   }
   // While something waits: build for a few milliseconds a frame, send it off in small batches.
   function step(now, mv) {
-    if (peek || !cells.size) return; let W = waiting(); if (!W.length) return; if (mv && ++turn % 4) return; if (!begun) { begun = now; sent = now;
+    if (peek || !cells.size || rows.wait) return; let W = waiting(); if (!W.length) return; if (mv && ++turn % 4) return; if (!begun) { begun = now; sent = now;
       // choose the full-depth fronts for the finished scene, so none is redrawn after it has risen
       const f = focus(), low = V.st ? !(V.st.eye > 260) : V.d < 420; if (low) { const A = new Map(); for (const c of cells.values()) if (Math.hypot(c.x - f[0], c.y - f[1]) < 360) for (const [k, p] of c.want || c.cur) { const s = lotOf(k) && site(k, p); if (s) A.set(k, s); } Stage.fine(A, f, true); } }
     const has = new Set(ready.map(d => d.c)), t0 = performance.now(); W = rank(W.filter(c => !has.has(c)));
@@ -807,6 +821,7 @@ const simpleMap = (() => {
     // Show these buildings and nothing else. Whatever does not change keeps its drawing and stays still. A newer call drops what an older one had not shown yet.
     show(next, rise) {
       if (self.Examples && Examples.plan) next = Examples.plan;   // two of the examples stand on hand-drawn lots, not on what the engine worked out
+      if (!rows.on && !(self.Examples && Examples.on)) for (const p of next.values()) if (ROWS.includes(p.z)) { askRows(); break; }
       drop(); begun = 0; plan = next; for (const k of [...made.keys()]) if (!next.has(k)) made.delete(k);
       const by = new Map(), fresh = new Set(), now = [], close = []; for (const [k, p] of next) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, new Map()).get(q)).set(k, p); }
       for (const q of by.keys()) if (!cells.has(q)) { const [x, y] = q.split(',').map(Number); cells.set(q, { x: (x + .5) * CW, y: (y + .5) * CW, cur: new Map(), want: null, grp: null, trees: [], old: false }); }
