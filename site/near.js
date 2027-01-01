@@ -31,13 +31,14 @@
     const mS = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vs, fragmentShader: `varying float y;${pack}void main(){gl_FragColor=pack(min(gl_FragCoord.z,.99999));}` }), mH = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vs, fragmentShader: `varying float y;${pack}void main(){gl_FragColor=pack(clamp(y/200.,0.,.9999));}` });
     const cS = new T.OrthographicCamera(-1, 1, 1, -1, 1, 4000), cH = new T.OrthographicCamera(-1, 1, 1, -1, 1, 600); cS.layers.set(1); cH.layers.set(1); const L_=root.Look.u, cN=new T.OrthographicCamera(-1,1,1,-1,1,4000); cN.layers.set(1); let shR2=small?null:rt(2048); if(shR2)L_.shN.value=shR2.texture; cH.up.set(0, 0, -1); const sunDir = new T.Vector3(-.45, .62, .64).normalize(); let last = null;
     // when: 2 while the view is moving, 1 when it rests, nothing = now. Returns true if a redraw is still owed.
-    let mapsAt = 0; function maps(when) { if (root.Probe) root.Probe.sync();   // Round 9A.1: which drawing rules this picture uses
+    let mapsAt = 0, shadowAt = null, owedShadow = false, movedAt = 0, seenAt = '';   // shadowAt: where the camera stood when the shadows were last drawn
+    function maps(when) { if (root.Probe) root.Probe.sync();   // Round 9A.1: which drawing rules this picture uses
       // Small screens have only the wide shadow map, whose squares are about 19 cm: too coarse for a porch. A 9.1 design on view gets the fine one too, and it is let go afterwards.
       if (small) { const want = L_.v91.value > .5 && !root.Look.light(); if (want !== !!shR2) { if (want) { shR2 = rt(2048); L_.shN.value = shR2.texture; } else { L_.shN.value = null; L_.shW.value.w = 0; shR2.dispose(); shR2 = null; } dirtySh = true; } }
       const fineSh=root.Look.state.on.shade; if (!on || U.night.value > .5 && !root.Look.state.on.light) { U.shOn.value = 0; return; }
       const st = V.st && !(V.st.eye > 12) ? V.st : null, d = st ? 60 : V.st ? V.st.eye * 1.5 : V.d, R = st ? 190 : Math.min(2400, Math.max(150, d * 1.15 + 40)), f = focus(), yaw = (V.st || V).yaw, k = st ? 110 : V.st ? R * .3 : R * .25 * Math.cos(V.pitch), x = f[0] + Math.sin(yaw) * k, z = -(f[1] + Math.cos(yaw) * k);
       const near_ = last && Math.hypot(last[0] - x, last[1] - z) < R * .12 && Math.abs(last[2] / R - 1) < .2; if (!dirtySh && near_) return;
-      if (when === 2 && last && Math.hypot(last[0] - x, last[1] - z) < R * 2.5 && last[2] / R < 4 && last[2] / R > .25 || when === 1 && near_ && performance.now() - mapsAt < 350) return true; mapsAt = performance.now(); last = [x, z, R]; dirtySh = false;
+      if (when === 2 && last && Math.hypot(last[0] - x, last[1] - z) < R * 2.5 && last[2] / R < 4 && last[2] / R > .25 || when === 1 && near_ && performance.now() - mapsAt < 350) return true; mapsAt = performance.now(); last = [x, z, R]; dirtySh = false; shadowAt = [cam.position.x, cam.position.z]; owedShadow = false;
       cS.left = cS.bottom = -R; cS.right = cS.top = R; const sd=root.Look.u.sunD.value, snap=(c,r,n)=>{ // hold the map still in steps of one pixel, so edges do not crawl while the view moves
         const t=2*r/n, m=new T.Matrix4().lookAt(sd,new T.Vector3(),new T.Vector3(0,1,0)), p=new T.Vector3(x,0,z).applyMatrix4(m.clone().invert()); p.x=Math.round(p.x/t)*t; p.y=Math.round(p.y/t)*t; return p.applyMatrix4(m); };
       const ctr=fineSh?snap(cS,R,SZ):new T.Vector3(x,0,z); cS.position.copy(ctr).addScaledVector(sd, 1800); cS.near = fineSh?1800-R*1.6-230:800; cS.far = fineSh?1800+R*1.6:2800 + R; if(fineSh)cS.near=Math.max(1,cS.near); cS.lookAt(ctr); cS.updateProjectionMatrix(); cS.updateMatrixWorld();
@@ -128,13 +129,15 @@
     const close=Canopy.make(scene,base,NH,()=>{treeAt=null;redraw()});
     const distant=Canopy.make(scene,base,NL,()=>{treeAt=null;redraw()},true);
     let clearSight=true;
-    let shadowAt = null, yard = [], treeAt = null, leafy = true, lite = 1;
+    let yard = [], treeAt = null, leafy = true, lite = 1;
     // During a flight, trees standing in the camera's own path step aside from the start, so nothing vanishes on the way.
     const inWay = (s, x, y, r) => { const c = s.clear, dx = x - c.x, dy = y - c.y, a = dx * Math.sin(c.axis) + dy * Math.cos(c.axis), k = dx * Math.cos(c.axis) - dy * Math.sin(c.axis); return a < 2 && a > -46 && Math.abs(k) < Math.min(9, 3 + r) + Math.max(0, -a) * .16; };
     // Round 7E: a tree that steps aside for the view keeps its shade, so light does not blink as you walk past it. With 7E off, it goes entirely, as in 7D.
     const stays = () => { const l = root.Stage && Stage.get('street'); return !!(l && l.on && close.ready && root.Look.state.on.light && ctx.U.fine.value > .5); };
+    // Notes when the view last changed. Asked on both sides of a frame, so a slow one is not mistaken for standing still.
+    function moved() { const s = V.st || V, here = [s.x, s.y, s.yaw].map(v => v.toFixed(3)).join(); if (here === seenAt) return false; seenAt = here; movedAt = performance.now(); return true; }
     function trees(force) {
-      const kept = stays(), LO = V.st && !(V.st.eye > 12), D_ = V.st ? (LO ? 0 : V.st.eye * 1.5) : V.d, f = focus(), cx = cam.position.x, cz = cam.position.z; if (!force && treeAt && treeAt[2]===!!LO && treeAt[4]===kept && Math.abs(treeAt[3]-(V.st||V).yaw)<.05 && Math.hypot(treeAt[0] - cx, treeAt[1] - cz) < (LO?1:Math.max(6,D_*.12))) return; const anew = force || !treeAt || treeAt[2] !== !!LO || treeAt[4] !== kept /* something other than the place changed */; treeAt = [cx,cz,!!LO,(V.st||V).yaw,kept]; const show = on && leafy && (LO || D_ < 2600), L = [], R = LO ? 420 : Math.min(1500, 350 + D_ * .9), gx = f[0] + Math.sin((V.st || V).yaw) * R * .3, gz = f[1] + Math.cos((V.st || V).yaw) * R * .3;
+      const kept = stays(), LO = V.st && !(V.st.eye > 12), D_ = V.st ? (LO ? 0 : V.st.eye * 1.5) : V.d, f = focus(), cx = cam.position.x, cz = cam.position.z; moved(); if (!force && treeAt && treeAt[2]===!!LO && treeAt[4]===kept && Math.abs(treeAt[3]-(V.st||V).yaw)<.05 && Math.hypot(treeAt[0] - cx, treeAt[1] - cz) < (LO?1:Math.max(6,D_*.12))) return; const anew = force || !treeAt || treeAt[2] !== !!LO || treeAt[4] !== kept /* something other than the place changed */; treeAt = [cx,cz,!!LO,(V.st||V).yaw,kept]; const show = on && leafy && (LO || D_ < 2600), L = [], R = LO ? 420 : Math.min(1500, 350 + D_ * .9), gx = f[0] + Math.sin((V.st || V).yaw) * R * .3, gz = f[1] + Math.cos((V.st || V).yaw) * R * .3;
       if (show) { for (const t of tiles.values()) if (t.near && t.near.T) { if (Math.abs(t.gx + 750 - gx) > 750 + R || Math.abs(t.gy + 750 - gz) > 750 + R) continue; for (const q of t.near.T) { const x = q[0] + t.gx, y = q[1] + t.gy; if (Math.abs(x - gx) < R && Math.abs(y - gz) < R && (q[5]||q.keep||!ctx.replaced(x,y)) && !Stage.hidesTree(x,y) && !(V.st && V.st.clear && inWay(V.st, x, y, q[3]))) {
           const depth=(x-cx)*Math.sin((V.st||V).yaw)+(y+cz)*Math.cos((V.st||V).yaw);
           const side=Math.abs((x-cx)*Math.cos((V.st||V).yaw)-(y+cz)*Math.sin((V.st||V).yaw));
@@ -155,8 +158,9 @@
       } L.sort((a, b) => a[0] - b[0]); const M = new T.Matrix4(), qn = new T.Quaternion(), up = new T.Vector3(0, 1, 0), n = [0, 0];
       for (const q of L) { const j = q[0] < (LO?145:Math.max(165,D_*1.45)) && n[0] < (LO?Math.min(100,NH):NH) ? 0 : 1; if (j && n[1] >= NL * lite) break; const h = Math.abs(Math.sin(q[1] * 12.9 + q[2] * 7.7) * 4375.5) % 1, C = leafC[q[5]], k = .88 + .26 * h, i = n[j]++; qn.setFromAxisAngle(up, h * 6.28); const r = q[4] * (q[5] === 3 ? .78 : .96); M.compose(new T.Vector3(q[1], 0, -q[2]), qn, new T.Vector3(r, q[3], r)); if(j===0 && close.ready) {if(!q.aside)close.add(q,M,h);} else if(j===1 && useDistant)distant.add(q,M,h); TR[j].setMatrixAt(i, M); TR[j].geometry.attributes.tint.setXYZ(i, C[0] / 255 * k, C[1] / 255 * k, C[2] / 255 * k); }
       close.finish(); distant.finish(); TR.forEach((m, j) => { m.count = n[j]; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.tint.needsUpdate = true; });
-      // Walking lists the trees again every meter. Redrawing every shadow map each time cost more than the picture itself, so on foot they wait for 8 m.
-      if (anew || !LO || !shadowAt || Math.hypot(shadowAt[0] - cx, shadowAt[1] - cz) > 8) { dirtySh = true; shadowAt = [cx, cz]; }
+      // Walking lists the trees again every meter. Redrawing every shadow map each time cost more than the picture itself, so on foot they wait for 8 m,
+      // and are brought up to date as soon as the view rests (tick).
+      if (anew || !LO || !shadowAt || Math.hypot(shadowAt[0] - cx, shadowAt[1] - cz) > 8) dirtySh = true; else owedShadow = true;
     }
 
     // ---- detailed houses near the viewer ----
@@ -174,7 +178,7 @@
     async function load(t) { if (loading.has(t.ti)) return; loading.add(t.ti); try { const [x, y] = ctx.city().tiles[t.ti], r = await fetch(`near/${x}_${y}.json`); if (!r.ok) throw 0; const D = await r.json(), L = []; let a = 0, b = 0; for (let i = 0; i < D.t.length; i += 5) { a += D.t[i]; b += D.t[i + 1]; { let h = Math.min(17, D.t[i + 2] / 2 * .82), q = Math.min(5.2, D.t[i + 3] / 4 * .86); h = Math.min(h, 4 + q * (D.t[i + 4] === 3 ? 2.6 : 1.75)); q = Math.max(q, h / (D.t[i + 4] === 3 ? 4 : 2.5)); h = Math.max(h, q * 1.7); L.push([a / 2, b / 2, h, q, D.t[i + 4]]); } } if (!tiles.has(t.ti)) return; const measured=await Canopy.load(x+'_'+y,L);
       if (tiles.get(t.ti)!==t) return;
       t.near = { T: measured, H: D.h, g: D }; t.near.cells = cellList(t); treeAt = null; redraw(); } catch (e) { t.nearFail = (t.nearFail || 0) + 1; } finally { loading.delete(t.ti); } }
-    function tick() { if (root.Probe && root.Probe.tick({ ren, scene, tick: tick_, quiet: !job && !loading.size, sig: cells.size, trees: () => { trees(true); }, maps: () => { dirtySh = true; maps(); }, dome, redraw })) return; tick_(); }
+    function tick() { if (owedShadow && !moved() && performance.now() - movedAt > 300) { owedShadow = false; dirtySh = true; redraw(); } if (root.Probe && root.Probe.tick({ ren, scene, tick: tick_, quiet: !job && !loading.size, sig: cells.size, trees: () => { trees(true); }, maps: () => { dirtySh = true; maps(); }, dome, redraw })) return; tick_(); }
     function tick_() {
       if (!on || !ctx.city()) return; const LO = V.st && !(V.st.eye > 12), f = focus(), d = V.st ? (LO ? 40 : V.st.eye * 1.5) : V.d, end = performance.now() + (small ? 5 : 9);
       if (job) { do { if (job.next().done) { job = null; break; } } while (performance.now() < end); return; }

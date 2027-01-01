@@ -15,6 +15,7 @@ if (what === 'save') {
   r = await page.evaluate(SHOOT); ok('when 4K fails, falls back to 1920 by 1080', r.size.join() === '1920,1080' && r.back && r.contactKept);
   // the button itself
   const dl = page.waitForEvent('download'); await page.click('#sexp [data-x=save], [data-x=save]'); const d = await dl; await page.waitForFunction(() => /Saved/.test(Examples.state.note)); ok('Save image button downloads', /\.png$/.test(d.suggestedFilename()), await page.evaluate(() => Examples.state.note));
+  await page.evaluate(() => Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })); r = await page.evaluate(SHOOT); ok('large touch screen: drawn at 1920', r.drawnAt === 1920 && r.size.join() === '1920,1080' && r.back); await page.evaluate(() => { delete navigator.maxTouchPoints; });
   await page.setViewportSize({ width: 390, height: 780 }); await page.waitForTimeout(3000); await ready(page, 'chevy-chase'); r = await page.evaluate(SHOOT); ok('phone width: drawn at 1920 as before', r.drawnAt === 1920 && r.size.join() === '1920,1080' && r.back); await close();
 }
 if (what === 'walk') {
