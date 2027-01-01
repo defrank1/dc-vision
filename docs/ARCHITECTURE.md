@@ -12,6 +12,7 @@ Uses three.js r128 (UMD) and clipper-lib 6.4.2, with custom shaders.
 | `buildings.js` | **Building designs** ("Kit"). A `pen` writes boxes, walls with openings and windows into a mesh buffer. `S` holds small designs (lean, twin, eave, corner, row, fold, shelf), `FA` large facades (steel, wave, twinw, grid, haus), `house()` draws today's houses |
 | `designs/` | Ten buildings for the four worked examples, loaded when one opens. See [Round 9.1](round-9/README.md). `rowhouse.js` and `rowblock.js` are the two hand-drawn examples, and `lotfill.js` lays every new rowhouse out across its lot: [Rounds 9.3 and 9.4](round-9/ROWHOUSES.md) |
 | `street/detail.js`, `street/detail/` | Lamps, signals, signs, bus stops, Metro entrances, Bikeshare, bike and bus lane paint, a lighter road. One file per square kilometer, loaded within 600 m of the camera. See [street detail](round-9/STREET-DETAIL.md) |
+| `landmarks/sites.js`, `landmarks/sites/` | The Dupont fountain and 26 statues and memorials. Each loads within 900 m, full detail in a second file on the way in. Rebuild with `tools/opendc/sites.mjs`; per-place settings in `sites.json` |
 | `near.js` | Close-up layer: sun shadows, sky shading, crisp streets, trees, detailed houses near the camera |
 | `app.js` | Tile streaming, camera, picking, selection, rezoning and scenarios, results table, search, undo |
 | `city.json` | Zone, use and historic district names, tile index, water, Metro points, L'Enfant boundary |

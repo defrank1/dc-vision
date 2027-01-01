@@ -17,6 +17,7 @@ Run browser checks from the repository root with `.venv/bin/python`.
 | Before a release that changes the app | The longer browser checks | Label `full-checks` |
 | When the rowhouse lot rule or the zoning engine changes | `tests/simple/lotfill.test.js PART OF` for every part (0 12 to 11 12, about two minutes each, also with `--advanced`), and `tests/simple/lotfill.py` | By hand |
 | When the 32nd Street or 1st Street example changes | `tests/simple/rowhouses.py`, about two minutes | By hand |
+| When fountains or statues change | `tests/simple/sites.py`, about two minutes | By hand |
 | When street signs, lamps or Metro entrances change | `tests/simple/furniture.py`, about four minutes. It draws whole streets in software, and timed out on GitHub's computers on December 31, 2026 | By hand, in a Claude cloud session |
 | Before a release that changes Simple | `tests/simple/simple.py`, over 15 minutes. GitHub's computers are too slow for its real clicks: tried December 29, 2026, it timed out waiting for a button, with no wrong result before that | By hand, in a Claude cloud session |
 | Before a release that changes Advanced or the street layer | `tests/round7e/toggles.py`. It fails on GitHub's computers: see the audit below | By hand, in a Claude cloud session |

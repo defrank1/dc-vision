@@ -3,6 +3,10 @@ Adapted from Open DC, https://github.com/gregmiller00/open-dc, commit 49e8492ac7
 Changes: train platforms, underground parts and unseen faces removed; positions rounded to 2 cm; materials reduced to flat colors; one dark panel added behind the central arches of the distant version.
 The shape follows District of Columbia building footprints and heights: DC Office of the Chief Technology Officer, DC Open Data, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, changed.
 
+Fountain, statues and memorials: site/landmarks/sites/
+Adapted from Open DC, https://github.com/gregmiller00/open-dc, commit b80278a9c00426be0fd77b9c3b79a6ff2803ff49 (the code of landmarks/*.mjs). Changes: set on flat ground; materials reduced to a few kinds; flags made still.
+Plans and heights follow District of Columbia aerial photos and laser surveys (DC OCTO), changed.
+
 MIT License
 
 Copyright (c) 2026 Open DC contributors
