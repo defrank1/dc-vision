@@ -26,7 +26,7 @@
     init(ctx) { X = Stage.X = { ...ctx, T, own, disown, raise, lower, tileName: name }; for (const l of layers) if (l.init) l.init(X); },
     set(n, v) { const l = Stage.get(n); if (!l || l.on === v) return; if (!v && X) for (const t of X.tiles.values()) l.drop && l.drop(t); l.on = v; l.bad = false; if (X) { X.recell(); if (v) for (const t of X.tiles.values()) l.attach && l.attach(t); for (const t of X.tiles.values()) X.hideOld(t); X.after(); X.changed(); X.redraw(); } save(); },
     // the looks the comparison uses: base = 7B/7C, scale = 7D citywide, show = 7D with its showcase, street = 7E citywide with showcases off, full = 7E and showcases, roads = 7F citywide (7E plus street markings), all = 7F and showcases
-    mode(m) { Stage.set('marks', m === 'roads' || m === 'all'); Stage.set('street', m === 'street' || m === 'full' || m === 'roads' || m === 'all'); Stage.set('depth', m !== 'base'); Stage.set('landmarks', m !== 'base'); Stage.set('showcase', m === 'show' || m === 'full' || m === 'all'); if (root.Contact) root.Contact.set(m !== 'base'); },
+    mode(m) { Stage.set('marks', m === 'roads' || m === 'all'); Stage.set('street', m === 'street' || m === 'full' || m === 'roads' || m === 'all'); Stage.set('depth', m !== 'base'); Stage.set('landmarks', m !== 'base'); Stage.set('sites', m !== 'base'); Stage.set('showcase', m === 'show' || m === 'full' || m === 'all'); if (root.Contact) root.Contact.set(m !== 'base'); },
     takes: (t, i) => layers.some(l => l.on && l.claims && l.claims(t).has(i)),
     attach: t => each('attach', t), drop: t => each('drop', t), sync: () => each('sync'), frame: () => each('frame'),
     hidesTree: (x, y) => layers.some(l => l.on && l.hidesTree && l.hidesTree(x, y)),

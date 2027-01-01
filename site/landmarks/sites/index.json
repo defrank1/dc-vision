@@ -1,0 +1,479 @@
+{
+ "source": "https://github.com/gregmiller00/open-dc",
+ "commit": "b80278a9c00426be0fd77b9c3b79a6ff2803ff49",
+ "license": "MIT, see ../NOTICE-open-dc.txt",
+ "sites": [
+  {
+   "id": "dupont",
+   "name": "Dupont Circle Fountain",
+   "at": [
+    396232.45,
+    137976.7
+   ],
+   "front": 180,
+   "r": 20.4,
+   "h": 5.6,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     185
+    ],
+    [
+     "264_91",
+     209
+    ]
+   ],
+   "drops": [
+    [
+     "benchwood",
+     15,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "scott",
+   "name": "General Winfield Scott Statue",
+   "at": [
+    396831.6,
+    137709.9
+   ],
+   "front": 180,
+   "r": 17.4,
+   "h": 10,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     882
+    ]
+   ]
+  },
+  {
+   "id": "sq_hahnemann",
+   "name": "Samuel Hahnemann Monument",
+   "at": [
+    396901.5,
+    137710.1
+   ],
+   "front": 270,
+   "r": 6.5,
+   "h": 5.5,
+   "near": 50,
+   "hide": [
+    [
+     "264_91",
+     883
+    ]
+   ]
+  },
+  {
+   "id": "sq_webster",
+   "name": "Daniel Webster Memorial",
+   "at": [
+    396764.6,
+    137709.8
+   ],
+   "front": 90,
+   "r": 3.7,
+   "h": 8.8,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     881
+    ]
+   ]
+  },
+  {
+   "id": "sheridan",
+   "name": "General Philip Sheridan Memorial",
+   "at": [
+    395606.2,
+    138255.3
+   ],
+   "front": 113.7,
+   "r": 8.3,
+   "h": 4.5,
+   "near": 60,
+   "hide": [
+    [
+     "263_92",
+     354
+    ]
+   ]
+  },
+  {
+   "id": "gandhi",
+   "name": "Mahatma Gandhi Memorial",
+   "at": [
+    395926.3,
+    138130.05
+   ],
+   "front": 257,
+   "r": 5.1,
+   "h": 4.2,
+   "near": 60,
+   "hide": []
+  },
+  {
+   "id": "sq_luther",
+   "name": "Martin Luther Statue",
+   "at": [
+    397250.7,
+    137634
+   ],
+   "front": 180,
+   "r": 2.1,
+   "h": 7.3,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     880
+    ]
+   ]
+  },
+  {
+   "id": "thomas",
+   "name": "General George H. Thomas Statue",
+   "at": [
+    397228.5,
+    137533
+   ],
+   "front": 180,
+   "r": 12.1,
+   "h": 8.9,
+   "near": 60,
+   "hide": []
+  },
+  {
+   "id": "logan",
+   "name": "General John A. Logan Statue",
+   "at": [
+    397430.8,
+    137976.4
+   ],
+   "front": 180,
+   "r": 4.2,
+   "h": 11.1,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     472
+    ]
+   ]
+  },
+  {
+   "id": "farragut",
+   "name": "Admiral Farragut Statue",
+   "at": [
+    396620.7,
+    137120.8
+   ],
+   "front": 156,
+   "r": 12,
+   "h": 8.5,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     878
+    ]
+   ]
+  },
+  {
+   "id": "mcpherson",
+   "name": "General McPherson Statue",
+   "at": [
+    397040.8,
+    137122.8
+   ],
+   "front": 205,
+   "r": 11.8,
+   "h": 7.3,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     879
+    ]
+   ]
+  },
+  {
+   "id": "washington_circle",
+   "name": "George Washington Statue, Washington Circle",
+   "at": [
+    395652.9,
+    137186.9
+   ],
+   "front": 117,
+   "r": 29.4,
+   "h": 6.7,
+   "near": 60,
+   "hide": []
+  },
+  {
+   "id": "sq_emancipation",
+   "name": "Emancipation Memorial",
+   "at": [
+    400846.5,
+    135773.4
+   ],
+   "front": 90,
+   "r": 5.8,
+   "h": 5.3,
+   "near": 45,
+   "hide": []
+  },
+  {
+   "id": "sq_bethune",
+   "name": "Mary McLeod Bethune Memorial",
+   "at": [
+    400938.7,
+    135773.5
+   ],
+   "front": 270,
+   "r": 8.5,
+   "h": 4.3,
+   "near": 45,
+   "hide": [
+    [
+     "267_90",
+     6241
+    ]
+   ]
+  },
+  {
+   "id": "sq_greene",
+   "name": "Nathanael Greene Statue",
+   "at": [
+    400042.2,
+    136192.3
+   ],
+   "front": 243,
+   "r": 5.6,
+   "h": 8,
+   "near": 60,
+   "hide": [
+    [
+     "266_90",
+     2372
+    ]
+   ]
+  },
+  {
+   "id": "peace",
+   "name": "Peace Monument",
+   "at": [
+    398930.97,
+    135866.42
+   ],
+   "front": 289,
+   "r": 7.1,
+   "h": 13.4,
+   "near": 160,
+   "hide": [
+    [
+     "265_90",
+     234
+    ]
+   ]
+  },
+  {
+   "id": "garfield",
+   "name": "James A. Garfield Monument",
+   "at": [
+    398931.14,
+    135683.03
+   ],
+   "front": 240,
+   "r": 3.3,
+   "h": 9,
+   "near": 120,
+   "hide": [
+    [
+     "265_90",
+     254
+    ]
+   ]
+  },
+  {
+   "id": "jackson",
+   "name": "Andrew Jackson Statue",
+   "at": [
+    396829.5,
+    136851.6
+   ],
+   "front": 270,
+   "r": 12.1,
+   "h": 7.2,
+   "near": 60,
+   "hide": [
+    [
+     "264_91",
+     976
+    ]
+   ]
+  },
+  {
+   "id": "sq_lafayette",
+   "name": "Lafayette Statue",
+   "at": [
+    396931.1,
+    136796.1
+   ],
+   "front": 180,
+   "r": 6.4,
+   "h": 9.2,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     975
+    ]
+   ]
+  },
+  {
+   "id": "sq_rochambeau",
+   "name": "Rochambeau Statue",
+   "at": [
+    396727.9,
+    136796
+   ],
+   "front": 180,
+   "r": 6.1,
+   "h": 8.7,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     974
+    ]
+   ]
+  },
+  {
+   "id": "sq_steuben",
+   "name": "von Steuben Statue",
+   "at": [
+    396728.5,
+    136907.1
+   ],
+   "front": 315,
+   "r": 6.1,
+   "h": 8.2,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     978
+    ]
+   ]
+  },
+  {
+   "id": "sq_kosciuszko",
+   "name": "Kosciuszko Statue",
+   "at": [
+    396931.4,
+    136907.1
+   ],
+   "front": 0,
+   "r": 6.1,
+   "h": 8.6,
+   "near": 45,
+   "hide": [
+    [
+     "264_91",
+     977
+    ]
+   ]
+  },
+  {
+   "id": "sq_hancock",
+   "name": "General Hancock Statue",
+   "at": [
+    398121.4,
+    136216
+   ],
+   "front": 180,
+   "r": 3.3,
+   "h": 6.8,
+   "near": 60,
+   "hide": [
+    [
+     "265_90",
+     152
+    ]
+   ]
+  },
+  {
+   "id": "sq_meade",
+   "name": "George Gordon Meade Memorial",
+   "at": [
+    398571.8,
+    136033.8
+   ],
+   "front": 180,
+   "r": 5.2,
+   "h": 7.7,
+   "near": 45,
+   "hide": [
+    [
+     "265_90",
+     235
+    ]
+   ]
+  },
+  {
+   "id": "grant",
+   "name": "Ulysses S. Grant Memorial",
+   "at": [
+    398879.7,
+    135769.3
+   ],
+   "front": 270,
+   "r": 43.5,
+   "h": 14.2,
+   "near": 150,
+   "hide": [
+    [
+     "265_90",
+     233
+    ]
+   ]
+  },
+  {
+   "id": "columbus",
+   "name": "Columbus Fountain",
+   "at": [
+    399429.2,
+    136509
+   ],
+   "front": 195.9,
+   "r": 71.1,
+   "h": 32.6,
+   "near": 140,
+   "hide": [
+    [
+     "266_91",
+     675
+    ]
+   ]
+  },
+  {
+   "id": "civilwar",
+   "name": "African American Civil War Memorial",
+   "at": [
+    397748.1,
+    138740.6
+   ],
+   "front": 180,
+   "r": 48,
+   "h": 3.5,
+   "near": 130,
+   "hide": []
+  }
+ ]
+}
