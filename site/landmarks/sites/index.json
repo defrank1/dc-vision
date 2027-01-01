@@ -105,19 +105,6 @@
    ]
   },
   {
-   "id": "gandhi",
-   "name": "Mahatma Gandhi Memorial",
-   "at": [
-    395926.3,
-    138130.05
-   ],
-   "front": 257,
-   "r": 5.1,
-   "h": 4.2,
-   "near": 60,
-   "hide": []
-  },
-  {
    "id": "sq_luther",
    "name": "Martin Luther Statue",
    "at": [
@@ -233,24 +220,6 @@
    "h": 5.3,
    "near": 45,
    "hide": []
-  },
-  {
-   "id": "sq_bethune",
-   "name": "Mary McLeod Bethune Memorial",
-   "at": [
-    400938.7,
-    135773.5
-   ],
-   "front": 270,
-   "r": 8.5,
-   "h": 4.3,
-   "near": 45,
-   "hide": [
-    [
-     "267_90",
-     6241
-    ]
-   ]
   },
   {
    "id": "sq_greene",
@@ -481,19 +450,6 @@
      36.5
     ]
    ]
-  },
-  {
-   "id": "civilwar",
-   "name": "African American Civil War Memorial",
-   "at": [
-    397748.1,
-    138740.6
-   ],
-   "front": 180,
-   "r": 48,
-   "h": 3.5,
-   "near": 130,
-   "hide": []
   }
  ]
 }

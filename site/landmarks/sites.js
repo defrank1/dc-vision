@@ -50,7 +50,7 @@
   function take(u) { for (const k of ['mesh', 'text']) if (u[k]) { X.scene.remove(u[k]); free(u[k]); if (k === 'text') { u[k].material.uniforms.tx.value.dispose(); u[k].material.dispose(); } u[k] = null; } }
   const replant = u => { if (u.s.notree && root.rezone && root.rezone.N) root.rezone.N.trees(true); };
   function drop(id) { const u = up.get(id); if (!u) return; up.delete(id); take(u); stand(u.s, false); replant(u); X.changed(); if (root.Detail && Detail.refill) Detail.refill(); }
-  function place(u, l) { if (u.mesh) { X.scene.remove(u.mesh); free(u.mesh); } else if (root.Detail && Detail.refill) Detail.refill(); const first = !u.mesh; u.mesh = l ? shape(u.s, u.d, l - 1) : shape(u.s, u.n, 0); if (first) replant(u); u.l = l; if (l && u.text) u.text.visible = false; if (!l) { if (!u.text) u.text = words(u.s, u.n); else u.text.visible = true; } stand(u.s, true); X.changed(); X.redraw(); }
+  function place(u, l) { if (u.mesh) { X.scene.remove(u.mesh); free(u.mesh); } else if (root.Detail && Detail.refill) Detail.refill(); const first = !u.mesh; u.mesh = l ? shape(u.s, u.d, l - 1) : shape(u.s, u.n, 0); if (first) replant(u); u.l = l; if (l && u.text) u.text.visible = false; if (!l) { if (!u.text) u.text = words(u.s, u.n); else u.text.visible = true; } stand(u.s, true); layer.sync(); X.changed(); X.redraw(); }
   function get(u, f, k) { const id = u.s.id; fetch(DIR + f + '.bin').then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return unpack(r); }).then(d => { u[k] = d; X.redraw(); }).catch(e => { failed.set(f, (failed.get(f) || 0) + 1); if (k === 'n') u.asked = false; else if (up.get(id) === u) up.delete(id); console.warn('Fountains and statues:', e.message); X.redraw(); }); }
   const layer = { name: 'sites', label: 'Fountains, statues and squares', get on() { return on; }, set on(v) { on = v; if (!v) for (const id of [...up.keys()]) drop(id); if (X) X.redraw(); }, init(x) { X = x; }, attach() { for (const u of up.values()) if (u.mesh) stand(u.s, true); },
     // the tree record, read from above, took a statue and some flagpoles for trees
@@ -67,6 +67,8 @@
       return false;
     },
     credit: 'Fountains and statues: adapted from <a href="https://github.com/gregmiller00/open-dc" target="_blank" rel="noopener">Open DC</a>, \u00a9 2026 Open DC contributors, <a href="landmarks/NOTICE-open-dc.txt" target="_blank" rel="noopener">MIT license</a>.' };
+  // a rezoned spot shows the proposal, not the statue
+  layer.sync = () => { for (const u of up.values()) { if (!u.mesh) continue; let gone = false; for (const t of X.tiles.values()) for (const [n, i] of u.s.hide) if (X.tileName(t) === n && t.b[i] && X.gone(t, i)) gone = true; u.mesh.visible = !gone; if (u.text) u.text.visible = !gone && !u.l; } };
   Stage.add(layer);
   // street furniture that a model draws itself, such as the benches around a fountain
   const draws = (kind, x, z) => { if (!on) return false; const [X0, Y0] = X.origin(); for (const u of up.values()) if (u.mesh && u.s.drops) { const r = M.hypot(x + X0 - u.s.at[0], -z + Y0 - u.s.at[1]); for (const [k, a, b] of u.s.drops) if (k === kind && r > a && r < b) return true; } return false; };

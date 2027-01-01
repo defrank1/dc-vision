@@ -75,11 +75,6 @@
    ]
   },
   {
-   "id": "gandhi",
-   "up": 0.16,
-   "hide": []
-  },
-  {
    "id": "sq_luther",
    "up": 0.16,
    "hide": [
@@ -182,16 +177,6 @@
    "id": "sq_emancipation",
    "up": 0.16,
    "hide": []
-  },
-  {
-   "id": "sq_bethune",
-   "up": 0.16,
-   "hide": [
-    [
-     "267_90",
-     6241
-    ]
-   ]
   },
   {
    "id": "sq_greene",
@@ -333,11 +318,6 @@
      36.5
     ]
    ]
-  },
-  {
-   "id": "civilwar",
-   "up": 0.16,
-   "hide": []
   }
  ]
 }

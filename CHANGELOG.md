@@ -5,7 +5,7 @@ Each version has a tag of the same name. Put an older one back from the Actions 
 ## round-9.5 · December 31, 2026
 
 - The Dupont Circle fountain, with its three marble figures, water, steps, benches and chess tables, in place of the brick drum the map drew from the city's outline.
-- 26 statues and memorials downtown and on Capitol Hill, in place of blocks: among them Logan, Thomas, Scott, Washington, Farragut and McPherson circles, Lafayette Square, Lincoln Park and Columbus Circle.
+- 23 statues and memorials downtown and on Capitol Hill, in place of blocks: among them Logan, Thomas, Scott, Washington, Farragut and McPherson circles, Lafayette Square, Lincoln Park and Columbus Circle.
 - The models are adapted from Open DC (MIT). Each is set on our flat ground.
 - One tree that was really the General Thomas statue, and three that were flagpoles at Columbus Circle, are gone while the models show.
 - Zoning rules, protected land and home counts are unchanged.
