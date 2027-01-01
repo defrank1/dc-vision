@@ -1,5 +1,5 @@
 {
- "note": "Places taken from Open DC. up: how far the model is raised so that its edge meets our flat ground, 0.16 m above zero. hide: [tile, building] of this map that the model stands in for. drops: [kind, from, to] street furniture of detail.js, in meters from the middle, that the model draws itself. patch: [file, old text, new text], replaced before it is baked, mostly tables of ground heights.",
+ "note": "Places taken from Open DC. up: how far the model is raised so that its edge meets our flat ground, 0.16 m above zero. hide: [tile, building] of this map that the model stands in for. drops: [kind, from, to] street furniture of detail.js, in meters from the middle, that the model draws itself. notree: trees of our record that are really the statue or a flagpole, in meters east and north of the middle. patch: [file, old text, new text], replaced before it is baked, mostly tables of ground heights.",
  "sites": [
   {
    "id": "dupont",
@@ -98,6 +98,12 @@
      "jackson.mjs",
      "export const radial = tab => r => {",
      "export const radial = tab => r => 0, radial_ = tab => r => {"
+    ]
+   ],
+   "notree": [
+    [
+     0,
+     -1.5
     ]
    ]
   },
@@ -311,6 +317,20 @@
     [
      "266_91",
      675
+    ]
+   ],
+   "notree": [
+    [
+     7.3,
+     30.5
+    ],
+    [
+     26.3,
+     25.5
+    ],
+    [
+     -12.7,
+     36.5
     ]
    ]
   },

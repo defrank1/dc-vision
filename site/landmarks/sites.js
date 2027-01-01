@@ -11,6 +11,7 @@
   const solid = () => mat || (mat = new T.ShaderMaterial({ uniforms: common(), side: T.DoubleSide, vertexShader: 'attribute vec4 nm,cl;varying vec3 vW,vN,vC;varying vec2 vK;void main(){vW=position;vN=nm.xyz;vC=cl.rgb;float k=floor(cl.a*255.+.5);vK=vec2(floor(k/16.),mod(k,16.)/15.);gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
     fragmentShader: HEAD() + `varying vec3 vW,vN,vC;varying vec2 vK;void main(){vec3 n=normalize(vN),V=normalize(cameraPosition-vW);if(dot(n,V)<0.&&!gl_FrontFacing)n=-n;float k=floor(vK.x+.5),D=distance(cameraPosition,vW);vec3 c=vC,g=vec3(0.);
       if(k<.5||k>2.5&&k<3.5){vec2 q=vec2(vW.x+vW.z,vW.y*1.3);c*=.95+.05*ns(q*1.7)+.05*ns(vW.xz*3.1+q*5.);if(k<.5&&abs(n.y)<.5)c*=mix(.86,1.,smoothstep(.1,.75,vW.y));}
+      if(k>4.5&&k<5.5){vec2 q=abs(n.y)>.6?vW.xz:vec2(vW.x*abs(n.z)+vW.z*abs(n.x),vW.y),e=vec2(.03,0.);float f=1.-smoothstep(18.,70.,D),a=ns(q*9.)*.6+ns(q*23.)*.4;c*=mix(1.,.45+1.05*a,f)*(.88+.24*ns(q*1.3));n=normalize(n+f*1.1*vec3(ns(q*15.)-.5,ns(q*15.+9.)-.5,ns(q*15.+21.)-.5));}
       if(k>1.5&&k<2.5){vec2 p=vW.xz*2.4;float e=.08,a=ns(p)+.5*ns(p*2.7+5.),f=1.-smoothstep(25.,90.,D);n=normalize(vec3((a-ns(p+vec2(e,0.))-.5*ns((p+vec2(e,0.))*2.7+5.))*.9*f,1.,(a-ns(p+vec2(0.,e))-.5*ns((p+vec2(0.,e))*2.7+5.))*.9*f));}
       if(k>3.5&&k<4.5)g=mix(c*.06,vec3(1.,.86,.62)*1.1,night);else g=c*vK.y*night*.55;
       vec3 l=litC(c,n,vW,k>4.5&&k<5.5?.4:0.);
@@ -47,21 +48,27 @@
   function stand(s, v) { for (const t of X.tiles.values()) { let hit = false; for (const [n, i] of s.hide) { if (X.tileName(t) !== n) continue; const b = t.b[i]; if (!b || (b.up === 'sites') === v) continue; if (v) { if (b.stage === true) Stage.get('depth').yield(t, i); hit = X.raise(t, i, 'sites') || hit; } else { X.lower(t, i); hit = true; } } if (hit) { X.hideOld(t); const d = Stage.get('depth'); if (d) d.sync(); X.changed(); } } }
   const free = m => { for (const c of m.children) c.geometry.dispose(); m.geometry.dispose(); };
   function take(u) { for (const k of ['mesh', 'text']) if (u[k]) { X.scene.remove(u[k]); free(u[k]); if (k === 'text') { u[k].material.uniforms.tx.value.dispose(); u[k].material.dispose(); } u[k] = null; } }
-  function drop(id) { const u = up.get(id); if (!u) return; up.delete(id); take(u); stand(u.s, false); X.changed(); if (root.Detail && Detail.refill) Detail.refill(); }
-  function place(u, l) { if (u.mesh) { X.scene.remove(u.mesh); free(u.mesh); } else if (root.Detail && Detail.refill) Detail.refill(); u.mesh = shape(u.s, u.d, l); u.l = l; if (l && u.text) u.text.visible = false; if (!l) { if (!u.text) u.text = words(u.s, u.d); else u.text.visible = true; } stand(u.s, true); X.changed(); X.redraw(); }
+  const replant = u => { if (u.s.notree && root.rezone && root.rezone.N) root.rezone.N.trees(true); };
+  function drop(id) { const u = up.get(id); if (!u) return; up.delete(id); take(u); stand(u.s, false); replant(u); X.changed(); if (root.Detail && Detail.refill) Detail.refill(); }
+  function place(u, l) { if (u.mesh) { X.scene.remove(u.mesh); free(u.mesh); } else if (root.Detail && Detail.refill) Detail.refill(); const first = !u.mesh; u.mesh = l ? shape(u.s, u.d, l - 1) : shape(u.s, u.n, 0); if (first) replant(u); u.l = l; if (l && u.text) u.text.visible = false; if (!l) { if (!u.text) u.text = words(u.s, u.n); else u.text.visible = true; } stand(u.s, true); X.changed(); X.redraw(); }
+  function get(u, f, k) { const id = u.s.id; fetch(DIR + f + '.bin').then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return unpack(r); }).then(d => { u[k] = d; X.redraw(); }).catch(e => { failed.set(f, (failed.get(f) || 0) + 1); if (k === 'n') u.asked = false; else if (up.get(id) === u) up.delete(id); console.warn('Fountains and statues:', e.message); X.redraw(); }); }
   const layer = { name: 'sites', label: 'Fountains, statues and squares', get on() { return on; }, set on(v) { on = v; if (!v) for (const id of [...up.keys()]) drop(id); if (X) X.redraw(); }, init(x) { X = x; }, attach() { for (const u of up.values()) if (u.mesh) stand(u.s, true); },
-    hidesTree(x, y) { const [X0, Y0] = X.origin(); for (const u of up.values()) if (u.mesh && u.s.treeless && M.hypot(x + X0 - u.s.at[0], y + Y0 - u.s.at[1]) < u.s.treeless) return true; return false; },
+    // the tree record, read from above, took a statue and some flagpoles for trees
+    hidesTree(x, y) { const [X0, Y0] = X.origin(); for (const u of up.values()) if (u.mesh && u.s.notree) for (const [a, b] of u.s.notree) if (M.hypot(x + X0 - u.s.at[0] - a, y + Y0 - u.s.at[1] - b) < 1.5) return true; return false; },
     frame() {
       if (!X || !X.city() || state < 0) return false; const c = X.cam.position;
       if (!state) { if (c.y > LOAD) return false; state = 1; fetch(DIR + 'index.json').then(r => { if (!r.ok) throw Error('list ' + r.status); return r.json(); }).then(d => { L = d.sites; state = 2; X.redraw(); }).catch(e => { state = -1; console.warn('Fountains and statues did not load:', e.message); }); return false; }
       if (state < 2) return false; const weak = !!root.Look.light() || X.small;
-      for (const s of L) { const q = dist(s, c), u = up.get(s.id); if (!u) { if (q < LOAD && !(failed.get(s.id) > 2)) { const n = { s, d: null, mesh: null, text: null, l: -1 }; up.set(s.id, n); fetch(DIR + s.id + '.bin').then(r => { if (!r.ok) throw Error(s.id + ' ' + r.status); return unpack(r); }).then(d => { n.d = d; X.redraw(); }).catch(e => { failed.set(s.id, (failed.get(s.id) || 0) + 1); if (up.get(s.id) === n) up.delete(s.id); console.warn('Fountains and statues:', e.message); }); } continue; }
-        if (q > DROP) { drop(s.id); continue; } if (!u.d) continue; const k = weak ? .5 : 1, [a, b] = [s.near * k, 260 * k], l = q < a * (u.l === 0 ? 1.15 : 1) ? 0 : q < b * (u.l === 1 ? 1.1 : 1) ? 1 : 2; if (l !== u.l) place(u, l); }
+      for (const s of L) { const q = dist(s, c), u = up.get(s.id), k = weak ? .5 : 1, a = s.near * k;
+        if (!u) { if (q < LOAD && !(failed.get(s.id) > 2)) { const n = { s, d: null, n: null, asked: false, mesh: null, text: null, l: -1 }; up.set(s.id, n); get(n, s.id, 'd'); } continue; }
+        if (q > DROP) { drop(s.id); continue; } if (!u.d) continue;
+        if (!u.asked && q < a * 1.5 && !(failed.get(s.id + '-near') > 2)) { u.asked = true; get(u, s.id + '-near', 'n'); }   // full detail is its own file, fetched on the way in
+        const l = u.n && q < a * (u.l === 0 ? 1.15 : 1) ? 0 : q < 260 * k * (u.l === 1 ? 1.1 : 1) ? 1 : 2; if (l !== u.l) place(u, l); }
       return false;
     },
     credit: 'Fountains and statues: adapted from <a href="https://github.com/gregmiller00/open-dc" target="_blank" rel="noopener">Open DC</a>, \u00a9 2026 Open DC contributors, <a href="landmarks/NOTICE-open-dc.txt" target="_blank" rel="noopener">MIT license</a>.' };
   Stage.add(layer);
   // street furniture that a model draws itself, such as the benches around a fountain
   const draws = (kind, x, z) => { if (!on) return false; const [X0, Y0] = X.origin(); for (const u of up.values()) if (u.mesh && u.s.drops) { const r = M.hypot(x + X0 - u.s.at[0], -z + Y0 - u.s.at[1]); for (const [k, a, b] of u.s.drops) if (k === kind && r > a && r < b) return true; } return false; };
-  root.Sites = { layer, draws, busy: () => on && state >= 0 && (state === 1 || state === 0 && X.cam.position.y < LOAD || [...up.values()].some(u => !u.mesh)), info: () => [...up.values()].map(u => [u.s.id, u.l, u.mesh ? u.mesh.geometry.index.count / 3 : 0]) };
+  root.Sites = { layer, draws, busy: () => on && state >= 0 && (state === 1 || state === 0 && X.cam.position.y < LOAD || [...up.values()].some(u => !u.mesh || u.asked && !u.n)), info: () => [...up.values()].map(u => [u.s.id, u.l, u.mesh ? u.mesh.geometry.index.count / 3 : 0]) };
 })(window);
