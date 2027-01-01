@@ -32,12 +32,12 @@
   RH.plan = (row, pick) => { hook(); RH.on = row === 'block' ? BLOCK : [pair(...pick)]; const m = new Map(); for (const id of RH.on) for (const k of S[id].lots) m.set(k, { z: (R().lotOf(k) || {}).zone || 'RF-1', shops: 'rh:' + id, homes: 0, b: [] }); return m; };
   RH.count = () => ({ homes: RH.on.reduce((a, id) => a + S[id].b.reduce((q, b) => q + b.homes, 0), 0), was: RH.on.flatMap(id => S[id].lots).reduce((a, k) => a + ((R().lotOf(k) || {}).homes || 0), 0), tall: 3 });
 
-  let hooked = false; function hook() {
+  Object.assign(RH, { slim, roofed, hook }); let hooked = false; function hook() {
     if (hooked) return; hooked = true; const SE = root.SimpleEngine, design = SE.design, front = root.Front.site, yard = root.Yard.site, small = root.Kit.small;
     SE.design = (l, z, shops, f) => typeof shops === 'string' && shops.startsWith('rh:') ? put(l, S[shops.slice(3)]) : design(l, z, shops, f);
-    root.Kit.small = (B, fr, q, st, col, h, x) => { if (!q.rh) return small(B, fr, q, st, col, h, x); B.fine = true; RH.now = q.rh; return small(B, fr, q, 'RH', 0, h, x); };
+    root.Kit.small = (B, fr, q, st, col, h, x) => { if (!q.rh) return small(B, fr, q, st, col, h, x); if (!q.rh.city) B.fine = true; RH.now = q.rh; return small(B, fr, q, 'RH', 0, h, x); };
     // The front garden keeps the habit of its street, and a second front door gets a walk of its own.
-    root.Front.site = (s, X) => { const r = front(s, X); if (r && s.rh) r.hood = s.rh.hood; return r; };
+    root.Front.site = (s, X) => { const P = s && s.pc, city = P && P[0] && P[0].q.rh && P[0].q.rh.city, v0 = city ? Math.min(...P.map(p => p.q.v)) : 0, r = front(city ? { ...s, res: { ...s.res, fps: s.res.fps.filter((_, i) => P[i].q.v < v0 + .5) } } : s, X); if (r && city) r.site = s;   /* the yard is the front row's, never one that lies behind it */ if (r && s.rh) r.hood = s.rh.hood; else if (r && s.pc && s.pc[0] && s.pc[0].q.rh && s.pc[0].q.v - s.pc[0].fr.v0 > .9) r.hood = 'lawn-detached'; return r; };
     root.Yard.site = (s, ...a) => { if (!s.rh) return yard(s, ...a); const { o, t, n, b } = s.rh, more = b.flatMap(q => q.o.doors.slice(1).map(d => { const u = q.u + d.x + d.w / 2, v = q.v; return [o[0] + t[0] * u + n[0] * v, o[1] + t[1] * u + n[1] * v]; })); return yard({ ...s, doors: [...s.doors || [], ...more] }, ...a); };
   }
   function put(l, raw) {
