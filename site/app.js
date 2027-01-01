@@ -424,7 +424,7 @@ function askRows() {
   Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'rowhouse', 'rowblock', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
 }
 // Five of the Round 9A.1 buildings, across the city. Each was drawn for one lot, so a design is used only where the floors match, the height is close and the width is within 20%
-// of that lot's; its drawing is then stretched or narrowed to fit. Everywhere else the older fronts stay. A picture only: no count changes. The five apartment
+// of that lot's, with enough depth and front yard; its drawing is then stretched or narrowed to fit. Simple only, and not on phones. Everywhere else the older fronts stay. A picture only: no count changes. The five apartment
 // designs (V06 to V10) were drawn for wide lots that the scenarios almost never produce, so they stay at the worked examples.
 // at: width drawn for. n: floors. H: height range, m. d: shallowest. sides: how many must be open (0 = at most one). v: least front yard, m.
 const FIVE = [
@@ -432,7 +432,7 @@ const FIVE = [
   { ids: ['V04', 'V05'], at: 6.8, n: 4, H: [11, 13], d: 12, sides: 0, v: 0 }];
 const COLORS = { V01: 4, V02: 2, V03: 2, V04: 2, V05: 2 };   // the approved materials, as offered in the examples
 function five(s, p, h) {
-  if (!p || p.q.rh || s.court || s.style || s.rh || self.Examples && Examples.on) return null; const H = s.res.height / FT, { w, d, v, gl, gr } = p.q, open = (gl ? 1 : 0) + (gr ? 1 : 0);
+  if (!p || small || p.q.rh || s.court || s.style || s.rh || self.Examples && Examples.on) return null; const H = s.res.height / FT, { w, d, v, gl, gr } = p.q, open = (gl ? 1 : 0) + (gr ? 1 : 0);
   for (const T of FIVE) {
     const k = w / T.at; if (p.n !== T.n || H < T.H[0] || H > T.H[1] || d < T.d || k < .8 || k > 1.2 || (T.sides ? open < T.sides : open > 1) || v < T.v) continue;
     if (!rows.on) { askRows(); return null; } const st = T.ids[h % T.ids.length]; const l = lotOf(s.lots[0]); return { st, h, col: hash(h + 11) % COLORS[st], p, sx: k, no: String(parseInt(l && l.adr) || '') };   // the door carries this lot's own number, not the example's
@@ -471,7 +471,7 @@ function front8(p, P, n, pick, h) {
 function look(s, i = 0) {
   if (s.calm) return calmLook(s, i);
   if (s.court) { const h = hash(s.lots[0] * 31 + i * 977), st = Kit.COURT.includes(s.style) ? s.style : ['haus', 'haus', 'haus', 'grid', 'haus', 'twinw'][h % 6]; return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p: null }; }
-  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; if (p && p.q.rh) return { st: 'RH', h, col: 0, p }; const t = s.col == null && five(s, p, h); if (t) return t; let st = s.style;
+  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; if (p && p.q.rh) return { st: 'RH', h, col: 0, p }; let st = s.style;
   if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf', 'bay', 'recess', 'stone'].includes(q) || p.q.w > 6.5 && q === 'lean') && fits8(q, p) && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
   else if (!Kit.BIG.includes(st)) { const pool = s.res.floors >= 7 ? TALL : MIDR; st = pool[h % pool.length]; }
   return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p };

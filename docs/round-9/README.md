@@ -32,7 +32,7 @@ Links: `#example=chevy-chase&building=corner-rooms&material=2`. Without `buildin
 `tests/simple/examples.py` opens every building in every material and checks the numbers, links, the way out, and what happens if the files do not arrive.
 
 ## Round 9.6: five of the ten across the city
-- Garden villa, Carved house, Corner rooms, Bronze bay and Folded front now stand in ordinary scenarios too. `five()` in `site/app.js` holds the rule: same floors, close height, width within 20% of the lot each was drawn for, enough depth and open sides. The drawing is stretched or narrowed to fit (Andrew, January 1, 2027). Homes, floors and shops are the engine's, unchanged.
+- Garden villa, Carved house, Corner rooms, Bronze bay and Folded front now stand in ordinary scenarios too, in Simple, on larger screens (not phones; Advanced is unchanged). `five()` in `site/app.js` holds the rule: same floors, close height, width within 20% of the lot each was drawn for, enough depth, open sides and front yard. The map plants the yard; the designs' own gardens stay with the examples. The drawing is stretched or narrowed to fit (Andrew, January 1, 2027). Homes, floors and shops are the engine's, unchanged.
 - The Shelf, Garden court, The Wave, Twin frontages and Metropolitan frame stay at the examples. They were drawn for wide lots that the scenarios almost never produce; none matched in a sample of 12 station areas.
 - The citywide copies use the map's ordinary light, not the examples' reflections. Their door carries the lot's own number.
-- The buildings are heavier to draw: in the Petworth sample at Medium, triangles rose by about two thirds. Speed on a real computer has not been measured.
+- The buildings are heavier to draw: in the Petworth sample at Medium, triangles near the camera rose by about 40%. Speed on a real computer has not been measured.
