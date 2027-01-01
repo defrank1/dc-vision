@@ -1,4 +1,4 @@
-// Checks the rowhouse lot rule (site/designs/lotfill.js) on every lot in the city: homes and floor area must match the map's own count, no corner may stand more than 16 cm outside the lot, and at most 1 touching pair in 200 may share a color family.
+// Checks the rowhouse lot rule (site/designs/lotfill.js) on every lot in the city: homes and floor area must match the map's own count, no corner may stand more than 16 cm outside the lot, no back yard may shrink under 20 ft (or under what the engine left), and at most 1 touching pair in 200 may share a color family.
 // Simple: all seven scales, preservation on and off. Advanced: each rowhouse zone forced on every lot, at the starting settings (--advanced).
 // From the repository root after `npm ci --ignore-scripts`: node tests/simple/lotfill.test.js PART OF [--advanced] [--site=/path/to/site/]   (for example 0 4 to 3 4, side by side)
 const fs = require('fs'), path = require('path'), arg = process.argv.slice(2), S = (arg.find(a => a.startsWith('--site=')) || '--site=' + path.join(__dirname, '../../site/')).slice(7), adv = arg.includes('--advanced'), [part = 0, of = 1] = arg.filter(a => !a.startsWith('--')).map(Number);
@@ -14,6 +14,7 @@ c.tiles.forEach((t, i) => { if (i % of !== part) return; const row = []; for (co
     for (const h of w.homes) if (h !== null && h !== r.homes) bad.push([l.k, 'engine', h, r.homes]);
     if (!L) continue; if (Math.abs(L.homes - r.homes) > 1e-6) bad.push([l.k, w.z, 'homes', r.homes, L.homes]); if (Math.abs(L.area - L.was) > .005 * L.was) bad.push([l.k, w.z, 'floor area', L.was, L.area]);
     const f = r.frame, at = (u, v) => [f.o[0] + f.t[0] * (u / 3.28084 + f.u0) + f.n[0] * (v / 3.28084 + f.v0), f.o[1] + f.t[1] * (u / 3.28084 + f.u0) + f.n[1] * (v / 3.28084 + f.v0)];
+    const deep = Math.max(...r.fps.flatMap(P => P[0].map(a => ((a[0] - f.o[0]) * f.n[0] + (a[1] - f.o[1]) * f.n[1] - f.v0) * 3.28084))), end = Math.max(L.D - 20, deep) + .5; if (L.parts.some(p => p.v + p.d > end)) bad.push([l.k, w.z, 'back yard', +(L.D - Math.max(...L.parts.map(p => p.v + p.d))).toFixed(1)]);
     for (const p of L.parts) for (const u of [p.u, p.u + p.w]) for (const v of [p.v, p.v + p.d]) { const o = out(at(u, v), ring); most = Math.max(most, o); if (o > .16) bad.push([l.k, w.z, 'outside its lot by', +o.toFixed(2)]); }
     for (const p of L.parts) for (const q of L.parts) if (p !== q && Math.min(p.u + p.w, q.u + q.w) - Math.max(p.u, q.u) > .3 && Math.min(p.v + p.d, q.v + q.d) - Math.max(p.v, q.v) > .3) bad.push([l.k, w.z, 'houses overlap']);
     if (w.tags.includes('small')) { if (L.parts.some(p => p.homes === 1 && p.w > 41)) wide++; for (const p of L.parts) row.push([at(p.u, p.v), at(p.u + p.w, p.v), LF.family(...at(p.u + p.w / 2, p.v), f.t), f.t]); } } }
