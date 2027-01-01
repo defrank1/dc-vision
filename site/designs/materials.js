@@ -151,6 +151,7 @@ ${BODY91}      if(m==26.){float id=floor(vC.r*255.+.5),W=vC.g*255./16.,H=vC.b*25
         float cell=h2(vec2(floor(q.x/.55),floor(q.y/1.2)));al*=.955+.09*cell;al*=1.+.05*(n9(vW.xy*3.+vW.z)-.5);rv=reflect(-e,nn);float F=.045+.5*pow(1.-max(dot(nn,e),0.),4.);spec9=street9(vW,rv)*F*.85+sunC*pow(max(dot(rv,sunD),0.),40.)*.55*(dot(n,sunD)>0.?1.:0.);}
       else if(m==23.||m==24.){float see=0.;if(m==23.){float P=.40,g=fract(q.x/P),x=min(g,1.-g)*P,px=f9.x;see=1.-smoothstep(.03,.12,px);float rb=1.-smoothstep(.008,.014+px,x),sd9=smoothstep(.012,.02,(g<.5?g:g-1.)*P)*(1.-smoothstep(.02,.05+px,(g<.5?g:g-1.)*P));al*=1.+see*(.22*rb-.26*sd9);float i=floor(q.x/P);al*=.975+.05*h2(vec2(i,5.));nn=normalize(n+Tu*((h2(vec2(i,1.))-.5)*.035+.02*sin(q.y*1.7+i*2.))+Tu*(g<.5?1.:-1.)*rb*.35*see);}
         al*=.97+.06*n9(vW.xz*1.3+vW.y*1.7);rv=reflect(-e,nn);spec9=mix(street9(vW,rv),skyC*.7,.55)*(.055+.42*F9)*(al*.6+.45)+sunC*pow(max(dot(rv,sunD),0.),14.)*.10*(al+.15);}
+      else if(m==30.){vec4 lf=texture2D(gardenTex,vU);if(hasFinish<.5||lf.a<.42)discard;al=toL(c*(lf.rgb*1.30+vec3(.06,.08,.045)));nn=normalize(vec3(n.x*.55,.75,n.z*.55));} // garden leaves on the citywide buildings: the same cut-out as in an example
       else{al*=mix(vec3(1.),surf(5.,2.2,wv,sd,D),.35);al*=.97+.06*n9(wv*.7);}
       if(abs(n.y)<.3)al*=1.-.10*(1.-smoothstep(0.,.9,vW.y));c=toS(al);kl=1.;}}
     `;

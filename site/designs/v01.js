@@ -35,7 +35,7 @@
       { por: [[5.5, 3.7, 0, 0], [.95, 3.7, 1, 1]], dx: 2.9, win: [[1.0, 0], [6.0, 1], [8.15, 1]], dor: [6.05, 9.2], one: 1 }
     ][p.lay || 0], dep = 2.4, dx = L9.dx, cut = p.two ? Y(1) - .03 : 0, W = ([x, i]) => ({ x, y: Y(i) + .45, w: 1.1, h: 2.05, fy: Y(i), fh: 2.7, div: [] });
     const holes = [...L9.por.map(([x, w, lo, hi]) => ({ x, y: Y(lo), w, h: Y(hi) + 2.85 - Y(lo), k: 'open', rev: dep, line: p.wood, sill: 0 })), { x: dx, y: b, w: 1.75, h: 2.5, k: 'open', rev: 1.1, line: p.wood, sill: 0 }, ...L9.win.map(W)];
-    if (cut) F.wall(W0, 0, cut, holes.filter(o => o.y < cut), p.wall2, .26, p.frame, { lip: .06 }); F.wall(W0, cut, eave, holes.filter(o => o.y >= cut), p.wall, .26, p.frame, { lip: .06 }); entry(F, dx, dx + 1.75, b, 2.5, 1.1, p);
+    if (cut) F.wall(W0, 0, cut, holes.filter(o => o.y < cut), p.wall2, .26, p.frame, { lip: .06 }); F.wall(W0, cut, eave, holes.filter(o => o.y >= cut), p.wall, .26, p.frame, { lip: .06 }); entry(F, dx, dx + 1.75, b, 2.5, 1.1, p, c.no);
     if (p.awn) for (const [x, i] of L9.win) if (i) V9.awning(F, x - .1, x + 1.2, Y(1) + 2.62, .01, .5, .3, p.awn, p.metal);
     for (const [px, pw, lo, hi] of L9.por) {
       const Q = F.sub((x, y, z) => [x + px, y, z - dep]), fl = []; for (let i = lo; i <= hi; i++) fl.push(i); Q.wall(pw, Y(lo), Y(hi) + 2.85, fl.map(i => ({ x: .5, y: Y(i) + .02, w: pw - 1, h: 2.35, div: [.33, .67], fy: Y(i), fh: 2.7, sill: 0 })), p.wood, .1, p.frame); F.q([px, Y(lo), 0], [px + pw, Y(lo), 0], [px + pw, Y(lo), -dep], [px, Y(lo), -dep], lo ? p.deck : p.stone); if (lo < hi) F.box(px, px + pw, Y(1) - .26, Y(1), -dep, -.12, p.lining, 'x'); if (hi) F.rail([px + .02, -.17], [px + pw - .02, -.17], Y(1), p.metal, 1.05, { nopost: 1 });

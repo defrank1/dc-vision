@@ -13,7 +13,7 @@
   Studies.add('V04', { name: '04 Cedar bay, revised', site: 'capitol-hill', rev: 'S04', pal, look: { room: 1, linen: 1, lamp: 1 }, note: 'Planning figure: 5 homes.', draw(G, c) {
     const { w, d, H, p, n } = c, b = .18, f = (H - .85 - b) / n, Y = i => b + i * f, T0 = H - 1.12, T1 = H - .06, tp = x => T0 + (T1 - T0) * x / w, wh = 2.05, sill = .42, bw = 3.66, bx = w - .42 - bw, pj = .9, ex = .42, ew = 1.72, sx = .63, sw = 1.3;
     const O = [{ x: ex, y: b, w: ew, h: 2.45, k: 'open', rev: 1.15, line: p.lining, sill: 0 }, { x: bx + .4, y: b + sill, w: bw - .8, h: 1.92, div: [.34, .67], fy: b, fh: 2.6 }]; for (let i = 1; i < n; i++) O.push({ x: sx, y: Y(i) + sill, w: sw, h: i === n - 1 ? Math.min(wh, tp(sx) - .32 - Y(i) - sill) : wh, fy: Y(i), fh: f - .28 });
-    G.wall(w, 0, [[0, 0], [w, 0], [w, tp(w)], [0, tp(0)]], O, p.wall, .32, p.frame, { line: p.lining }); S9.entry(G, ex, ex + ew, b, 2.45, 1.15, p, { no: '1112' });
+    G.wall(w, 0, [[0, 0], [w, 0], [w, tp(w)], [0, tp(0)]], O, p.wall, .32, p.frame, { line: p.lining }); S9.entry(G, ex, ex + ew, b, 2.45, 1.15, p, { no: c.no ?? '1112' });
     // the bay, one skin of upright boards: angled cheek, soft corner, broad front, soft corner, angled cheek
     const ct = .52, th = Math.atan2(pj, ct), r = .42, t = r * Math.tan(th / 2), deg = th * 180 / Math.PI, k = G.F ? 18 : 8, xl = bx + ct, xr = bx + bw - ct, L = arc(xl + t, pj - r, r, 90 + deg, 90, k), Rr = arc(xr - t, pj - r, r, 90, 90 - deg, k), pts = [[bx, 0], ...L, ...Rr, [bx + bw, 0]], R = G.run(pts), y0 = Y(1) - .32, top = s => tp(R.at(s).x), a1 = R.L[1], a2 = R.L[1 + k], a3 = R.L[2 + k], a4 = R.L[2 + 2 * k];
     for (const [s0, s1] of [[a1, a2], [a3, a4]]) R.strip(s0, s1, y0, top, 0, p.wood);

@@ -4,6 +4,7 @@ Newest first. One entry for each choice someone might otherwise reopen: date, wh
 
 | Date | Decision | Who | Why | Look again when |
 |---|---|---|---|---|
+| 2027-01-01 | Five house-sized Round 9.1 buildings are used across the city, stretched up to 20% in width. The five apartment ones stay at the examples | Andrew chose the stretch; the lead engineer kept the apartment ones back | At exact sizes they would barely show, and the apartment lots almost never occur. See [Round 9.6](round-9/README.md) | Streets look repetitive, M1 speed drops, or narrow-lot apartment designs exist |
 | 2026-12-31 | New rowhouses fill their lots and touch, city-wide, by one rule | Andrew | Rows look like DC rows. He saw four blocks drawn with it. Counts stay the engine's. See [Round 9.4](round-9/ROWHOUSES.md) | A block looks wrong, or lots may be redrawn |
 | 2026-12-31 | Rowhouse-style sixplexes: nine styles, three more bricks and nine paints, to mix and match | Andrew | He chose each from drawings. Metal and terracotta keep flat roofs. See [Round 9.3](round-9/ROWHOUSES.md) | They are used beyond the two examples |
 | 2026-12-31 | The public street detail includes Metro's flag and M, the sign inventory, shelters and litter cans | Andrew | He weighed that no license was found for some of them. See [licenses](DATA_AND_LICENSES.md) | An owner objects, or a license is found |
