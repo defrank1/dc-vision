@@ -2,6 +2,10 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.6 · January 1, 2027
+
+- Five of the Round 9.1 buildings now appear across the city on lots close to the size they were drawn for; counts unchanged
+
 ## round-9.5 · December 31, 2026
 
 - The Dupont Circle fountain, with its three marble figures, water, steps, benches and chess tables, in place of the brick drum the map drew from the city's outline.

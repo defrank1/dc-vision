@@ -15,7 +15,7 @@
     // inside the cut
     F.q([a, 0, 0], [a, 0, -dep], [a, t(a), -dep], [a, t(a), 0], p.glaze, [0, 0, dep, 0, dep, t(a), 0, t(a)]); F.q([e, 0, -dep], [e, 0, 0], [e, t(e), 0], [e, t(e), -dep], p.glaze, [0, 0, dep, 0, dep, t(e), 0, t(e)]);
     const cw = e - a, K = F.sub((x, y, z) => [x + a, y, z - dep]), y1 = Y(1) - .28; K.wall(cw, y1, [[0, y1], [cw, y1], [cw, t(e)], [xr - a, t(xr)], [0, t(a)]], [1, 2].map(i => ({ x: .4, y: Y(i) + .02, w: cw - .8, h: 2.35, div: [.5], fy: Y(i), fh: 2.75 })), p.glaze, .1, p.frame);
-    S9.entry(F, a, e, b, y1 - b, dep, p, { no: '5435' }); F.box(a + .08, a + .5, b + .42, b + .48, -1.85, -.5, p.hand, 'z'); F.box(a + .1, a + .46, b, b + .42, -1.7, -.65, p.glaze, 'z');
+    S9.entry(F, a, e, b, y1 - b, dep, p, { no: c.no ?? '5435' }); F.box(a + .08, a + .5, b + .42, b + .48, -1.85, -.5, p.hand, 'z'); F.box(a + .1, a + .46, b, b + .42, -1.7, -.65, p.glaze, 'z');
     for (const i of [1, 2]) { const y = Y(i); F.box(a, e, y - .28, y, -dep, -.16, p.slab, 'x'); const z = -.24; F.box(a, e, y + 1.02, y + 1.065, z - .035, z + .035, p.hand, 'x'); F.box(a, e, y + .08, y + .11, z - .012, z + .012, p.metal, 'x'); if (!G.B.far9) { const n = Math.round(cw / (G.F ? .1 : .3)); for (let k = 1; k < n; k++) { const x = a + cw * k / n; F.box(x - .008, x + .008, y + .11, y + 1.02, z - .02, z + .02, p.metal, 'y', 'tu'); } } F.lamp((a + e) / 2, (i === 1 ? Y(2) - .28 : t(6.9)) - .01, -1.2, .09); }
     F.chair(a + .8, Y(1), -1.2, .5, p.hand); F.table(a + 1.4, Y(1), -1.0, .28, p.light); F.chair(e - .8, Y(2), -1.1, -.6, p.hand); F.pot(a + .45, Y(2), -.7, p.stone, 1.1);
     // the roof is the same clay, folded once; no fascia, a hidden gutter

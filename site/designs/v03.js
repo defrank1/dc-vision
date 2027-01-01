@@ -7,7 +7,7 @@
   Studies.add('V03', { name: '03 Corner rooms, revised', site: 'chevy-chase', rev: 'S03', pal, look: { room: 1, linen: 1, lamp: 1 }, note: 'Planning figure: 6 homes; two on each floor.', draw(G, c) {
     const { d, H, p } = c, x0 = (c.w - W0) / 2, x1 = x0 + W0, zf = -.85, b = .2, f = 3.12, Y = i => b + i * f, n = 3, top = Y(3) + .62, s0 = Y(3) + .16, rw = 3.75, rd = 3.0, pier = .42, xa = W0 - rw, rh = 2.72, F = G.sub((x, y, z) => [x0 + x, y, z + zf]), S = F.sub((x, y, z) => [W0 + z, y, -x]);
     const A = [.85, 1.1], A2 = [2.4, 1.1], Bx = [4.45, 1.4], hh = 2.35, O = [{ x: Bx[0] - .22, y: b, w: 1.85, h: 2.62, k: 'open', rev: 1.3, line: p.wood, sill: 0 }]; for (let i = 0; i < n; i++) { for (const q of [A, A2]) O.push({ x: q[0], y: Y(i) + .3, w: q[1], h: hh, fy: Y(i), fh: 2.85, rw: 3.6, rx: .6 }); if (i) O.push({ x: Bx[0], y: Y(i) + .3, w: Bx[1], h: hh, fy: Y(i), fh: 2.85, div: [] }); O.push({ x: xa + .2, y: Y(i), w: rw - .2 - pier, h: rh, k: 'open', rev: .24, sill: 0 }); }
-    F.wall(W0, 0, s0, O, p.wall, .38, p.frame, { line: p.lining }); S9.entry(F, Bx[0] - .22, Bx[0] + 1.63, b, 2.62, 1.3, p, { no: '5435' });
+    F.wall(W0, 0, s0, O, p.wall, .38, p.frame, { line: p.lining }); S9.entry(F, Bx[0] - .22, Bx[0] + 1.63, b, 2.62, 1.3, p, { no: c.no ?? '5435' });
     // ribbed brick under every window above the ground floor, so each stack reads as one tall piece
     for (let i = 1; i < n; i++) for (const [x, w] of [[A[0], A2[0] + A2[1] - A[0]], Bx]) S9.ribs(F, x, x + w, Y(i) - f + .3 + hh + .06, Y(i) + .24, p.wall);
     if (G.F) for (const i of [1, 2]) for (const [x, w] of [A, A2, Bx]) F.sub((u, y, z) => [u, y, z - .05]).rail([x + .02, 0], [x + w - .02, 0], Y(i) + .3, p.metal, .78, { nopost: 1 });
