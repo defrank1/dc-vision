@@ -128,13 +128,13 @@
     const close=Canopy.make(scene,base,NH,()=>{treeAt=null;redraw()});
     const distant=Canopy.make(scene,base,NL,()=>{treeAt=null;redraw()},true);
     let clearSight=true;
-    let yard = [], treeAt = null, leafy = true, lite = 1;
+    let shadowAt = null, yard = [], treeAt = null, leafy = true, lite = 1;
     // During a flight, trees standing in the camera's own path step aside from the start, so nothing vanishes on the way.
     const inWay = (s, x, y, r) => { const c = s.clear, dx = x - c.x, dy = y - c.y, a = dx * Math.sin(c.axis) + dy * Math.cos(c.axis), k = dx * Math.cos(c.axis) - dy * Math.sin(c.axis); return a < 2 && a > -46 && Math.abs(k) < Math.min(9, 3 + r) + Math.max(0, -a) * .16; };
     // Round 7E: a tree that steps aside for the view keeps its shade, so light does not blink as you walk past it. With 7E off, it goes entirely, as in 7D.
     const stays = () => { const l = root.Stage && Stage.get('street'); return !!(l && l.on && close.ready && root.Look.state.on.light && ctx.U.fine.value > .5); };
     function trees(force) {
-      const kept = stays(), LO = V.st && !(V.st.eye > 12), D_ = V.st ? (LO ? 0 : V.st.eye * 1.5) : V.d, f = focus(), cx = cam.position.x, cz = cam.position.z; if (!force && treeAt && treeAt[2]===!!LO && treeAt[4]===kept && Math.abs(treeAt[3]-(V.st||V).yaw)<.05 && Math.hypot(treeAt[0] - cx, treeAt[1] - cz) < (LO?1:Math.max(6,D_*.12))) return; treeAt = [cx,cz,!!LO,(V.st||V).yaw,kept]; const show = on && leafy && (LO || D_ < 2600), L = [], R = LO ? 420 : Math.min(1500, 350 + D_ * .9), gx = f[0] + Math.sin((V.st || V).yaw) * R * .3, gz = f[1] + Math.cos((V.st || V).yaw) * R * .3;
+      const kept = stays(), LO = V.st && !(V.st.eye > 12), D_ = V.st ? (LO ? 0 : V.st.eye * 1.5) : V.d, f = focus(), cx = cam.position.x, cz = cam.position.z; if (!force && treeAt && treeAt[2]===!!LO && treeAt[4]===kept && Math.abs(treeAt[3]-(V.st||V).yaw)<.05 && Math.hypot(treeAt[0] - cx, treeAt[1] - cz) < (LO?1:Math.max(6,D_*.12))) return; const anew = force || !treeAt || treeAt[2] !== !!LO || treeAt[4] !== kept /* something other than the place changed */; treeAt = [cx,cz,!!LO,(V.st||V).yaw,kept]; const show = on && leafy && (LO || D_ < 2600), L = [], R = LO ? 420 : Math.min(1500, 350 + D_ * .9), gx = f[0] + Math.sin((V.st || V).yaw) * R * .3, gz = f[1] + Math.cos((V.st || V).yaw) * R * .3;
       if (show) { for (const t of tiles.values()) if (t.near && t.near.T) { if (Math.abs(t.gx + 750 - gx) > 750 + R || Math.abs(t.gy + 750 - gz) > 750 + R) continue; for (const q of t.near.T) { const x = q[0] + t.gx, y = q[1] + t.gy; if (Math.abs(x - gx) < R && Math.abs(y - gz) < R && (q[5]||q.keep||!ctx.replaced(x,y)) && !Stage.hidesTree(x,y) && !(V.st && V.st.clear && inWay(V.st, x, y, q[3]))) {
           const depth=(x-cx)*Math.sin((V.st||V).yaw)+(y+cz)*Math.cos((V.st||V).yaw);
           const side=Math.abs((x-cx)*Math.cos((V.st||V).yaw)-(y+cz)*Math.sin((V.st||V).yaw));
@@ -154,7 +154,9 @@
         if(dist<1.1 || (clearSight && view.sight && ((dist<Math.max(3.5,r*1.24)) || (along>0 && along<view.sight && cross<Math.min(2.2+along*.04,r*.9))))){if(kept)L[i].aside=1;else L.splice(i,1);}
       } L.sort((a, b) => a[0] - b[0]); const M = new T.Matrix4(), qn = new T.Quaternion(), up = new T.Vector3(0, 1, 0), n = [0, 0];
       for (const q of L) { const j = q[0] < (LO?145:Math.max(165,D_*1.45)) && n[0] < (LO?Math.min(100,NH):NH) ? 0 : 1; if (j && n[1] >= NL * lite) break; const h = Math.abs(Math.sin(q[1] * 12.9 + q[2] * 7.7) * 4375.5) % 1, C = leafC[q[5]], k = .88 + .26 * h, i = n[j]++; qn.setFromAxisAngle(up, h * 6.28); const r = q[4] * (q[5] === 3 ? .78 : .96); M.compose(new T.Vector3(q[1], 0, -q[2]), qn, new T.Vector3(r, q[3], r)); if(j===0 && close.ready) {if(!q.aside)close.add(q,M,h);} else if(j===1 && useDistant)distant.add(q,M,h); TR[j].setMatrixAt(i, M); TR[j].geometry.attributes.tint.setXYZ(i, C[0] / 255 * k, C[1] / 255 * k, C[2] / 255 * k); }
-      close.finish(); distant.finish(); TR.forEach((m, j) => { m.count = n[j]; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.tint.needsUpdate = true; }); dirtySh = true;
+      close.finish(); distant.finish(); TR.forEach((m, j) => { m.count = n[j]; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.tint.needsUpdate = true; });
+      // Walking lists the trees again every meter. Redrawing every shadow map each time cost more than the picture itself, so on foot they wait for 8 m.
+      if (anew || !LO || !shadowAt || Math.hypot(shadowAt[0] - cx, shadowAt[1] - cz) > 8) { dirtySh = true; shadowAt = [cx, cz]; }
     }
 
     // ---- detailed houses near the viewer ----
