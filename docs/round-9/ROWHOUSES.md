@@ -27,7 +27,7 @@
 - Combined lots, shops, courtyards and lots with a chosen style are not touched.
 
 ## Tests
-`tests/simple/lotfill.test.js` checks homes and floor area on every rowhouse lot in the city. `tests/simple/lotfill.py` checks the page: Simple, Advanced, examples, a chosen style, and files that do not load.
+`tests/round7f/proposals.test.js` draws these houses and their front yards on sampled lots: nothing stands before a door or covers the sidewalk. `tests/simple/lotfill.test.js` checks homes and floor area on every rowhouse lot in the city. `tests/simple/lotfill.py` checks the page: Simple, Advanced, examples, a chosen style, and files that do not load.
 
 `tests/simple/rowhouses.py` checks the counts, the caption, every finish, links, the way out, and what happens if the files do not arrive.
 
