@@ -2,6 +2,10 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.8 · January 2, 2027
+
+- Only the new buildings: adaptable families for apartments and shops, rowhouse fronts for other house-sized buildings, in Simple, Advanced and on phones
+
 ## round-9.7 · January 1, 2027
 
 - Saved example pictures are drawn at twice the size and averaged down, and walking redraws shadows less often

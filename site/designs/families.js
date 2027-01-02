@@ -213,9 +213,12 @@
         else twin.folded(Z, x0, x1, cc, p);
       } else fam.face(Z, x0, x1, cc, p, {});
     });
+    // courtyards inside the outline: plain walls with windows, and the roof is left open over them
+    const holes = (c.holes || []).map(h => { let A = 0; const P = h.filter((q, i) => { const r = h[(i + 1) % h.length]; return Math.hypot(q[0] - r[0], q[1] - r[1]) > .05; }); P.forEach((q, i) => { const r = P[(i + 1) % P.length]; A += q[0] * r[1] - r[0] * q[1]; }); let O = 0; ring.forEach((q, i) => { const r = ring[(i + 1) % ring.length]; O += q[0] * r[1] - r[0] * q[1]; }); if (A * O > 0) P.reverse(); return P; });
+    for (const P of holes) P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); back(Kit9.edge(G, a, b), L, c, f, p); });
     // roof, set down inside the walls, with plant kept well back
-    const roofY = fam === shelf ? c.H - .3 : c.H - .35; try { G.lid(roofPts, roofY, mat('#b1aea5', M.render)); } catch (e) { /* an outline too odd to close stays open */ }
-    const cx = roofPts.reduce((s, q) => s + q[0], 0) / roofPts.length, cz = roofPts.reduce((s, q) => s + q[1], 0) / roofPts.length; if (c.w > 14 && depth > 12) G.box(cx - 2.2, cx + 2.2, roofY, c.H, cz - 1.4, cz + 1.4, mat('#8f8c85', M.render), 'x');   // plant kept under the engine's height
+    const roofY = fam === shelf ? c.H - .3 : c.H - .35; try { G.lid(roofPts, roofY, mat('#b1aea5', M.render), 'x', holes); } catch (e) { /* an outline too odd to close stays open */ }
+    const cx = roofPts.reduce((s, q) => s + q[0], 0) / roofPts.length, cz = roofPts.reduce((s, q) => s + q[1], 0) / roofPts.length; if (c.w > 14 && depth > 12 && !holes.length) G.box(cx - 2.2, cx + 2.2, roofY, c.H, cz - 1.4, cz + 1.4, mat('#8f8c85', M.render), 'x');   // plant kept under the engine's height
   }
 
   const FAM = { F06: ['06 The Shelf, adaptable', shelf], F07: ['07 Garden court, adaptable', court], F08: ['08 The Wave, adaptable', wave], F09: ['09 Terracotta gables, adaptable', twin], F10: ['10 Metropolitan frame, adaptable', metro], F11: ['11 Bronze bay, main street', oriel] };

@@ -54,3 +54,9 @@
 - Script and folder names (`blk`, `bl`, `cmp`) are terse, and most scripts assume the repo root.
 - Libraries load from CDNs without integrity hashes.
 - There is no version history. Files were edited in place, and `pipeline_history/` holds some of the patches.
+
+## Adaptable design families (round 9.8)
+- Buildings drawn by rule are approximations of the approved designs. Courts and corner rooms draw less floor area than the counted figure; homes and floor area shown are the engine's, unchanged.
+- Rear walls and roofs are plain. Rowhouse roofs with points rise a little above the counted height, as in the rowhouse rule.
+- Speed on a real computer or phone has not been measured.
+
