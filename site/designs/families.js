@@ -222,6 +222,7 @@
   for (const [id, [name, fam]] of Object.entries(FAM)) Studies.add(id, { name, rev: id, pal: fam.pal(), draw(G, c) {
     const was = { mats: V9.mats, rail: L9.rail, put: root.Land && root.Land.put, bush: root.Land && root.Land.bush };
     V9.mats = () => ({ ...was.mats(), shop: M.room });   // the examples' shop glass needs their own light records, which ordinary scenarios do not make
+    const fine = G.B.fine; if (fine && root.matchMedia && root.matchMedia('(max-width: 760px)').matches) G.B.fine = false;   // phones always get the lighter level
     if (!G.F) { lite(G); L9.rail = liteRail; if (root.Land) root.Land.put = root.Land.bush = () => {}; }
-    try { compose(fam, G, { ...c, g: c.g || 3.35 }); } finally { V9.mats = was.mats; L9.rail = was.rail; if (root.Land) { root.Land.put = was.put; root.Land.bush = was.bush; } } } });
+    try { compose(fam, G, { ...c, g: c.g || 3.35 }); } finally { G.B.fine = fine; V9.mats = was.mats; L9.rail = was.rail; if (root.Land) { root.Land.put = was.put; root.Land.bush = was.bush; } } } });
 })(window);
