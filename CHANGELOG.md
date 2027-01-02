@@ -2,6 +2,10 @@
 
 Each version has a tag of the same name. Put an older one back from the Actions page: see docs/GITHUB.md.
 
+## round-9.7 · January 1, 2027
+
+- Saved example pictures are drawn at twice the size and averaged down, and walking redraws shadows less often
+
 ## round-9.6 · January 1, 2027
 
 - Five of the Round 9.1 buildings now appear across the city on lots close to the size they were drawn for; counts unchanged
