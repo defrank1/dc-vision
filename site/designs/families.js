@@ -1,5 +1,5 @@
-// PROTOTYPE ONLY (investigation, January 2027). Not loaded by the site, not approved, not finished.
-// Adaptable versions of designs 06 to 10, laid out by rule on whatever outline the engine hands over. The approved files in site/designs are not changed:
+// Work in progress on a development branch (January 2027). Not released.
+// Adaptable versions of designs 06 to 10 and a narrow main street family, laid out by rule on whatever outline the engine hands over. The approved files in site/designs are not changed:
 // this reads their palettes and shared parts. A picture only: height, floors, homes and shop area are the engine's.
 //   compose:  merge the outline into faces -> street faces get the family's modules, party walls stay blank, other faces get the plain garden front
 //             -> corners between two street faces are rounded (08, 10) or solid (06, 07, 09) -> courts cut into the main face (07, 09) -> roof.
@@ -173,6 +173,9 @@
     return G; };
   const liteRail = (Z, x0, x1, y, z, m, top, h = 1.05) => { if (x1 - x0 < .08) return; Z.q([x0, y + h - .07, z], [x1, y + h - .07, z], [x1, y + h, z], [x0, y + h, z], top); Z.q([x0, y + .07, z], [x1, y + .07, z], [x1, y + .12, z], [x0, y + .12, z], m); };
 
+  // ---------- rear and side walls: windows only, so nothing reaches past the lot ----------
+  const back = (Z, L, c, f, p) => { const wall = p.back || p.wall, k = L < 3 ? 0 : Math.max(1, Math.round((L - .8) / 3.6)), s = (L - .8) / (k || 1), O = []; for (let i = 0; i < c.n; i++) for (let j = 0; j < k; j++) { const y = i ? c.g + (i - 1) * f : .1, h = i ? f : c.g - .3; O.push({ x: .4 + j * s + (s - 1.35) / 2, y: y + .62, w: 1.35, h: Math.min(1.75, h - .95), div: [.38], fy: y, fh: h - .3, rx: .5 + j * s, rw: s - .2 }); } Z.wall(L, 0, c.H, O, wall, .2, p.bronze); Z.box(0, L, c.H - .06, c.H, -.3, .05, p.bronze, 'x'); };
+
   // ---------- the shared layout ----------
   function compose(fam, G, c) {
     let ring = c.ring ? c.ring.map(p => p.slice()) : Kit9.outline(c).ring, kinds = c.kinds ? c.kinds.slice() : Kit9.outline(c).kinds;
@@ -180,7 +183,7 @@
     for (let i = ring.length - 1; i >= 0 && ring.length > 3; i--) { const h = (i + ring.length - 1) % ring.length, a = dir(h), b = dir(i); if (kinds[h] === kinds[i] && a[0] * b[0] + a[1] * b[1] > .985 || b[2] < .3) { ring.splice(i, 1); kinds.splice(i, 1); } }
     const N = ring.length, depth = c.d, dp = clamp(depth * .25, 1.0, 2.2), p = { ...c.p, metal: c.p.bronze, deck: c.p.deck || c.p.stone, beam: c.p.beam || c.p.wood, kick: c.p.kick || c.p.stone };
     if (typeof p.glaze === 'string') { p.gz = mat(p.glaze, M.glaze); p.glz = p.gz; delete p.glaze; }
-    const f = (c.H - c.g) / Math.max(1, c.n - 1), base = { n: c.n, g: c.g, f, H: c.H, y: i => c.g + (i - 1) * f, shops: c.shops, ways: c.ways, dp, over: .6, shopNo: 0, shopList: [] };
+    const f = (c.H - c.g) / Math.max(1, c.n - 1), base = { n: c.n, g: c.g, f, H: c.H, y: i => c.g + (i - 1) * f, shops: c.shops, ways: c.ways, dp, over: .3, shopNo: 0, shopList: [] };
     const E = ring.map((a, i) => { const [tx, tz, L] = dir(i); return { a, t: [tx, tz], L, k: kinds[i], x0: 0, x1: L }; });
     let main = -1; E.forEach((e, i) => { if (e.k === 'street' && (main < 0 || e.L > E[main].L)) main = i; });
     // corners between two street faces: round them, or hold a solid pier
@@ -194,8 +197,10 @@
       if (arc) { fam.curve(G.run(arc.pts, 1), base, p); roofPts.push(...arc.pts); } else roofPts.push(e.a);
       const L = e.x1 - e.x0; const cc = { ...base, F: e, main: i === main };
       if (e.k === 'party') { Z.wall(e.L, 0, c.H, [], p.back, 0, p.bronze); Z.box(0, e.L, c.H, c.H + .06, -.3, .02, p.bronze, 'x'); return; }
-      if (e.k !== 'street') { if (e.L >= 3) V9.garden(Z, e.L, c.H, c.n, c.g, f, { ...p, back: p.back || p.wall, light: p.light || p.cap }); else Z.wall(e.L, 0, c.H, [], p.back, 0, p.bronze); return; }
+      if (e.k !== 'street') { back(Z, e.L, c, f, p); return; }
       let x0 = e.x0, x1 = e.x1;
+      // at a sharp angle the depth of a porch or eave would pass through the neighboring side, so that end stays a plain wall
+      for (const [end, u, v] of [[0, E[(i + N - 1) % N], e], [1, e, E[(i + 1) % N]]]) { const turn = u.t[0] * v.t[1] - u.t[1] * v.t[0], ang = Math.acos(clamp(-(u.t[0] * v.t[0] + u.t[1] * v.t[1]), -1, 1)); if (turn >= 0 || ang > 1.4) continue; const w = Math.min((x1 - x0) * .45, (dp + .5) / Math.tan(Math.max(.35, ang))); const a = end ? x1 - w : x0; Z.sub((x, h, z) => [a + x, h, z]).wall(w, 0, c.H - .1, [], p.wall || p.clay || p.a || p.frame || p.wood, 0, p.bronze); if (end) x1 -= w; else x0 += w; }
       if (e.cStart) { fam.corner(Z, x0, x0 + e.cStart, cc, p); x0 += e.cStart; } if (e.cEnd) { fam.corner(Z, x1 - e.cEnd, x1, cc, p); x1 -= e.cEnd; }
       if (x1 - x0 < 2.4) { Z.wall(x1 - x0, 0, c.H, [], p.wall || p.clay || p.a || p.frame || p.wood, 0, p.bronze); return; }
       if (fam === court) {
@@ -210,7 +215,7 @@
     });
     // roof, set down inside the walls, with plant kept well back
     const roofY = fam === shelf ? c.H - .3 : c.H - .35; try { G.lid(roofPts, roofY, mat('#b1aea5', M.render)); } catch (e) { /* an outline too odd to close stays open */ }
-    const cx = roofPts.reduce((s, q) => s + q[0], 0) / roofPts.length, cz = roofPts.reduce((s, q) => s + q[1], 0) / roofPts.length; if (c.w > 14 && depth > 12) Kit9.plant(G, cx, cz, 5, 3, roofY, { wood: p.wood || p.cap, stone: p.stone });
+    const cx = roofPts.reduce((s, q) => s + q[0], 0) / roofPts.length, cz = roofPts.reduce((s, q) => s + q[1], 0) / roofPts.length; if (c.w > 14 && depth > 12) G.box(cx - 2.2, cx + 2.2, roofY, c.H, cz - 1.4, cz + 1.4, mat('#8f8c85', M.render), 'x');   // plant kept under the engine's height
   }
 
   const FAM = { F06: ['06 The Shelf, adaptable', shelf], F07: ['07 Garden court, adaptable', court], F08: ['08 The Wave, adaptable', wave], F09: ['09 Terracotta gables, adaptable', twin], F10: ['10 Metropolitan frame, adaptable', metro], F11: ['11 Bronze bay, main street', oriel] };

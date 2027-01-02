@@ -14,7 +14,7 @@
       more: 'A five-story apartment building with one shared entrance. Today there are 16 condominium homes here, listed as not contributing to the Dupont Circle Historic District.' },
     { id: 'wisconsin-avenue', name: 'Wisconsin Avenue', what: 'Homes over shops', adr: '4849 Wisconsin Ave NW', lot: 800654, type: 'urban', front: ['avenue', 1], o: [392923.6, 142813], t: [.37695, -.92623], n: [.92623, .37695], w: 55.8, block: [-28, 41, 14, -3, 7.4, 4, 48], via: [-33, 26, 10], walk: [-46, 17, 1.68, -15, 8.6, 1, 63],
       more: 'Six floors with shops along the avenue. The site today is a one-story bank from 2009 with a drive-through. The shop names, tenants and awnings are not real proposals. The new buildings are drawn as if the bank’s driveway were closed, which is our assumption.' },
-    // Round 9.3. own: drawn by hand (designs/rowblock.js), not worked out by the engine, so the card says so and the homes come from the drawing.
+    // Round 9.3. own: drawn by hand (designs/rowhouse.js), not worked out by the engine, so the card says so and the homes come from the drawing.
     { id: '32nd-street', name: '32nd Street', what: 'A block with lot lines redrawn', adr: '5300 block of 32nd St NW, east side', own: 'block', lots: [1401748, 1400477, 1400476, 1400594, 1400465, 1400682, 1400085], lot: 1400476, type: 'moderate', o: [394461.41, 143646.82], t: [-.3287, -.9444], n: [.9444, -.3287], w: 89.6, block: [21.4, 12, 3.5, -2.6, 4.5, 9, 68], walk: [21.4, 12, 1.68, -2.6, 4.5, 9, 68],
       law: 'Lot lines are redrawn. Current zoning may not allow this.', drawn: '4 sixplexes and 6 rowhouses',
       say: 'Four sixplexes and six rowhouses, in the shapes and colors of older DC rows. Lot lines are redrawn for this illustration.',
@@ -43,7 +43,7 @@
       { id: 'V08', slug: 'the-wave', name: 'The Wave', pal: [0, 1, 2], plans: SHOPS, say: 'Rounded bays along the avenue and a round corner, over shops.' },
       { id: 'V09', slug: 'twin-frontages', name: 'Twin frontages', pal: [0, 1], plans: SHOPS, say: 'Two buildings side by side: rounded terracotta at the corner and pale brick beside it.' },
       { id: 'V10', slug: 'metropolitan-frame', name: 'Metropolitan frame', pal: [0, 1], plans: SHOPS, say: 'A slim bronze frame that turns the corner in one curve, with an outdoor room for each home.' }] };
-  const OWN = ['rowhouse', 'rowblock'], FILES = ['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-large', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'probe'];
+  const OWN = ['rowhouse'], FILES = ['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-large', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'probe'];
   const R = () => root.rezone, wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * k * (k * (k * 6 - 15) + 10), nf = n => Math.round(n).toLocaleString('en-US'), calm = () => root.matchMedia('(prefers-reduced-motion:reduce)').matches;
   let box = null, card = null, open_ = false, cur = null, was = null, chain = Promise.resolve(), ticket = 0, view = 'block', today = false, orb = null, move = null, note = '', loading = false, result = null, hold = null, info = false, pick = null, kit = null, plain = null;
   const SECONDS = 9;

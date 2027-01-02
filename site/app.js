@@ -421,7 +421,7 @@ const mats = {}, HOUSEY = ['twin', 'porch', 'villa', 'eave', 'corner', 'porch', 
 const ROWS = ['RF-1', 'RF-4', 'RF-5', 'R-3', 'R-2'], rows = { on: false, asked: false, mat: null, wait: false };
 function askRows() {
   if (rows.asked || !self.Examples || !Examples.get) return; rows.asked = rows.wait = true; const go = () => { if (rows.wait) { rows.wait = false; redraw(); } }; setTimeout(go, 8000);   // Simple holds its new buildings back this long at most, so the older fronts do not flash by first
-  Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'rowhouse', 'rowblock', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
+  Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v-large', 'v06', 'v07', 'v08', 'v09', 'v10', 'families', 'rowhouse', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
 }
 // Five of the Round 9A.1 buildings, across the city. Each was drawn for one lot, so a design is used only where the floors match, the height is close and the width is within 20%
 // of that lot's, with enough depth and front yard; its drawing is then stretched or narrowed to fit. Simple only, and not on phones. Everywhere else the older fronts stay. A picture only: no count changes. The five apartment
@@ -438,6 +438,15 @@ function five(s, p, h) {
     if (!rows.on) { askRows(); return null; } const st = T.ids[h % T.ids.length]; const l = lotOf(s.lots[0]); return { st, h, col: hash(h + 11) % COLORS[st], p, sx: k, no: String(parseInt(l && l.adr) || '') };   // the door carries this lot's own number, not the example's
   }
   return null;
+}
+// The adaptable families (designs/families.js): every other apartment or mixed-use building, laid out by rule on the outline the engine gives. Simple only, and not on phones yet.
+// The choice goes by what the building is (shops, floors, street frontage, corner), then by the lot, so it is the same whatever scale is picked. A picture only: no count changes.
+const FAMCOL = { F06: 2, F07: 2, F08: 3, F09: 2, F10: 3, F11: 2 };
+function family(s) {
+  const r = s.res; if (!s.calm || small || !r || !r.fps || s.style || s.rh || self.Examples && Examples.on || r.floors < 3 || !(r.shopSf > 0 || (r.homes || r.units || 0) >= 5)) return null;
+  let F = 0, sides = 0; s.ring.forEach((a, i) => { const b = s.ring[(i + 1) % s.ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s.codes[i] >= 10 && L > 3) { F = Math.max(F, L); sides++; } }); if (F < 6) return null;   // no usable street face: the older fronts stay
+  const shop = r.shopSf > 0, n = r.floors, L = F < 10 ? ['F11'] : n >= 7 ? ['F10', 'F10', 'F09'] : shop ? (F < 19 ? ['F11', 'F08', 'F10', 'F09'] : sides > 1 ? ['F08', 'F10', 'F08', 'F09'] : ['F08', 'F09', 'F10']) : n === 6 ? ['F06', 'F07', 'F09', 'F10'] : ['F06', 'F07', 'F06', 'F07', 'F09'];
+  if (!rows.on) { askRows(); return null; } const h = hash(s.lots[0] * 31 + 5), st = L[h % L.length]; return { st, h, col: hash(h + 11) % FAMCOL[st], p: null };
 }
 // These fronts need a few more materials than the map's own. Everything else looks the same in either.
 const rowMat = () => { if (rows.on && rows.mat && kitM !== rows.mat && !(self.Examples && Examples.on)) kitM = rows.mat; };
@@ -458,7 +467,7 @@ function pieces(s) {
 function calmLook(s, i) {
   const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], n = hash(h + 7) % 10, pick = L => L[hash(h) % L.length], red = [0, 1, 2, 4, 1, 3, 5, 0, 2, 3];
   if (p && p.q.rh && p.q.rh.city) return { st: 'RH', h, col: 0, p }; const own = self.Examples && Examples.front(s); if (own) return { st: own[0], h, col: own[1], p };   // the four curated examples, only while one is shown
-  const t = five(s, p, h); if (t) return t;
+  const t = five(s, p, h); if (t) return t; const fm = family(s); if (fm) return fm;
   const f8 = front8(p, P, n, pick, h); if (f8) return { st: f8, h, col: hash(h + 5) % Kit.PAL[f8].length, p };
   if (p) { const w = p.q.w; if (w > 8.2 && p.n === 3 && n < 4 && P.length < 3) return { st: pick(['lean', 'eave', 'corner']), h, col: hash(h + 3) % 2, p }; if (w <= 8.2 && n > 4) return { st: 'row', h, col: pick([0, 0, 3, 12, 14, 6]), p }; return { st: 'infill', h, col: pick(red), p }; }
   if (n < 8 || s.res.shopSf > 0) return { st: 'mason', h, col: pick(red), p }; if (n < 9) return { st: 'grid', h, col: pick([0, 1, 3]), p }; return { st: 'twinw', h, col: pick([0, 2]), p };
@@ -487,7 +496,7 @@ function drawCourt(B, s) {
 }
 // One new building with its real front, its yard and its doors.
 function drawSite(B, G, s, zc) {
-  const r = s.res; B.bare = !!(self.Examples && Examples.front(s)); B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); B.sx = k.sx; B.no = k.no; const bare = B.bare; if (k.sx) B.bare = true; const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n, H: r.height / FT, homes: r.homes || r.units || 0 }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * (p.q.v - B.reach), F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * (p.q.v - B.reach)]); if (!i) s.out = Object.entries(B.out).filter(e => e[1]).map(([k, q]) => [k, ...[q[0], q[1]].map(x => [F.o[0] + F.t[0] * (p.q.u + x) + F.n[0] * (p.q.v - q[2]), F.o[1] + F.t[1] * (p.q.u + x) + F.n[1] * (p.q.v - q[2])])]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); B.sx = 0; B.no = undefined; B.bare = bare; }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+  const r = s.res; B.bare = !!(self.Examples && Examples.front(s)); B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc && !(look(s).st[0] === 'F' && FAMCOL[look(s).st])) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); B.sx = k.sx; B.no = k.no; const bare = B.bare; if (k.sx) B.bare = true; const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n, H: r.height / FT, homes: r.homes || r.units || 0 }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * (p.q.v - B.reach), F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * (p.q.v - B.reach)]); if (!i) s.out = Object.entries(B.out).filter(e => e[1]).map(([k, q]) => [k, ...[q[0], q[1]].map(x => [F.o[0] + F.t[0] * (p.q.u + x) + F.n[0] * (p.q.v - q[2]), F.o[1] + F.t[1] * (p.q.u + x) + F.n[1] * (p.q.v - q[2])])]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); B.sx = 0; B.no = undefined; B.bare = bare; }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
       else { const kind = edges(s); s.doors = []; s.out = null; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
 }
 let stale = false, newTrees = [];   // changed while Before was held: built when it is let go
