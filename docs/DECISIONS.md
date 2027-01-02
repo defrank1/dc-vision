@@ -19,3 +19,4 @@ Newest first. One entry for each choice someone might otherwise reopen: date, wh
 | 2026-12-27 | Slow drawing lowers only the 3D resolution, never streets or trees | See [SIMPLE-5.md](../SIMPLE-5.md) | The old fallback made them disappear | A valid M1 result misses the target |
 | 2026-12-27 | One public-land rule for both modes | See [SIMPLE-4.md](../SIMPLE-4.md) | Advanced could build on parks | The District's layers change |
 | 2026-12-27 | Scale is a ceiling | See [SIMPLE-2.md](../SIMPLE-2.md) | A larger scale used to lose smaller buildings that fit | Totals look wrong to a planner |
+| 2027-01-01 | Only the new buildings on the live map: the ten designs, their adaptable versions and the rowhouse fronts. No earlier front is drawn for a proposed building | Andrew, in the project thread | They replace the Round 8 and earlier fronts, which he had set aside | He wants an earlier front back |

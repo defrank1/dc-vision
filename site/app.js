@@ -415,16 +415,16 @@ const ov = new T.Group(), nb = new T.Group(); scene.add(ov, nb); let kitM = null
 const flat = P => P.map(p => [p[0], -p[1]]);
 function clearOv() { for (const m of ov.children) m.geometry.dispose(); ov.clear(); }
 const hash = k => { let h = k ^ 0x9e3779b9; h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); return (h ^ h >>> 16) >>> 0; };
-const mats = {}, HOUSEY = ['twin', 'porch', 'villa', 'eave', 'corner', 'porch', 'fold', 'villa', 'shelf'], ROWY = ['row', 'bay', 'recess', 'bay', 'shelf', 'stone', 'fold'], TALL = ['twinw', 'avenue', 'avenue', 'wave'], MIDR = ['avenue', 'twinw', 'avenue', 'grid'];
+const mats = {};
 // Rowhouse lots, one rule for the whole city (designs/lotfill.js): the houses stand side by side, fill the lot and touch. It moves the pieces after the engine has decided
-// homes and floor area, so no count changes. Its files are asked for the first time such a lot is drawn; until they are here, or if they never come, the older fronts stay.
+// homes and floor area, so no count changes. Its files are asked for the first time such a lot is drawn; until they are here, or if they never come, a new building is a plain block (waitLook).
 const ROWS = ['RF-1', 'RF-4', 'RF-5', 'R-3', 'R-2'], rows = { on: false, asked: false, mat: null, wait: false };
 function askRows() {
-  if (rows.asked || !self.Examples || !Examples.get) return; rows.asked = rows.wait = true; const go = () => { if (rows.wait) { rows.wait = false; redraw(); } }; setTimeout(go, 8000);   // Simple holds its new buildings back this long at most, so the older fronts do not flash by first
-  Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'rowhouse', 'rowblock', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
+  if (rows.asked || !self.Examples || !Examples.get) return; rows.asked = rows.wait = true; const go = () => { if (rows.wait) { rows.wait = false; redraw(); } }; setTimeout(go, 8000);   // Simple holds its new buildings back this long at most, so plain blocks do not flash by first
+  Examples.get(['materials', 'kit', 'host', 'common', 'v-common', 'landscape', 'v-small', 'v01', 'v02', 'v03', 'v04', 'v05', 'v-large', 'v06', 'v07', 'v08', 'v09', 'v10', 'families', 'rowhouse', 'lotfill']).then(() => { rows.mat = Kit9Material(U, true); rows.on = true; go(); for (const s of sites.values()) if (!s.calm) s.pc = undefined; buildNew(); rebuild(); redraw(); }).catch(e => { go(); console.warn('Rowhouse fronts', e); setTimeout(() => rows.asked = false, 20000); });
 }
 // Five of the Round 9A.1 buildings, across the city. Each was drawn for one lot, so a design is used only where the floors match, the height is close and the width is within 20%
-// of that lot's, with enough depth and front yard; its drawing is then stretched or narrowed to fit. Simple only, and not on phones. Everywhere else the older fronts stay. A picture only: no count changes. The five apartment
+// of that lot's, with enough depth and front yard; its drawing is then stretched or narrowed to fit. Not on phones. Everywhere else another new front is used (fresh). A picture only: no count changes. The five apartment
 // designs (V06 to V10) were drawn for wide lots that the scenarios almost never produce, so they stay at the worked examples.
 // at: width drawn for. n: floors. H: height range, m. d: shallowest. sides: how many must be open (0 = at most one). v: least front yard, m.
 const FIVE = [
@@ -432,17 +432,36 @@ const FIVE = [
   { ids: ['V04', 'V05'], at: 6.8, n: 4, H: [11, 13], d: 12, sides: 0, v: 0 }];
 const COLORS = { V01: 4, V02: 2, V03: 2, V04: 2, V05: 2 };   // the approved materials, as offered in the examples
 function five(s, p, h) {
-  if (!p || small || p.q.rh || s.court || s.style || s.rh || self.Examples && Examples.on) return null; const H = s.res.height / FT, { w, d, v, gl, gr } = p.q, open = (gl ? 1 : 0) + (gr ? 1 : 0);
+  if (!p || small || p.q.rh || s.court || FAMCOL[s.style] || s.rh || self.Examples && Examples.on) return null; const H = s.res.height / FT, { w, d, v, gl, gr } = p.q, open = (gl ? 1 : 0) + (gr ? 1 : 0);
   for (const T of FIVE) {
     const k = w / T.at; if (p.n !== T.n || H < T.H[0] || H > T.H[1] || d < T.d || k < .8 || k > 1.2 || (T.sides ? open < T.sides : open > 1) || v < T.v) continue;
     if (!rows.on) { askRows(); return null; } const st = T.ids[h % T.ids.length]; const l = lotOf(s.lots[0]); return { st, h, col: hash(h + 11) % COLORS[st], p, sx: k, no: String(parseInt(l && l.adr) || '') };   // the door carries this lot's own number, not the example's
   }
   return null;
 }
+// The adaptable families (designs/families.js): every apartment or mixed-use building, and any outline the other rules do not cover, laid out by rule on what the engine gives.
+// The choice goes by what the building is (shops, floors, street frontage, corner), then by the lot, so it is the same whatever scale is picked. A picture only: no count changes.
+const FAMCOL = { F06: 2, F07: 2, F08: 3, F09: 2, F10: 3, F11: 2 };
+function family(s) {
+  const r = s.res; let F = 0, sides = 0; s.ring.forEach((a, i) => { const b = s.ring[(i + 1) % s.ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s.codes[i] >= 10 && L > 3) { F = Math.max(F, L); sides++; } });
+  const shop = r.shopSf > 0, n = r.floors, L = F < 10 ? ['F11'] : n < 3 ? ['F10', 'F08', 'F11'] : n >= 7 ? ['F10', 'F10', 'F09'] : shop ? (F < 19 ? ['F11', 'F08', 'F10', 'F09'] : sides > 1 ? ['F08', 'F10', 'F08', 'F09'] : ['F08', 'F09', 'F10']) : n === 6 ? ['F06', 'F07', 'F09', 'F10'] : ['F06', 'F07', 'F06', 'F07', 'F09'];
+  const h = hash(s.lots[0] * 31 + 5), st = L[h % L.length]; return { st, h, col: hash(h + 11) % FAMCOL[st], p: null };
+}
+// Which new design one piece of a site takes. In order: a rowhouse lot, one of the five house designs where it fits, the rowhouse fronts for other house-sized pieces, the families.
+// null only until the design files have arrived.
+function fresh(s, i) {
+  if (!rows.on) { askRows(); return null; }
+  const r = s.res, P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], h = hash(s.lots[0] * 31 + i * 977);
+  if (p && p.q.rh) return { st: 'RH', h, col: 0, p };
+  const t = five(s, p, h); if (t) return t;
+  const homes = r.homes || r.units || 0;
+  if (p && !r.shopSf && (homes < 5 || r.floors < 3) && p.q.w <= 16) { return { st: 'RH', h, col: 0, p: { ...p, q: { ...p.q, rh: LotFill.house(s, p, i % P.length, r.height / FT) } } }; }
+  return family(s);
+}
 // These fronts need a few more materials than the map's own. Everything else looks the same in either.
 const rowMat = () => { if (rows.on && rows.mat && kitM !== rows.mat && !(self.Examples && Examples.on)) kitM = rows.mat; };
 function rowed(s) {
-  const z = s.zone === 'SAME' ? s.from : s.zone; if (!ROWS.includes(z) || s.court || s.style || s.rh || s.lots.length > 1 || s.res.shopSf || !s.res.fps || self.Examples && Examples.on) return null; if (!rows.on) { askRows(); return null; }
+  const z = s.zone === 'SAME' ? s.from : s.zone; if (!ROWS.includes(z) || s.court || FAMCOL[s.style] || s.rh || s.lots.length > 1 || s.res.shopSf || !s.res.fps || self.Examples && Examples.on) return null; if (!rows.on) { askRows(); return null; }
   const l = lotOf(s.lots[0]), q = LotFill.pieces(Q, s, z, frontOf(s), parseInt(l && l.adr) || 0); if (!q) return null; s.res = { ...s.res, fps: q.fps, fps0: s.res.fps }; return q.pc;
 }
 // Pieces of a site that suit a small-building design: near-rectangular, up to 4 floors, house-width.
@@ -454,27 +473,19 @@ function pieces(s) {
     if (flip) { const o = [f.o[0] + f.t[0] * u1 + f.n[0] * v1, f.o[1] + f.t[1] * u1 + f.n[1] * v1]; out.push({ fr: { o, t: [-f.t[0], -f.t[1]], n: [-f.n[0], -f.n[1]], v0: v1 - f.v1, v1: d + 6 }, q: { u: 0, w, v: 0, d, gl, gr }, n: r.floors }); } else out.push({ fr: f, q: { u: u0, w, v: v0, d, gl, gr }, n: r.floors }); }
   return out.length ? out : null;
 }
-// Simple mode: masonry first, a small range of quiet colors, and the same choice for a lot whatever scale is picked.
+// Simple mode: the same choice for a lot whatever scale is picked.
 function calmLook(s, i) {
-  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length], n = hash(h + 7) % 10, pick = L => L[hash(h) % L.length], red = [0, 1, 2, 4, 1, 3, 5, 0, 2, 3];
-  if (p && p.q.rh && p.q.rh.city) return { st: 'RH', h, col: 0, p }; const own = self.Examples && Examples.front(s); if (own) return { st: own[0], h, col: own[1], p };   // the four curated examples, only while one is shown
-  const t = five(s, p, h); if (t) return t;
-  const f8 = front8(p, P, n, pick, h); if (f8) return { st: f8, h, col: hash(h + 5) % Kit.PAL[f8].length, p };
-  if (p) { const w = p.q.w; if (w > 8.2 && p.n === 3 && n < 4 && P.length < 3) return { st: pick(['lean', 'eave', 'corner']), h, col: hash(h + 3) % 2, p }; if (w <= 8.2 && n > 4) return { st: 'row', h, col: pick([0, 0, 3, 12, 14, 6]), p }; return { st: 'infill', h, col: pick(red), p }; }
-  if (n < 8 || s.res.shopSf > 0) return { st: 'mason', h, col: pick(red), p }; if (n < 9) return { st: 'grid', h, col: pick([0, 1, 3]), p }; return { st: 'twinw', h, col: pick([0, 2]), p };
+  const own = self.Examples && Examples.front(s); if (own) { const P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc; return { st: own[0], h: hash(s.lots[0] * 31 + i * 977), col: own[1], p: P && P[i % P.length] }; }   // the curated examples, only while one is shown
+  return fresh(s, i) || waitLook(s, i);
 }
-// Round 8: which of the new fronts suits this piece, by width, floors, side yards and room in front; null keeps an earlier design.
-function fits8(st, p) { const { w, v, gl, gr } = p.q, free = gl || gr, n = p.n; return st === 'porch' ? w > 8.2 && w < 13.5 && free && n <= 3 && n > 1 && v > 3.6 : st === 'villa' ? w > 8.2 && w < 15 && free && n <= 3 && n > 1 && v > 2.7 : st === 'bay' ? w > 4.9 && w < 13 && n > 1 : st === 'recess' ? w > 4.4 && w < 12 && n > 1 : st === 'stone' ? w > 5.8 && w < 10.6 && n > 2 : true; }
-function front8(p, P, n, pick, h) {
-  if (!p) return h % 10 < 7 ? 'avenue' : null; if (n === 9) return null; const free = (p.q.gl || p.q.gr) && p.q.w > 8.2 && p.n <= 3, L = (free ? ['porch', 'villa', 'porch', 'villa', 'porch'] : ['bay', 'recess', 'bay', 'stone', 'bay', 'recess', 'bay']), st = pick(L); return fits8(st, p) ? st : L.find(q => fits8(q, p)) || null;
-}
+// Until the design files arrive (or if they never do) a building is a plain block in a quiet color: no earlier front is drawn.
+const waitLook = (s, i) => ({ st: 'mason', h: hash(s.lots[0] * 31 + i * 977), col: 0, p: null, wait: true });
 function look(s, i = 0) {
   if (s.calm) return calmLook(s, i);
-  if (s.court) { const h = hash(s.lots[0] * 31 + i * 977), st = Kit.COURT.includes(s.style) ? s.style : ['haus', 'haus', 'haus', 'grid', 'haus', 'twinw'][h % 6]; return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p: null }; }
-  const h = hash(s.lots[0] * 31 + i * 977), P = s.pc === undefined ? (s.pc = pieces(s)) : s.pc, p = P && P[i % P.length]; if (p && p.q.rh) return { st: 'RH', h, col: 0, p }; let st = s.style;
-  if (p) { const ok = q => Kit.SMALL.includes(q) && (p.q.w > 8.2 || ['row', 'fold', 'shelf', 'bay', 'recess', 'stone'].includes(q) || p.q.w > 6.5 && q === 'lean') && fits8(q, p) && (p.n === 3 || !['lean', 'twin', 'eave'].includes(q)); if (!ok(st)) { const pool = (/^R-[12]/.test(s.from) && P.length < 3 && s.res.frame.u1 - s.res.frame.u0 > 9 ? HOUSEY : ROWY).filter(ok); st = pool[h % pool.length] || 'row'; } }
-  else if (!Kit.BIG.includes(st)) { const pool = s.res.floors >= 7 ? TALL : MIDR; st = pool[h % pool.length]; }
-  return { st, h, col: s.col != null ? s.col : hash(h) % Kit.PAL[st].length, p };
+  const h = hash(s.lots[0] * 31 + i * 977);
+  if (FAMCOL[s.style] && rows.on && s.res.fps) return { st: s.style, h, col: s.col != null ? s.col % FAMCOL[s.style] : hash(h) % FAMCOL[s.style], p: null };
+  const k = (s.court ? rows.on ? family({ ...s, res: { ...s.res, floors: (s.res.blds[i] || {}).n || s.res.floors } }) : (askRows(), null) : fresh(s, i)) || waitLook(s, i);
+  return s.col != null && FAMCOL[k.st] ? { ...k, col: s.col % FAMCOL[k.st] } : k;
 }
 function edges(s) { const E = s.ring.map((a, i) => { const b = s.ring[(i + 1) % s.ring.length], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { a, n, t: [(b[0] - a[0]) / n, (b[1] - a[1]) / n], c: s.codes[i] }; }); return (x, y, tx, ty) => { let best = 9, k = 'other'; for (const e of E) { if (Math.abs(tx * e.t[0] + ty * e.t[1]) < .9) continue; const d = Math.abs((x - e.a[0]) * -e.t[1] + (y - e.a[1]) * e.t[0]), q = (x - e.a[0]) * e.t[0] + (y - e.a[1]) * e.t[1]; if (q < -2 || q > e.n + 2) continue; if (d < best) { best = d; k = e.c >= 10 ? 'street' : e.c === 0 && d < .7 ? 'party' : 'other'; } } return k; }; }
 function drawCourt(B, s) {
@@ -485,9 +496,12 @@ function drawCourt(B, s) {
   const a = Q.offset(yard, -3), c = Q.offset(a, -1.5); if (a.length) Kit.slab(B, groups(Q.diff(a, c)), .16, Kit.C.pave, 0);
   const pts = []; for (const r of c) { const q = bbox(r), n = Math.min(60, Math.abs(Q.area(r)) / 95); if (Q.area(r) < 40) continue; for (let i = 0, g = 0; i < n && g < 400; g++) { const x = q[0] + R() * (q[2] - q[0]), y = q[1] + R() * (q[3] - q[1]); if (!Q.inPoly(c, x, y) || pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 5.5)) continue; pts.push([x, y]); i++; } } Kit.grove(B, pts, seed % 97);
 }
+// A plain block with rows of windows: what is drawn far off, and while the design files are on their way.
+function massing(by, s, zc) { const r = s.res, k = r.up + '_' + r.ground, b = by[k] || (by[k] = builder()), w = Kit.PAL.mason[0].wall; for (const p of r.fps) for (const g of groups(p)) prism(b, g.map(flat), r.height / FT, w, zc); }
+function addMassing(grp, by) { for (const k in by) { const [u, g] = k.split('_').map(Number); const m = mats[k] || (mats[k] = bmat(u / FT, g / FT, null)); const q = new T.Mesh(geo(by[k]), m); q.layers.enable(1); grp.add(q); } }
 // One new building with its real front, its yard and its doors.
 function drawSite(B, G, s, zc) {
-  const r = s.res; B.bare = !!(self.Examples && Examples.front(s)); B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (s.court) drawCourt(B, s); else if (s.pc) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); B.sx = k.sx; B.no = k.no; const bare = B.bare; if (k.sx) B.bare = true; const D = Kit.small(B, p.fr, p.q, k.st, k.col, k.h, { n: p.n, H: r.height / FT, homes: r.homes || r.units || 0 }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * (p.q.v - B.reach), F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * (p.q.v - B.reach)]); if (!i) s.out = Object.entries(B.out).filter(e => e[1]).map(([k, q]) => [k, ...[q[0], q[1]].map(x => [F.o[0] + F.t[0] * (p.q.u + x) + F.n[0] * (p.q.v - q[2]), F.o[1] + F.t[1] * (p.q.u + x) + F.n[1] * (p.q.v - q[2])])]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); B.sx = 0; B.no = undefined; B.bare = bare; }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+  const r = s.res; B.bare = !!(self.Examples && Examples.front(s)); B.calm = !!s.calm; B.zc = zc; B.fine = Stage.fineSet.has(s.lots[0]); B.front7 = !!self.Street && Street.layer.yardOf(s); if (look(s).wait) { massing(B.plain || (B.plain = {}), s, zc); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); s.doors = []; s.out = null; } else if (s.court) drawCourt(B, s); else if (s.pc && !(look(s).st[0] === 'F' && FAMCOL[look(s).st])) { const lone = !r.rect && s.pc.length === 1 && Stage.get('depth').on; s.pc.forEach((p, i) => { const k = look(s, i); B.sx = k.sx; B.no = k.no; const bare = B.bare; if (k.sx) B.bare = true; const D = Kit.small(B, p.fr, (k.p || p).q, k.st, k.col, k.h, { n: p.n, H: r.height / FT, homes: r.homes || r.units || 0 }), F = p.fr; (i ? s.doors : s.doors = []).push([F.o[0] + F.t[0] * (p.q.u + D) + F.n[0] * (p.q.v - B.reach), F.o[1] + F.t[1] * (p.q.u + D) + F.n[1] * (p.q.v - B.reach)]); if (!i) s.out = Object.entries(B.out).filter(e => e[1]).map(([k, q]) => [k, ...[q[0], q[1]].map(x => [F.o[0] + F.t[0] * (p.q.u + x) + F.n[0] * (p.q.v - q[2]), F.o[1] + F.t[1] * (p.q.u + x) + F.n[1] * (p.q.v - q[2])])]); const y0 = B.n; if (r.rect || lone) Kit.yard(B, s.ring, p.fr, p.q, k.h, D, r.rect ? s.codes.map(c => c >= 10) : null, !r.rect); if (B.n > y0) (B.flat = B.flat || []).push([y0, B.n]); B.sx = 0; B.no = undefined; B.bare = bare; }); if (!r.rect && !lone) prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
       else { const kind = edges(s); s.doors = []; s.out = null; r.fps.forEach((p, i) => { const k = look(s, i); s.doors.push(...Kit.big(B, groups(p), r.height / FT, r.floors, r.ground / FT, k.st, k.col, kind, r.shopSf > 0, r.frame && r.frame.n)); }); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
 }
 let stale = false, newTrees = [];   // changed while Before was held: built when it is let go
@@ -501,10 +515,10 @@ function buildNew() {
     const r = s.res, zc = hex(zoneColor(s.zone === 'SAME' ? s.from : s.zone)), k0 = look(s);
     if (d < 2600 && B.i.length < max) {
       drawSite(B, G, s, zc);
-    } else { partial = true; const k = r.up + '_' + r.ground, b = by[k] || (by[k] = builder()), w = Kit.PAL[k0.st][k0.col % Kit.PAL[k0.st].length].wall; for (const p of r.fps) for (const g of groups(p)) prism(b, g.map(flat), r.height / FT, w, zc); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
+    } else { partial = true; const w = Kit.PAL[k0.st][k0.col % Kit.PAL[k0.st].length].wall, k = r.up + '_' + r.ground, b = by[k] || (by[k] = builder()); for (const p of r.fps) for (const g of groups(p)) prism(b, g.map(flat), r.height / FT, w, zc); prism(G, [flat(s.ring)], .1, [0, 0, 0], [0, 0, 0]); }
   }
   if (B.n) { const m = new T.Mesh(Kit.geometry(B), kitM); m.frustumCulled = false; m.layers.enable(1); nb.add(m); newTrees = B.trees || []; if (N) N.yardTrees(newTrees); }
-  for (const k in by) { const [u, g] = k.split('_').map(Number); const m = mats[k] || (mats[k] = bmat(u / FT, g / FT, null)); const q = new T.Mesh(geo(by[k]), m); q.layers.enable(1); nb.add(q); }
+  addMassing(nb, by); addMassing(nb, B.plain || {});
   if (G.n) { padM.side = T.DoubleSide; nb.add(new T.Mesh(geo(G), padM)); }
 }
 function rebuild() {
@@ -671,7 +685,7 @@ $('fine').onchange = e => { N.set(e.target.checked); $('trees').disabled = !e.ta
 $('mark').onchange = e => { U.mark.value = e.target.checked ? 1 : 0; redraw(); };
 const mySites = () => [...new Set(chosen().map(l => sites.get(siteOf.get(l.k))).filter(Boolean))];
 $('style').onchange = e => { save(); for (const s of mySites()) { s.style = e.target.value || undefined; s.col = undefined; s.pc = undefined; plans.look(s.lots, s.style, s.col); } after(); }; $('col').onchange = e => { save(); for (const s of mySites()) { s.col = e.target.value === '' ? undefined : +e.target.value; plans.look(s.lots, s.style, s.col); } after(); };
-function looks() { const S = mySites(), one = S.length === 1; $('looks').hidden = !S.length; if (!S.length) return; const ct = S.every(s => s.court), sm = S.some(s => look(s).p), bg = !ct && S.some(s => !look(s).p), k = look(S[0]); $('style').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.STYLES[k.st]})` : 'Automatic mix', '')); for (const q of [...(sm ? Kit.SMALL : []), ...(bg ? Kit.BIG : []), ...(ct ? Kit.COURT : [])]) $('style').add(new Option(Kit.STYLES[q], q)); const st = [...new Set(S.map(s => s.style || ''))]; $('style').value = st.length === 1 ? st[0] : ''; const same = [...new Set(S.flatMap(s => s.court ? s.res.blds.map((b, i) => look(s, i).st) : look(s).st))]; $('col').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.PAL[k.st][k.col].n})` : 'Automatic mix', '')); if (same.length === 1) Kit.PAL[same[0]].forEach((p, i) => $('col').add(new Option(p.n, i))); $('col').disabled = same.length > 1 || Kit.PAL[same[0]].length < 2; const c = [...new Set(S.map(s => s.col == null ? '' : s.col))]; $('col').value = c.length === 1 ? c[0] : ''; }
+function looks() { const S = mySites(), one = S.length === 1; $('looks').hidden = !S.length; if (!S.length) return; const ct = S.every(s => s.court), k = look(S[0]); $('style').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.STYLES[k.st]})` : 'Automatic mix', '')); for (const q of rows.on ? Object.keys(FAMCOL) : []) $('style').add(new Option(Kit.STYLES[q], q)); const st = [...new Set(S.map(s => s.style || ''))]; $('style').value = st.length === 1 ? st[0] : ''; const same = [...new Set(S.flatMap(s => s.court ? s.res.blds.map((b, i) => look(s, i).st) : look(s).st))]; $('col').replaceChildren(new Option(one && !ct ? `Automatic (${Kit.PAL[k.st][k.col].n})` : 'Automatic mix', '')); if (same.length === 1) Kit.PAL[same[0]].forEach((p, i) => $('col').add(new Option(p.n, i))); $('col').disabled = same.length > 1 || !FAMCOL[same[0]]; const c = [...new Set(S.map(s => s.col == null ? '' : s.col))]; $('col').value = c.length === 1 ? c[0] : ''; }
 $('limit').onchange = () => { rebuild(); redraw(); }; $('zcol').onchange = e => { U.zc.value = e.target.checked ? 1 : 0; for (const t of tiles.values()) zoneGround(t); redraw(); };
 $('night').onchange = e => { Look.night(e.target.checked); U.night.value = e.target.checked ? 1 : 0; U.sky.value.set(e.target.checked ? '#101828' : '#c5d6e0'); scene.background = U.sky.value; N.changed(); redraw(); };
 function zoneGround(t) { const on = $('zcol').checked; if (on && !t.zg) { const B = builder(); for (const l of t.lots) { const c = hex(zoneColor(l.zone)); try { prism(B, [l.ring.map(p => [p[0] - t.gx, -(p[1] - t.gy)])], .2, c, c); } catch (e) { /* skip */ } } const g = geo(B), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { night: U.night }, vertexShader: 'attribute vec4 col;varying vec3 c;void main(){c=col.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float night;varying vec3 c;void main(){gl_FragColor=vec4(c*mix(1.,.4,night),.62);}' }); t.zg = new T.Mesh(g, m); t.zg.frustumCulled = false; t.zg.renderOrder = 1; t.grp.add(t.zg); } if (t.zg) t.zg.visible = on; }
@@ -804,6 +818,7 @@ const simpleMap = (() => {
         for (let i = i0; i < i1; i += 3) { const a = B.i[i], b = B.i[i + 1], d = B.i[i + 2]; if (Math.max(B.p[a * 3 + 1], B.p[b * 3 + 1], B.p[d * 3 + 1]) < .5) up[a] = up[b] = up[d] = 0; } for (const [a, b] of flat || []) up.fill(0, a, b); }   // paths, lawns and fences are there from the start
         g.setAttribute('up', new T.BufferAttribute(up, 1)); rising = m; } }
     if (B.n) grp.S = S; if (only) mute(grp);
+    addMassing(grp, B.plain || {});
     if (G.n) { padM.side = T.DoubleSide; const m = new T.Mesh(geo(G), padM); m.frustumCulled = false; grp.add(m); }
     return { c, L, grp, trees: B.trees || [], S, rising, fine: S.map(a => a[0]).filter(k => Stage.fineSet.has(k)).join() };
   }
@@ -838,7 +853,7 @@ const simpleMap = (() => {
     // Show these buildings and nothing else. Whatever does not change keeps its drawing and stays still. A newer call drops what an older one had not shown yet.
     show(next, rise) {
       if (self.Examples && Examples.plan) next = Examples.plan;   // two of the examples stand on hand-drawn lots, not on what the engine worked out
-      if (!rows.on && !(self.Examples && Examples.on)) for (const p of next.values()) if (ROWS.includes(p.z)) { askRows(); break; }
+      if (!rows.on && !(self.Examples && Examples.on)) askRows();
       drop(); begun = 0; plan = next; for (const k of [...made.keys()]) if (!next.has(k)) made.delete(k);
       const by = new Map(), fresh = new Set(), now = [], close = []; for (const [k, p] of next) { const c = farCity ? farCity.center(k) : (l => l && l.ring[0])(lotOf(k)); if (!c) continue; const q = cellOf(c); (by.get(q) || by.set(q, new Map()).get(q)).set(k, p); }
       for (const q of by.keys()) if (!cells.has(q)) { const [x, y] = q.split(',').map(Number); cells.set(q, { x: (x + .5) * CW, y: (y + .5) * CW, cur: new Map(), want: null, grp: null, trees: [], old: false }); }

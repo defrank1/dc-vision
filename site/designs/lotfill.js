@@ -56,6 +56,12 @@
     const pc = L.parts.map((b, i) => { const h = mix(s.lots[0] * 31 + i * 977), u = b.u / FT + f.u0, v = b.v / FT + f.v0, w = b.w / FT, d = b.d / FT, pool = FAMILY[root.LotFill.family(...at(u + w / 2, v), f.t)], pal = pool[h % pool.length], gl = !!b.gl, gr = !!b.gr; return { fr: f, n: r.floors, q: { u, w, v, d, gl, gr, rh: { city: 1, w, d, gl, gr, o: front(pal, i ? 0 : no, w, h >>> 16, ['flat', 'point', 'flat', 'low', 'flat'][(h >>> 8) % 5], r.floors) } } }; });
     return { pc, fps: pc.map(({ q }) => [[at(q.u, q.v), at(q.u + q.w, q.v), at(q.u + q.w, q.v + q.d), at(q.u, q.v + q.d)]]), how: L.how };
   };
+  // Any other house-sized piece takes the same fronts at its own width, with floors fitted under the engine's height. A picture only.
+  root.LotFill.house = (s, p, i, H) => {
+    const q = p.q, f = p.fr, h = mix(s.lots[0] * 31 + i * 977), x = q.u + q.w / 2, v = q.v, pool = FAMILY[root.LotFill.family(f.o[0] + f.t[0] * x + f.n[0] * v, f.o[1] + f.t[1] * x + f.n[1] * v, f.t)], pal = pool[h % pool.length], up = Math.max(1, Math.min(4, p.n || 1));
+    const o = front(pal, 0, q.w, h >>> 16, ['flat', 'point', 'flat', 'low', 'flat'][(h >>> 8) % 5], up); o.f = Math.max(2.4, Math.min(2.95, (H - o.b - .52) / up));
+    return { city: 1, house: 1, w: q.w, d: q.d, gl: !!q.gl, gr: !!q.gr, o };
+  };
   // What the Advanced panel calls them, and the one color a box of them has from far away.
   const Kit = root.Kit; Kit.STYLES.RH = 'Rowhouse that fills its lot'; Kit.PAL.RH = [{ ...Kit.PAL.lean[0], n: 'Set by place on the street' }];
   RH.hook();
